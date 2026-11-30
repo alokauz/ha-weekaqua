@@ -4,6 +4,10 @@ Control Week Aqua Bluetooth aquarium lights from Home Assistant, locally, using 
 
 Made by Flint. Not affiliated with or endorsed by Week Aqua.
 
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=alokauz&repository=ha-weekaqua&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
 ## Supported lights
 
 Lights that advertise **model code 5746** ("WEK" protocol) with a 4-channel R / G / B / UV spectrum and a fan. Tested with:
@@ -30,15 +34,23 @@ Other Week Aqua lights use different protocols (model codes 5745 and 5747–5752
 
 ## Installation
 
-### HACS (recommended)
+<!-- ha-marketplace:exclude-start -->
+### Marketplace (Home Assistant 2026.11 and newer)
+
+Click the button above (**Open this repository in the Marketplace**) and choose **Download**. Or, in Home Assistant: **Settings → Marketplace**, open the menu (⋮) → **Custom repositories**, add `https://github.com/alokauz/ha-weekaqua` with type **Integration**, then open **Week Aqua** and **Download**. The setup opens by itself; no restart needed.
+
+### HACS (Home Assistant 2026.10 and older)
 
 1. In HACS, open the menu (⋮) → **Custom repositories**.
 2. Add `https://github.com/alokauz/ha-weekaqua` with type **Integration**.
 3. Search for **Week Aqua**, download it, and restart Home Assistant.
 
+When you update Home Assistant to 2026.11 or newer, the integration moves to the Marketplace by itself.
+
 ### Manual
 
 Copy `custom_components/weekaqua` into your Home Assistant `config/custom_components/` folder and restart.
+<!-- ha-marketplace:exclude-end -->
 
 ## Setup
 
