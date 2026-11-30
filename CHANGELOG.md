@@ -2,6 +2,18 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.12.0
+
+Everything since 0.11.0 (the 0.12.0 betas), now as a normal release.
+
+- **Week Aqua panel**: a dashboard card that comes with the integration. Add it with **Add card → Week Aqua panel** (`type: custom:weekaqua-panel`), no separate install. It finds its own entities whatever their IDs, redraws only when the light's entities change, and is in English and Russian: light and brightness, presets, schedule timeline (incl. siesta and CO₂ switches), step channels, today's light plan, acclimation with its stages, modes, fan and channel sliders, and connection details.
+- **All steps** has a `timeline` attribute and **Acclimation** has `stages` and `stage_index`, for cards.
+- **Marketplace**: the README has an *Open in the Marketplace* button and install steps for the Marketplace (Home Assistant 2026.11 and newer) and HACS (2026.10 and older); the HACS check passes without exceptions, using the integration's own `brand/` icon.
+
+**⚠️ When upgrading from 0.11.0:**
+- The YAML dashboard cards (`dashboard/` folder, incl. the ApexCharts chart and the `make-*.jinja` generators) are removed; the Week Aqua panel replaces them. Cards you already added keep working, but won't get updates.
+- If you used the hand-installed `custom:week-aqua-panel-v2` card: change the card's type to `custom:weekaqua-panel` and remove its resource (Settings → Dashboards → ⋮ → Resources).
+
 ## 0.12.0b3
 
 - The YAML dashboard cards and their generators (`dashboard/` folder: the standard-cards card, the ApexCharts chart, their Russian versions and `make-*.jinja`) are removed: the **Week Aqua panel** replaces them. Cards you already added to a dashboard keep working (they're in your dashboard, not loaded from here), but they won't get updates.
