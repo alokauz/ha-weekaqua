@@ -32,6 +32,8 @@ CONF_FILTER = "filter_entity"
 # Alerts: where important warnings also go (a notify action), and how often to
 # repeat the reminder while a mode's filter/CO₂ stays off (minutes, 0 = never)
 CONF_ALERTS = "alerts"
+# Tank care: water temperature safety and water change reminders, see tank.py
+CONF_TANK = "tank"
 DEFAULT_ALERTS = {"notify": None, "held_reminder": 30}
 # "slider" or "box" for the channel and fan controls
 CONF_INPUT_MODE = "input_mode"

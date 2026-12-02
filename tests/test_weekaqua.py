@@ -192,7 +192,7 @@ async def test_custom_presets(hass, client):
     await call("number", "set_value", {"entity_id": "number.b3_0_l600pro_71_4_uv", "value": 30}, blocking=True)
     await call("number", "set_value", {"entity_id": fan, "value": 40}, blocking=True)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
-    assert flow["type"] is FlowResultType.MENU and flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "alerts", "light_settings"]
+    assert flow["type"] is FlowResultType.MENU and flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "tank", "alerts", "light_settings"]
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "presets"})
     assert flow["menu_options"] == ["add_preset"]                  # no own presets yet
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "add_preset"})
@@ -301,7 +301,7 @@ async def test_schedule(hass, client, freezer):
 async def test_schedule_and_display_forms(hass, client):
     entry = await setup(hass)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
-    assert flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "alerts", "light_settings"]
+    assert flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "tank", "alerts", "light_settings"]
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "schedule"})
     assert flow["menu_options"] == ["add_schedule"]
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "add_schedule"})
@@ -2601,4 +2601,114 @@ async def test_feeding_mode(hass, client, freezer):
     assert hass.states.get(sw).state == "off"
     assert [c.data["entity_id"] for c in on_calls] == ["switch.fluval"]  # back on by itself
     assert entry.runtime_data.scheduler.held == {}
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+def _tank_entry(hass, tank=None, alerts=None):
+    every = [0, 1, 2, 3, 4, 5, 6]
+    steps = [{"time": "15:00", "target": "Nature", "brightness": 100, "fade": 0, "days": every},
+             {"time": "21:00", "target": "__off__", "brightness": 100, "fade": 0, "days": every}]
+    options = {"schedule": steps, "tank": {"temp_entity": "sensor.water", **(tank or {})}}
+    if alerts:
+        options["alerts"] = alerts
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDR, title="B3.0-L600pro-71",
+        data={CONF_ADDRESS: ADDR, CONF_NAME: "B3.0-L600pro-71"}, options=options)
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def test_water_too_hot_dims_the_light(hass, client, freezer):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    freezer.move_to(datetime(2026, 12, 2, 16, 0, 0, tzinfo=tz))
+    hass.states.async_set("sensor.water", "25.4")
+    entry = _tank_entry(hass, alerts={"notify": "notify.mobile_app_test_phone"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    sched = entry.runtime_data.scheduler
+    await sched.apply_current()
+    hot = "binary_sensor.b3_0_l600pro_71_water_too_hot"
+    assert hass.states.get(hot).state == "off"
+    full = sched.step_levels(sched.steps[0])
+
+    hass.states.async_set("sensor.water", "29.4")                      # above 29 °C
+    await let_loop_run()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(hot).state == "on"
+    assert hass.states.get(hot).attributes["temperature"] == 29.4
+    dimmed = sched.step_levels(sched.steps[0])
+    assert dimmed == tuple(round(v * 0.5) for v in full)
+    assert bytes.fromhex(sent(client)[-1])[2:6] == bytes(dimmed)
+    assert len(phone) == 1 and "29.4" in phone[0].data["message"]
+
+    hass.states.async_set("sensor.water", "28.5")                      # between 28 and 29: still held
+    await let_loop_run()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(hot).state == "on"
+    hass.states.async_set("sensor.water", "unavailable")               # unknown changes nothing
+    await let_loop_run()
+    assert hass.states.get(hot).state == "on"
+    hass.states.async_set("sensor.water", "27.8")                      # below 28 °C: back to normal
+    await let_loop_run()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(hot).state == "off"
+    assert bytes.fromhex(sent(client)[-1])[2:6] == bytes(full)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_water_change_reminder(hass, client, freezer):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    freezer.move_to(datetime(2026, 12, 2, 18, 0, 0, tzinfo=tz))
+    entry = _tank_entry(hass, alerts={"notify": "notify.mobile_app_test_phone"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    last = "sensor.b3_0_l600pro_71_last_water_change"
+    assert hass.states.get(last).state == "unknown"
+    await hass.services.async_call("button", "press", {"entity_id": "button.b3_0_l600pro_71_water_changed"}, blocking=True)
+    st = hass.states.get(last)
+    assert st.state == "2026-12-02" and st.attributes["next_due"] == "2026-12-09" and st.attributes["due"] is False
+
+    async def morning(day):
+        freezer.move_to(datetime(2026, 12, day, 10, 0, 0, tzinfo=tz)); async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    await morning(8)                                                    # 6 days: not yet
+    assert phone == []
+    await morning(9)                                                    # 7 days: reminder
+    assert len(phone) == 1 and phone[0].data["data"]["tag"] == f"weekaqua_water_{ADDR}"
+    assert hass.states.get(last).attributes["due"] is True
+    await morning(10)                                                   # every morning until done
+    assert len(phone) == 2
+    await hass.services.async_call("button", "press", {"entity_id": "button.b3_0_l600pro_71_water_changed"}, blocking=True)
+    await morning(11)
+    assert len(phone) == 2
+    # The date survives a restart
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(last).state == "2026-12-10"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_tank_form(hass, client):
+    entry = await setup(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "tank"})
+    assert flow["step_id"] == "tank"
+    bad = await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "temp_entity": "sensor.water", "temp_max": 29, "temp_back": 29.5, "temp_dim": 50, "water_change_days": 7})
+    assert bad["errors"] == {"temp_back": "temp_back_high"}
+    await hass.config_entries.options.async_configure(flow["flow_id"], {
+        "temp_entity": "sensor.water", "temp_max": 29, "temp_back": 28, "temp_dim": 40, "water_change_days": 14})
+    await hass.async_block_till_done()
+    assert entry.options["tank"] == {"temp_entity": "sensor.water", "temp_max": 29.0, "temp_back": 28.0,
+                                     "temp_dim": 40, "water_change_days": 14}
     assert await hass.config_entries.async_unload(entry.entry_id)

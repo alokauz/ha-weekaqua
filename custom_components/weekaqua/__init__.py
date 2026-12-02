@@ -17,6 +17,7 @@ from .const import (
     DOMAIN,
     CONF_ACCLIMATION,
     CONF_ALERTS,
+    CONF_TANK,
     DEFAULT_ALERTS,
     CONF_CO2,
     CONF_FILTER,
@@ -35,6 +36,7 @@ from .co2 import CO2Interlock
 from .co2_control import CO2Control
 from .device import WeekAquaDevice
 from .services import async_setup_services
+from .tank import Tank
 from .texts import set_language, t
 from .schedule import WeekAquaScheduler
 
@@ -110,6 +112,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     device.modes = {**DEFAULT_MODES, **entry.options.get(CONF_MODES, {})}
     device.filter_entity = entry.options.get(CONF_FILTER)
     device.alerts = {**DEFAULT_ALERTS, **entry.options.get(CONF_ALERTS, {})}
+    # Tank care: dims the light when the water is too hot; water change reminders
+    device.tank = Tank(hass, device, entry.options.get(CONF_TANK))
+    await device.tank.async_load()
+    device.scheduler.tank = device.tank
     # A mode or held filter/CO₂ from before a restart or reload (before CO₂ control catches up)
     await device.scheduler.async_load_modes()
     entry.runtime_data = device
@@ -129,6 +135,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     entry.async_on_unload(device.co2_control.stop)
     entry.async_on_unload(device.scheduler._cancel_override_timer)
     entry.async_on_unload(device.scheduler._cancel_held_reminder)
+    entry.async_on_unload(device.tank.add_listener(device.scheduler.temperature_changed))
+    device.tank.start()
+    entry.async_on_unload(device.tank.stop)
     # Notice a light that stops advertising (e.g. lost power) without sending it anything
     device.start_tracking()
     entry.async_on_unload(device.stop_tracking)

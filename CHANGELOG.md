@@ -2,6 +2,12 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b4
+
+- **Water temperature safety** (Configure → Tank care): choose your water temperature sensor; above 29 °C the light is held at 50 % of the schedule (lights add heat) and you're told (also on the phone, with Alerts), until the water is below 28 °C again. Only ever lowers the light, like the CO₂ interlock; an unknown sensor changes nothing. New **Water too hot** sensor.
+- **Water change reminders**: press the new **Water changed** button (or **Done** on the panel) after each water change; once 7 days have passed (adjustable, 0 = off), you're reminded every morning at 10:00. New **Last water change** sensor with `days_since`, `next_due` and `due`.
+- The panel shows a too-hot warning and the water change line with its button.
+
 ## 0.13.0b3
 
 - **Feeding mode**: a **Feeding** switch (and a **Feed** tile on the panel) switches the filter off for 5 minutes, leaves the light as it is (or shows a preset), then switches the filter back on by itself — also after a restart in between. Set its light, duration, ramp and what it switches off under Configure → Maintenance, photo and feeding modes (the filter switch is set there too). It replaces a feeding script or automation of your own.

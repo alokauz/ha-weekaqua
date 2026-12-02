@@ -24,7 +24,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     device = entry.runtime_data
-    async_add_entities([WeekAquaConnection(device), WeekAquaCO2Ready(device)])
+    async_add_entities([WeekAquaConnection(device), WeekAquaCO2Ready(device), WeekAquaWaterTooHot(device)])
 
 
 class WeekAquaConnection(WeekAquaEntity, BinarySensorEntity, RestoreEntity):
@@ -112,4 +112,38 @@ class WeekAquaCO2Ready(WeekAquaEntity, BinarySensorEntity):
             "lead_time_minutes": self._co2.lead,
             "fallback_brightness": self._co2.fallback,
             "ready_at": dt_util.as_local(ready_at).isoformat() if ready_at and not ready else None,
+        }
+
+
+class WeekAquaWaterTooHot(WeekAquaEntity, BinarySensorEntity):
+    """On while the water is too hot and the light is held lower (Configure → Tank care)."""
+
+    _attr_translation_key = "water_too_hot"
+    _attr_device_class = BinarySensorDeviceClass.HEAT
+
+    def __init__(self, device) -> None:
+        super().__init__(device, "water_too_hot")
+        self._tank = device.tank
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._tank.add_listener(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        return self._tank.temp_entity is not None
+
+    @property
+    def is_on(self) -> bool:
+        return self._tank.hot
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        tank = self._tank
+        return {
+            "temperature": tank.temperature(),
+            "temperature_entity": tank.temp_entity,
+            "dim_above": tank.temp_max,
+            "normal_below": tank.temp_back,
+            "brightness_while_hot": tank.temp_dim,
         }

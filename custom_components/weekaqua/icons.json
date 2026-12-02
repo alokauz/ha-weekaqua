@@ -3,6 +3,12 @@
     "binary_sensor": {
       "co2_ready": {
         "default": "mdi:molecule-co2"
+      },
+      "water_too_hot": {
+        "default": "mdi:thermometer",
+        "state": {
+          "on": "mdi:thermometer-alert"
+        }
       }
     },
     "button": {
@@ -20,6 +26,9 @@
       },
       "back_to_schedule": {
         "default": "mdi:calendar-sync"
+      },
+      "water_changed": {
+        "default": "mdi:water-check"
       }
     },
     "number": {
@@ -77,6 +86,9 @@
       },
       "fade": {
         "default": "mdi:transition"
+      },
+      "last_water_change": {
+        "default": "mdi:water-sync"
       }
     },
     "switch": {

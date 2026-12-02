@@ -130,6 +130,7 @@ class WeekAquaScheduler:
         self.acclimation = None  # set in __init__.py
         self.co2 = None  # set in __init__.py
         self.co2_control = None  # set in __init__.py
+        self.tank = None  # set in __init__.py
         # Maintenance / photo mode: {"mode", "preset", "until"} while active
         self.override: dict[str, Any] | None = None
         # What a mode switched off and hasn't switched back on: {"filter": True, "co2": True}.
@@ -421,6 +422,9 @@ class WeekAquaScheduler:
     def co2_factor(self) -> float:
         return self.co2.factor() if self.co2 else 1.0
 
+    def tank_factor(self) -> float:
+        return self.tank.factor() if self.tank else 1.0
+
     def acclimation_factor(self) -> float:
         return (self.acclimation.brightness() / 100) if self.acclimation else 1.0
 
@@ -428,8 +432,12 @@ class WeekAquaScheduler:
         return (self.acclimation.uv_brightness() / 100) if self.acclimation else 1.0
 
     def channel_scales(self, step: dict[str, Any], include_co2: bool = True) -> tuple[float, float, float, float]:
-        """Factor per channel (R, G, B, UV): step brightness x acclimation (UV may be held back) x CO₂."""
-        base = step.get("brightness", 100) / 100 * (self.co2_factor() if include_co2 else 1.0)
+        """Factor per channel (R, G, B, UV): step brightness x acclimation (UV may be held back) x CO₂ x temperature.
+
+        include_co2=False leaves out the factors that depend on the moment (CO₂ fallback, water too hot).
+        """
+        live = self.co2_factor() * self.tank_factor() if include_co2 else 1.0
+        base = step.get("brightness", 100) / 100 * live
         rgb = base * self.acclimation_factor()
         uv = base * self.acclimation_uv_factor()
         return (rgb, rgb, rgb, uv)
@@ -733,6 +741,17 @@ class WeekAquaScheduler:
             self._co2_message(t("co2_ready_msg", reason=self.co2.ready()[1]))
         # Gently, over 5 minutes (or the rest of a running fade)
         self.hass.async_create_task(self.apply_current(min_transition=300, source=t("src_co2")))
+
+    @callback
+    def temperature_changed(self) -> None:
+        """The water got too hot, or cooled down again: adjust the light if it's on a step."""
+        self._notify()
+        if not self.enabled or self.override:
+            return
+        step, _when = self.last_step()
+        if step is None or step["target"] == OFF_TARGET:
+            return
+        self.hass.async_create_task(self.apply_current(min_transition=300, source=t("src_temperature")))
 
     def _co2_message(self, message: str) -> None:
         from homeassistant.components import persistent_notification

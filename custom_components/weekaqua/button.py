@@ -23,6 +23,7 @@ async def async_setup_entry(
         [
             WeekAquaResendButton(device),
             WeekAquaBackToScheduleButton(device),
+            WeekAquaWaterChangedButton(device),
             WeekAquaButton(device, "sync_clock", None),
             WeekAquaButton(device, "simple_schedule", CMD_SIMPLE_SCHEDULE),
             WeekAquaButton(device, "advanced_schedule", CMD_ADVANCED_SCHEDULE),
@@ -80,3 +81,15 @@ class WeekAquaBackToScheduleButton(WeekAquaEntity, ButtonEntity):
             # Filter/CO₂ still off after maintenance mode ended by itself
             await sched.restore_equipment()
             await sched.apply_current(min_transition=60, source=t("src_back"))
+
+
+class WeekAquaWaterChangedButton(WeekAquaEntity, ButtonEntity):
+    """Records today's water change (for the reminder, Configure → Tank care)."""
+
+    _attr_translation_key = "water_changed"
+
+    def __init__(self, device) -> None:
+        super().__init__(device, "water_changed")
+
+    async def async_press(self) -> None:
+        await self._device.tank.async_water_changed()

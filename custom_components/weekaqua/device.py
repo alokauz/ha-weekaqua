@@ -101,6 +101,7 @@ class WeekAquaDevice:
         # the entity unique IDs and saved state, unchanged when Reconfigure sets a new address
         self.unique_base = address
         self.applied_options: dict = {}  # set in __init__.py
+        self.tank = None  # set in __init__.py
         self.alerts: dict = {}  # set in __init__.py: {"notify": "notify.x" or None, "held_reminder": minutes}
         self._unreachable_alerted = False
         # Seen over Bluetooth (advertising): False once Home Assistant counts it as gone

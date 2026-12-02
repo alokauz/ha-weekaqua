@@ -52,6 +52,7 @@ async def async_setup_entry(
             WeekAquaLightPlan(device),
             WeekAquaLightToday(device),
             WeekAquaFade(device),
+            WeekAquaLastWaterChange(device),
         ]
     )
 
@@ -639,4 +640,34 @@ class WeekAquaFade(WeekAquaEntity, SensorEntity):
             "smoothness": t(smooth.get(float(info["interval"]), "smooth_medium")),
             "step_every_seconds": round(info["duration"] / steps, 1),
             "source": info["source"],
+        }
+
+
+class WeekAquaLastWaterChange(WeekAquaEntity, SensorEntity):
+    """The date of the last water change (the Water changed button), with when the next is due."""
+
+    _attr_translation_key = "last_water_change"
+    _attr_device_class = SensorDeviceClass.DATE
+
+    def __init__(self, device) -> None:
+        super().__init__(device, "last_water_change")
+        self._tank = device.tank
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._tank.add_listener(self.async_write_ha_state))
+
+    @property
+    def native_value(self):
+        return self._tank.last_water_change
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        tank = self._tank
+        nxt = tank.next_water_change()
+        return {
+            "days_since": tank.days_since_water_change(),
+            "every_days": tank.water_change_days or None,
+            "next_due": nxt.isoformat() if nxt else None,
+            "due": tank.water_change_due(),
         }

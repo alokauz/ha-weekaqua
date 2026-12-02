@@ -157,6 +157,13 @@ Each mode can also **switch the filter and CO₂ off** (choose the filter's swit
 - A filter that was already off when the mode started isn't switched on afterwards.
 - After CO₂ comes back on, the CO₂ interlock keeps the light at its fallback brightness for the lead time, as usual.
 
+## Tank care
+
+Under **Configure → Tank care**:
+
+- **Water temperature safety**: choose your water temperature sensor. Above 29 °C (adjustable) the light is held at 50 % of the schedule, because lights add heat, and you're told; below 28 °C it goes back to normal. It only ever lowers the light; an unknown or unavailable sensor changes nothing. The **Water too hot** sensor shows it.
+- **Water change reminders**: press **Water changed** (a button on the device page, or **Done** on the panel) after each water change. Once 7 days have passed (adjustable, 0 = off), a reminder comes every morning at 10:00 until the next one. **Last water change** shows the date, the days since and when the next is due.
+
 ## Alerts
 
 Under **Configure → Alerts**, choose where important warnings also go, e.g. `notify.mobile_app_<your phone>` (the Home Assistant app). Alerts are sent when the light can't be reached or isn't seen over Bluetooth, when the filter or CO₂ is still off after maintenance mode (and again every 30 minutes, adjustable), when CO₂ control had to switch CO₂ off outside its hours, and when a plug didn't respond. Each kind replaces its previous alert on the phone. Everything also appears in Home Assistant (notifications or Settings → Repairs), with or without alerts.

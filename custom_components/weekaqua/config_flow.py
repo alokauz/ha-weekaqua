@@ -38,6 +38,7 @@ from .const import (
     CHANNELS,
     CONF_ACCLIMATION,
     CONF_ALERTS,
+    CONF_TANK,
     DEFAULT_ALERTS,
     CONF_CO2,
     CONF_FILTER,
@@ -64,6 +65,7 @@ from .const import (
 )
 from .device import describe_levels
 from .co2 import DEFAULTS as CO2_DEFAULTS
+from .tank import DEFAULTS as TANK_DEFAULTS
 from .co2_control import CONTROLLABLE_DOMAINS as CO2_CONTROLLABLE, DEFAULTS as CO2_CONTROL_DEFAULTS
 from .acclimation import DEFAULTS as ACCLIMATION_DEFAULTS, Acclimation, describe_minutes
 from .texts import day_name, format_date, t
@@ -219,7 +221,7 @@ class WeekAquaOptionsFlow(OptionsFlow):
         """Top level: related settings grouped together."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["presets", "schedule", "acclimation", "co2", "modes", "alerts", "light_settings"],
+            menu_options=["presets", "schedule", "acclimation", "co2", "modes", "tank", "alerts", "light_settings"],
         )
 
     async def async_step_presets(
@@ -240,6 +242,52 @@ class WeekAquaOptionsFlow(OptionsFlow):
         current = "\n".join(describe_step(self._resolved(s), presets) for s in self._steps()) or t("no_steps_yet")
         return self.async_show_menu(
             step_id="schedule", menu_options=menu, description_placeholders={"steps": current}
+        )
+
+    async def async_step_tank(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Water temperature safety and water change reminders."""
+        current = {**TANK_DEFAULTS, **self.config_entry.options.get(CONF_TANK, {})}
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            settings = {
+                "temp_entity": user_input.get("temp_entity") or None,
+                "temp_max": float(user_input["temp_max"]),
+                "temp_back": float(user_input["temp_back"]),
+                "temp_dim": int(user_input["temp_dim"]),
+                "water_change_days": int(user_input["water_change_days"]),
+            }
+            if settings["temp_back"] >= settings["temp_max"]:
+                errors["temp_back"] = "temp_back_high"
+            else:
+                return self._save(**{CONF_TANK: settings})
+            current = {**current, **settings}
+        tank = self.config_entry.runtime_data.tank
+        now = tank.temperature() if tank is not None else None
+        entity_key = (
+            vol.Optional("temp_entity", description={"suggested_value": current["temp_entity"]})
+            if current.get("temp_entity") else vol.Optional("temp_entity")
+        )
+        def degrees(lo: float, hi: float) -> NumberSelector:
+            return NumberSelector(
+                NumberSelectorConfig(min=lo, max=hi, step=0.5, unit_of_measurement="°C", mode=NumberSelectorMode.BOX)
+            )
+        return self.async_show_form(
+            step_id="tank",
+            data_schema=vol.Schema({
+                entity_key: EntitySelector(EntitySelectorConfig(domain="sensor", device_class="temperature")),
+                vol.Required("temp_max", default=current["temp_max"]): degrees(20, 36),
+                vol.Required("temp_back", default=current["temp_back"]): degrees(18, 35),
+                vol.Required("temp_dim", default=current["temp_dim"]): NumberSelector(
+                    NumberSelectorConfig(min=0, max=100, step=5, unit_of_measurement="%", mode=NumberSelectorMode.BOX)
+                ),
+                vol.Required("water_change_days", default=current["water_change_days"]): NumberSelector(
+                    NumberSelectorConfig(min=0, max=60, step=1, unit_of_measurement="days", mode=NumberSelectorMode.BOX)
+                ),
+            }),
+            errors=errors,
+            description_placeholders={"now": f"{now:g} °C" if now is not None else "–"},
         )
 
     async def async_step_alerts(

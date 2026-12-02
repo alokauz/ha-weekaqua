@@ -58,6 +58,9 @@
       },
       "back_to_schedule": {
         "name": "Back to schedule"
+      },
+      "water_changed": {
+        "name": "Water changed"
       }
     },
     "select": {
@@ -115,6 +118,9 @@
       },
       "fade": {
         "name": "Fade"
+      },
+      "last_water_change": {
+        "name": "Last water change"
       }
     },
     "binary_sensor": {
@@ -123,6 +129,9 @@
       },
       "co2_ready": {
         "name": "CO₂ ready"
+      },
+      "water_too_hot": {
+        "name": "Water too hot"
       }
     }
   },
@@ -136,6 +145,7 @@
           "acclimation": "Acclimation (bring the tank up slowly)",
           "co2": "CO₂ (interlock and control)",
           "modes": "Maintenance, photo and feeding modes",
+          "tank": "Tank care (temperature, water changes)",
           "alerts": "Alerts (to your phone)",
           "light_settings": "Light settings (fades, power limit, controls)"
         }
@@ -335,6 +345,22 @@
           "feeding_preset": "\"Keep the light as it is\", or a preset to see the fish better. When feeding ends (by itself too), the filter comes back on and the light goes back to the schedule."
         }
       },
+      "tank": {
+        "title": "Tank care",
+        "description": "**Too hot**: when the water temperature goes above the limit, the light is held at a lower brightness (it adds heat) and you're told, until it's below the second value again. Only ever lowers the light; an unknown sensor changes nothing. Now: {now}.\n\n**Water changes**: press **Water changed** after each one; once the days below have passed, you're reminded every morning at 10:00.",
+        "data": {
+          "temp_entity": "Water temperature sensor",
+          "temp_max": "Dim the light above",
+          "temp_back": "Back to normal below",
+          "temp_dim": "Brightness while too hot",
+          "water_change_days": "Remind about a water change after"
+        },
+        "data_description": {
+          "temp_entity": "Leave empty to switch the temperature safety off.",
+          "temp_dim": "Share of the schedule's brightness (0 = light off).",
+          "water_change_days": "0 = no reminders."
+        }
+      },
       "presets": {
         "title": "Presets",
         "description": "Your own presets appear at the top of the Preset picker and as light effects.",
@@ -372,7 +398,8 @@
       "fade_before_midnight": "This Off step's fade would have to start before midnight. Use a later time or a shorter fade.",
       "co2_entity_missing": "Choose the entity that switches your CO₂.",
       "co2_not_switchable": "CO₂ control needs an entity that can be switched (a switch, light or input boolean), not a sensor.",
-      "co2_backstop_required": "Set up an off schedule or auto-off in the plug itself first, then tick this box."
+      "co2_backstop_required": "Set up an off schedule or auto-off in the plug itself first, then tick this box.",
+      "temp_back_high": "Must be lower than the temperature to dim above."
     },
     "abort": {
       "loaded": "{name} is now on the light. Adjust it with the sliders on the device page (the Power sensor shows the total live), then open Configure → Presets → Edit a preset → {name} → Save what the light shows now into it.",

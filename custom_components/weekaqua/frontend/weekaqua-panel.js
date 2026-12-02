@@ -39,6 +39,9 @@ const I18N = {
     delivered_note: "Delivered means the Bluetooth write succeeded; the light can't confirm it applied it.",
     resend: "Re-send state", sync: "Sync clock",
     co2_ready: "CO₂ ready", co2_off: "CO₂ off", co2_warming: "CO₂ warming up", co2_unavailable: "CO₂ plug unavailable",
+    too_hot: "The water is {t} °C: the light is held at {dim} % until it's below {back} °C.",
+    water_change: "Water change", water_never: "not recorded yet", water_days: "{n} days ago", water_today: "today",
+    water_due: "due", water_done: "Done",
     co2_schedule: "CO₂ {s}", spectrum_controls: "Spectrum & manual controls", choose_preset: "Choose a preset…",
     fan: "Fan", manual_note: "Manual changes override the schedule until its next step. Use Back to schedule to return to it now.",
     not_found: "No Week Aqua light found. Is the integration set up?",
@@ -76,6 +79,9 @@ const I18N = {
     delivered_note: "«Доставлено» значит, что запись по Bluetooth прошла; светильник не может подтвердить, что применил её.",
     resend: "Отправить заново", sync: "Синхронизировать часы",
     co2_ready: "CO₂ готов", co2_off: "CO₂ выключен", co2_warming: "CO₂ набирается", co2_unavailable: "Розетка CO₂ недоступна",
+    too_hot: "Вода {t} °C: свет удерживается на {dim} %, пока она не опустится ниже {back} °C.",
+    water_change: "Подмена воды", water_never: "ещё не отмечена", water_days: "{n} дн. назад", water_today: "сегодня",
+    water_due: "пора", water_done: "Готово",
     co2_schedule: "CO₂ {s}", spectrum_controls: "Спектр и ручное управление", choose_preset: "Выберите пресет…",
     fan: "Вентилятор", manual_note: "Ручные изменения действуют до следующего шага расписания. «Вернуть расписание» возвращает к нему сразу.",
     not_found: "Светильник Week Aqua не найден. Интеграция настроена?",
@@ -95,6 +101,8 @@ const KEYS = {
   red: ["number", "channel_red"], green: ["number", "channel_green"], blue: ["number", "channel_blue"], uv: ["number", "channel_uv"],
   fan: ["number", "fan"], preset: ["select", "preset"],
   back_to_schedule: ["button", "back_to_schedule"], resend: ["button", "resend"], sync_clock: ["button", "sync_clock"],
+  water_too_hot: ["binary_sensor", "water_too_hot"], last_water_change: ["sensor", "last_water_change"],
+  water_changed: ["button", "water_changed"],
 };
 
 const STYLE = ':host{display:block}*{box-sizing:border-box}ha-card{overflow:hidden;border-radius:20px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);box-shadow:var(--ha-card-box-shadow);border:1px solid var(--divider-color)}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled,input:disabled,select:disabled{cursor:default;opacity:.45}button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #55c6b2;outline-offset:3px}ha-icon{--mdc-icon-size:21px;display:inline-flex}.hero{padding:23px 23px 20px;background:linear-gradient(125deg,rgba(38,166,154,.15),rgba(57,116,157,.04));border-bottom:1px solid var(--divider-color)}.top,.line,.channel-label{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--secondary-text-color)}h2{margin:8px 0 7px;font-size:25px;letter-spacing:-.7px;font-weight:650}.subtitle,.muted{font-size:12px;color:var(--secondary-text-color);line-height:1.55}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#62bba2;margin-right:5px}.dot.offline{background:#ed9b63}.power{width:48px;height:48px;border-radius:50%;border:1px solid var(--divider-color);background:var(--card-background-color)}.power.active{background:#237d70;color:white;border-color:transparent}.hero-state{display:flex;align-items:center;gap:8px}.pill{font-size:11px;font-weight:600;padding:5px 9px;border-radius:7px;background:rgba(38,166,154,.12);color:var(--primary-text-color)}.body{padding:20px 23px}.section-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:var(--secondary-text-color)}.next{margin:7px 0 17px;font-size:14px;font-weight:600;line-height:1.5}.next time{color:#319f8b;font-variant-numeric:tabular-nums;margin-right:8px}.timeline{display:grid;gap:5px;margin:0 0 20px}.event{min-width:0;border-top:3px solid #67bcb0;padding-top:10px}.event.co2{border-color:#849cc8}.event.end{border-color:#869096}.event.siesta{border-color:#b9a36a}.event b{display:block;font-size:13px;font-variant-numeric:tabular-nums}.event span{display:block;font-size:11px;line-height:1.5;color:var(--secondary-text-color);margin-top:4px}.step-spectrum{margin:0 0 20px;padding:14px;border:1px solid var(--divider-color);border-radius:12px}.step-name{font-size:13px;font-weight:600;margin:8px 0 14px}.step-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.step-track{height:5px;border-radius:4px;background:var(--divider-color);margin-top:8px;overflow:hidden}.step-track div{height:100%;border-radius:4px;background:var(--channel)}.step-meta{font-size:11px;color:var(--secondary-text-color);line-height:1.6;margin-top:13px}.step-note{font-size:10px;color:var(--secondary-text-color);line-height:1.5;margin-top:5px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.control{border:1px solid var(--divider-color);border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px;font-size:12px;text-align:left}.control.active{background:rgba(38,166,154,.10);border-color:rgba(38,166,154,.38)}.control small{font-size:10px;color:var(--secondary-text-color);display:block;margin-top:3px}.notice{margin-top:15px;border-radius:11px;padding:11px 12px;background:rgba(111,167,99,.09);font-size:12px;line-height:1.6}.notice strong{font-weight:600}.stats{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:15px;font-size:11px;color:var(--secondary-text-color)}.stats span{display:flex;gap:5px;align-items:center}.stats ha-icon{--mdc-icon-size:15px}.expand{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--divider-color);background:transparent;padding:15px 23px;font-size:12px;text-align:left}.spectrum{padding:3px 23px 22px}.channel{margin-top:16px}.channel-label{font-size:12px}.channel-label span{border-left:3px solid var(--channel);padding-left:8px}.channel-label b{font-size:11px;font-weight:600;color:var(--secondary-text-color)}input[type=range]{width:100%;accent-color:var(--channel,#48ae9c);height:26px;margin:5px 0 0;cursor:pointer}select{width:100%;padding:11px;border:1px solid var(--divider-color);border-radius:9px;background:var(--card-background-color);color:var(--primary-text-color);margin-top:14px}.resume{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:15px;width:100%;padding:11px;background:#237d70;color:white;border:0;border-radius:10px;font-size:12px}.error{margin-top:12px;color:var(--error-color);font-size:12px}.warning{font-size:12px;line-height:1.6;padding:11px;border-radius:9px;background:rgba(224,153,65,.12);margin-bottom:15px}.brightness{margin:15px 0 0}.footer-note{font-size:11px;line-height:1.55;color:var(--secondary-text-color);margin-top:14px}.days{width:75px;margin:10px;padding:8px;background:var(--card-background-color);color:inherit;border:1px solid var(--divider-color);border-radius:7px}@media(max-width:360px){.hero,.body{padding:18px}.spectrum{padding:3px 18px 18px}.control{padding:10px}.event b{font-size:12px}.event span{font-size:10px}}';
@@ -255,6 +263,7 @@ class WeekAquaPanel extends HTMLElement {
     if (a === "shift-forward") return this._shift(1);
     if (a === "shift-back") return this._shift(-1);
     if (a === "back-schedule") return this._callEntity("button", "press", "back_to_schedule");
+    if (a === "water-done") return this._callEntity("button", "press", "water_changed");
     if (a === "resend") return this._callEntity("button", "press", "resend");
     if (a === "sync") return this._callEntity("button", "press", "sync_clock");
     if (a === "expand") { this._open = !this._open; this._render(); return; }
@@ -397,6 +406,24 @@ class WeekAquaPanel extends HTMLElement {
       '</div><div class="controls" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="control" data-action="resend" ' + busy + ">" + E(this._t("resend")) + '</button><button class="control" data-action="sync" ' + busy + ">" + E(this._t("sync")) + "</button></div></details>";
   }
 
+  _hotHtml() {
+    if (this._state("water_too_hot") !== "on") return "";
+    const a = this._attr("water_too_hot");
+    return '<div class="warning">' + this._icon("thermometer-alert") + " " +
+      this._esc(this._t("too_hot", { t: a.temperature ?? "—", dim: a.brightness_while_hot ?? "—", back: a.normal_below ?? "—" })) + "</div>";
+  }
+
+  _waterHtml(busy) {
+    if (!this._entity("last_water_change") || !this._entity("water_changed")) return "";
+    const E = (v) => this._esc(v);
+    const a = this._attr("last_water_change");
+    const days = a.days_since;
+    const when = days == null ? this._t("water_never") : days === 0 ? this._t("water_today") : this._t("water_days", { n: days });
+    return '<div class="notice"><div class="line"><strong>' + this._icon("water-sync") + " " + E(this._t("water_change")) + "</strong>" +
+      "<span>" + E(when) + (a.due ? " · " + E(this._t("water_due")) : "") + "</span></div>" +
+      '<button class="resume" data-action="water-done" ' + busy + ">" + this._icon("water-check") + E(this._t("water_done")) + "</button></div>";
+  }
+
   _co2Html() {
     if (!this._entity("co2_ready") || !this._valid("co2_ready")) return "";
     const E = (v) => this._esc(v);
@@ -466,6 +493,7 @@ class WeekAquaPanel extends HTMLElement {
       '<div class="hero-state"><span class="pill">' + E(pill) + '</span><span class="subtitle">' + E(this._t("output", { v: this._state("power") })) + "</span></div></div></div>" +
       '<div class="body">' +
       (online ? "" : '<div class="warning">' + E(this._t("offline_warning")) + "</div>") +
+      this._hotHtml() +
       '<div class="section-label">' + E(this._t(schedule ? "up_next" : "schedule_paused")) + '</div><div class="next"><time>' + E(when) + "</time>" + E(next.step ? next.step.replace(/^\d\d:\d\d\s*·\s*/, "") : this._t("no_step")) + "</div>" +
       this._timelineHtml() + this._stepHtml() +
       '<div class="controls">' + tiles + "</div>" +
@@ -475,7 +503,7 @@ class WeekAquaPanel extends HTMLElement {
       this._acclimationChartHtml() + this._todayHtml() +
       '<div class="muted"><b>' + E(this._t("current_label")) + ":</b> " + E(this._state("current_step")) + "<br><b>" + E(this._t("next_label")) + ":</b> " +
       (Number.isFinite(t) ? E(this._t("in_time", { h: Math.floor(mins / 60), m: mins % 60 })) : "—") + (this._valid("fade") ? " · " + E(this._state("fade")) : "") + "</div>" +
-      this._adjustHtml(busy) +
+      this._adjustHtml(busy) + this._waterHtml(busy) +
       '<button class="resume" data-action="back-schedule" ' + busy + ">" + E(this._t("back_to_schedule")) + "</button>" +
       this._diagnosticsHtml(busy) +
       (this._notice ? '<div class="muted" role="status">' + E(this._notice) + "</div>" : "") +
