@@ -43,6 +43,7 @@ from .const import (
     CONF_FILTER,
     CONF_MODES,
     CUSTOM_LEVELS,
+    KEEP_LIGHT,
     DEFAULT_MODES,
     DEFAULT_MODE_RAMP,
     CONF_FADE_CURVE,
@@ -69,6 +70,7 @@ from .texts import day_name, format_date, t
 from .schedule import ALL_DAYS, OFF_TARGET, describe_step, resolve_sun_time, step_key, step_time
 
 CONF_FAN = "fan"
+MODE_NAMES = ("maintenance", "photo", "feeding")
 # "No alerts" in the alert target list
 NO_ALERTS = "none"
 # Smoothness is stored as seconds ("0.5", "10", ...); list options need names
@@ -566,12 +568,12 @@ class WeekAquaOptionsFlow(OptionsFlow):
     async def async_step_modes(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Light and duration of the maintenance and photo modes, and what they switch off."""
+        """Light and duration of the maintenance, photo and feeding modes, and what they switch off."""
         device = self.config_entry.runtime_data
         modes = {**DEFAULT_MODES, **self.config_entry.options.get(CONF_MODES, {})}
         if user_input is not None:
             saved: dict[str, Any] = {}
-            for m in ("maintenance", "photo"):
+            for m in MODE_NAMES:
                 saved[m] = {
                     "preset": user_input[f"{m}_preset"],
                     "minutes": int(user_input[f"{m}_minutes"]),
@@ -591,9 +593,11 @@ class WeekAquaOptionsFlow(OptionsFlow):
             vol.Optional(CONF_FILTER, description={"suggested_value": filter_entity})
             if filter_entity else vol.Optional(CONF_FILTER)
         ] = EntitySelector(EntitySelectorConfig(domain=["switch", "input_boolean"]))
-        for m in ("maintenance", "photo"):
-            options = presets + ([SelectOptionDict(value=CUSTOM_LEVELS, label=t("custom_levels"))] if m == "photo" else [])
-            known = modes[m]["preset"] in device.presets or (m == "photo" and modes[m]["preset"] == CUSTOM_LEVELS)
+        for m in MODE_NAMES:
+            extra = {"photo": [SelectOptionDict(value=CUSTOM_LEVELS, label=t("custom_levels"))],
+                     "feeding": [SelectOptionDict(value=KEEP_LIGHT, label=t("keep_light"))]}.get(m, [])
+            options = extra + presets if m == "feeding" else presets + extra
+            known = modes[m]["preset"] in device.presets or modes[m]["preset"] in [o["value"] for o in extra]
             preset = modes[m]["preset"] if known else device.ordered_presets()[0]
             fields[vol.Required(f"{m}_preset", default=preset)] = SelectSelector(
                 SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
@@ -606,8 +610,10 @@ class WeekAquaOptionsFlow(OptionsFlow):
             fields[vol.Required(f"{m}_ramp", default=modes[m].get("ramp", DEFAULT_MODE_RAMP))] = NumberSelector(
                 NumberSelectorConfig(min=0, max=600, step=1, unit_of_measurement="s", mode=NumberSelectorMode.BOX)
             )
+            short = m == "feeding"  # minutes, not hours
             fields[vol.Required(f"{m}_minutes", default=modes[m]["minutes"])] = NumberSelector(
-                NumberSelectorConfig(min=5, max=480, step=5, unit_of_measurement="min", mode=NumberSelectorMode.BOX)
+                NumberSelectorConfig(min=1 if short else 5, max=60 if short else 480, step=1 if short else 5,
+                                     unit_of_measurement="min", mode=NumberSelectorMode.BOX)
             )
             fields[vol.Required(f"{m}_filter_off", default=bool(modes[m].get("filter_off")))] = bool
             fields[vol.Required(f"{m}_co2_off", default=bool(modes[m].get("co2_off")))] = bool

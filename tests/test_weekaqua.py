@@ -2565,3 +2565,40 @@ async def test_no_alert_target_sends_nothing(hass, client, freezer, bluetooth_tr
     await hass.async_block_till_done()
     assert phone == []
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_feeding_mode(hass, client, freezer):
+    """Feeding: filter off for 5 minutes, light as it is, then the filter comes back on by itself."""
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    on_calls = async_mock_service(hass, "homeassistant", "turn_on")
+    off_calls = async_mock_service(hass, "homeassistant", "turn_off")
+    freezer.move_to(datetime(2026, 12, 2, 16, 0, 0, tzinfo=tz))
+    hass.states.async_set("switch.fluval", "on")
+    entry = _modes_entry(hass)                                         # feeding settings: the defaults
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    await entry.runtime_data.scheduler.apply_current()
+    sw = "switch.b3_0_l600pro_71_feeding_mode"
+    st = hass.states.get(sw)
+    assert st.state == "off" and st.attributes["minutes"] == 5 and st.attributes["preset"] is None
+    assert st.attributes["filter_off"] is True
+
+    client.write_gatt_char.reset_mock()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": sw}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [c.data["entity_id"] for c in off_calls] == ["switch.fluval"]
+    assert sent(client) == []                                           # the light stays as it is
+    assert hass.states.get(sw).attributes["ends_at"].startswith("2026-12-02T16:05")
+    hass.states.async_set("switch.fluval", "off")
+
+    freezer.move_to(datetime(2026, 12, 2, 16, 5, 1, tzinfo=tz)); async_fire_time_changed(hass)
+    await let_loop_run()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(sw).state == "off"
+    assert [c.data["entity_id"] for c in on_calls] == ["switch.fluval"]  # back on by itself
+    assert entry.runtime_data.scheduler.held == {}
+    assert await hass.config_entries.async_unload(entry.entry_id)

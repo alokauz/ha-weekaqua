@@ -15,10 +15,16 @@ CONF_CO2 = "co2"
 # photo mode), minutes, and whether to switch the filter / CO₂ off meanwhile
 CONF_MODES = "modes"
 CUSTOM_LEVELS = "__custom__"
+# Feeding mode can leave the light as it is
+KEEP_LIGHT = "__keep__"
 DEFAULT_MODES = {
     "maintenance": {"preset": "White", "minutes": 60, "filter_off": False, "co2_off": False, "ramp": 20},
     "photo": {"preset": "Colorful", "minutes": 30, "filter_off": False, "co2_off": False, "ramp": 20},
+    "feeding": {"preset": "__keep__", "minutes": 5, "filter_off": True, "co2_off": False, "ramp": 20},
 }
+# Modes that switch the filter/CO₂ back on when they end by themselves (maintenance
+# doesn't: the filter may still be open)
+RESTORE_ON_END = ("photo", "feeding")
 # Seconds a mode fades into its light (also for options saved before it existed)
 DEFAULT_MODE_RAMP = 20
 # Switch (smart plug) of the filter, switched off by the modes if asked

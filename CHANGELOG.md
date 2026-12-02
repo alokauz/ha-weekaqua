@@ -2,6 +2,10 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b3
+
+- **Feeding mode**: a **Feeding** switch (and a **Feed** tile on the panel) switches the filter off for 5 minutes, leaves the light as it is (or shows a preset), then switches the filter back on by itself — also after a restart in between. Set its light, duration, ramp and what it switches off under Configure → Maintenance, photo and feeding modes (the filter switch is set there too). It replaces a feeding script or automation of your own.
+
 ## 0.13.0b2
 
 - **Alerts to your phone** (Configure → Alerts): important warnings also go to a notify action, e.g. the Home Assistant app on your phone. The light can't be reached or isn't seen over Bluetooth; the filter or CO₂ is still off after maintenance mode (also after a restart); CO₂ control had to switch CO₂ off outside its hours; a plug didn't respond. Each kind replaces its previous alert on the phone instead of piling up. Off until you choose a target.

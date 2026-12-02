@@ -77,6 +77,9 @@
       },
       "photo_mode": {
         "name": "Photo mode"
+      },
+      "feeding_mode": {
+        "name": "Feeding"
       }
     },
     "sensor": {
@@ -132,7 +135,7 @@
           "schedule": "Schedule",
           "acclimation": "Acclimation (bring the tank up slowly)",
           "co2": "CO₂ (interlock and control)",
-          "modes": "Maintenance and photo modes",
+          "modes": "Maintenance, photo and feeding modes",
           "alerts": "Alerts (to your phone)",
           "light_settings": "Light settings (fades, power limit, controls)"
         }
@@ -300,7 +303,7 @@
         }
       },
       "modes": {
-        "title": "Maintenance and photo modes",
+        "title": "Maintenance, photo and feeding modes",
         "description": "Turning on the Maintenance mode or Photo mode switch shows its light for this long, skipping schedule steps, then goes back to the schedule by itself: maintenance mode fades back over a minute, photo mode goes back at once.\n\nEach mode can also switch the filter and CO₂ off. When a mode is turned off by hand (or with Back to schedule), and whenever photo mode ends, the filter comes back on, and CO₂ too if it's inside its working hours. When maintenance mode ends by itself, they stay off until you press Back to schedule; you get a notification.{co2_note}",
         "data": {
           "filter_entity": "Filter switch",
@@ -317,13 +320,19 @@
           "photo_ramp": "Photo: ramp",
           "photo_minutes": "Photo duration",
           "photo_filter_off": "Photo: switch the filter off",
-          "photo_co2_off": "Photo: switch CO₂ off"
+          "photo_co2_off": "Photo: switch CO₂ off",
+          "feeding_preset": "Feeding light",
+          "feeding_ramp": "Feeding: ramp",
+          "feeding_minutes": "Feeding duration",
+          "feeding_filter_off": "Feeding: switch the filter off",
+          "feeding_co2_off": "Feeding: switch CO₂ off"
         },
         "data_description": {
           "filter_entity": "The smart plug or switch of the filter. Needed for the filter boxes below.",
           "maintenance_ramp": "Seconds to fade into the maintenance light when maintenance mode starts (0 = at once). Going back to the schedule afterwards fades over a minute.",
           "photo_preset": "A preset, or \"Own levels below\" to use the four sliders. Above 100 % power the levels are scaled down.",
-          "photo_ramp": "Seconds to fade into the photo light when photo mode starts (0 = at once). Going back to the schedule afterwards is always at once."
+          "photo_ramp": "Seconds to fade into the photo light when photo mode starts (0 = at once). Going back to the schedule afterwards is always at once.",
+          "feeding_preset": "\"Keep the light as it is\", or a preset to see the fish better. When feeding ends (by itself too), the filter comes back on and the light goes back to the schedule."
         }
       },
       "presets": {

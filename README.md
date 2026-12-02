@@ -139,7 +139,11 @@ The same screen can also **switch the CO₂ plug** from the light schedule: on a
 
 ⚠️ **CO₂ left on without light can kill fish**, and Home Assistant can only switch the plug while it's running. Before enabling CO₂ control, set a **backstop in the plug itself**, e.g. an off-only schedule in the plug's own app shortly after the CO₂ off time (Sonoff/eWeLink: *Schedule*), or auto-off. Also set the plug's power-on state to *Off*. CO₂ isn't switched off when Home Assistant restarts, so CO₂ doesn't drop out (and the interlock doesn't dim the light) after every restart.
 
-## Maintenance and photo modes
+## Maintenance, photo and feeding modes
+
+**Feeding mode** (the **Feeding** switch, or **Feed** on the panel) switches the filter off for 5 minutes so the food isn't sucked in, leaves the light as it is (or shows a preset of your choice), then switches the filter back on by itself. Its light, duration and what it switches off are set in the same place as the other modes.
+
+### Maintenance and photo modes
 
 The **Maintenance mode** and **Photo mode** switches show a preset for a set time, skipping schedule steps, then go back to the schedule by themselves: maintenance mode fades back over a minute, photo mode goes back at once (in the middle of a sunrise or sunset, straight to where it is now). Choose each mode's light and duration under **Configure → Maintenance and photo modes**; photo mode can also use its own R/G/B/UV levels (*Own levels below*). Both modes fade into their light over a set time (*Maintenance: ramp*, *Photo: ramp*: 20 s by default, 0 = at once).
 

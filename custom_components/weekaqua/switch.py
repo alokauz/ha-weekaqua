@@ -26,6 +26,7 @@ async def async_setup_entry(
             WeekAquaAcclimationSwitch(device),
             WeekAquaModeSwitch(device, "maintenance"),
             WeekAquaModeSwitch(device, "photo"),
+            WeekAquaModeSwitch(device, "feeding"),
         ]
     )
 
@@ -115,13 +116,13 @@ class WeekAquaModeSwitch(WeekAquaEntity, SwitchEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        from .const import CUSTOM_LEVELS
+        from .const import CUSTOM_LEVELS, KEEP_LIGHT
         from .device import describe_levels
 
         settings = self._device.modes[self._mode]
         custom = settings["preset"] == CUSTOM_LEVELS and settings.get("levels")
         attrs = {
-            "preset": None if custom else settings["preset"],
+            "preset": None if custom or settings["preset"] == KEEP_LIGHT else settings["preset"],
             "levels": describe_levels(settings["levels"]) if custom else None,
             "minutes": settings["minutes"],
             "filter_off": bool(settings.get("filter_off") and self._device.filter_entity),

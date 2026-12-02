@@ -520,7 +520,7 @@ class WeekAquaScheduler:
         settings: {"preset" (or CUSTOM_LEVELS with "levels"), "minutes", "filter_off", "co2_off",
         "ramp" (seconds to fade into its light)}
         """
-        from .const import CUSTOM_LEVELS, DEFAULT_MODE_RAMP
+        from .const import CUSTOM_LEVELS, DEFAULT_MODE_RAMP, KEEP_LIGHT
 
         self._cancel_override_timer()
         preset, minutes = settings["preset"], settings["minutes"]
@@ -532,7 +532,9 @@ class WeekAquaScheduler:
         self._cancel_held_reminder()
         await self._hold_equipment(settings)  # saves the mode too
         ramp = float(settings.get("ramp", DEFAULT_MODE_RAMP))
-        if preset == CUSTOM_LEVELS and settings.get("levels"):
+        if preset == KEEP_LIGHT:
+            self.device.cancel_fade()  # hold the light where it is; the schedule waits
+        elif preset == CUSTOM_LEVELS and settings.get("levels"):
             await self.device.set_levels(tuple(settings["levels"]), ramp, source=t(f"src_{mode}"))
         elif preset in self.device.presets:
             await self.device.apply_preset(preset, ramp, source=t(f"src_{mode}"))
@@ -552,12 +554,14 @@ class WeekAquaScheduler:
         _LOGGER.info("%s mode ended (%s), back to the schedule", mode.capitalize(), "manually" if manual else "time up")
         self._notify()
         await self._save_modes()
-        if manual or mode == "photo":
+        from .const import RESTORE_ON_END
+
+        if manual or mode in RESTORE_ON_END:
             await self.restore_equipment()
         elif self.held:
             self._equipment_message(t("held_after_maintenance", what=self._held_names()), alert=True)
             self._arm_held_reminder()
-        if mode == "photo":
+        if mode in RESTORE_ON_END:
             await self.apply_current(source=t("src_mode_end"), jump=True)
         else:
             await self.apply_current(min_transition=60, source=t("src_mode_end"))

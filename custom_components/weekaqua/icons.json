@@ -97,6 +97,9 @@
       },
       "photo_mode": {
         "default": "mdi:camera"
+      },
+      "feeding_mode": {
+        "default": "mdi:fish"
       }
     }
   },
