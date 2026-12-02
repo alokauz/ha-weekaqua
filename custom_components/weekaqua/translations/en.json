@@ -295,7 +295,7 @@
           "held_reminder": "Remind again while the filter/CO₂ stays off"
         },
         "data_description": {
-          "notify": "A notify action, e.g. notify.mobile_app_<your phone> (the Home Assistant app on the phone).",
+          "notify": "A notify action, e.g. notify.mobile_app_iphone (the Home Assistant app on the phone).",
           "held_reminder": "Every this many minutes, until you press Back to schedule. 0 = remind only once."
         }
       },
