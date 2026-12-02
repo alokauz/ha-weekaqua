@@ -2582,7 +2582,7 @@ async def test_feeding_mode(hass, client, freezer):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     await entry.runtime_data.scheduler.apply_current()
-    sw = "switch.b3_0_l600pro_71_feeding_mode"
+    sw = "switch.b3_0_l600pro_71_feeding"
     st = hass.states.get(sw)
     assert st.state == "off" and st.attributes["minutes"] == 5 and st.attributes["preset"] is None
     assert st.attributes["filter_off"] is True
