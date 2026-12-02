@@ -58,7 +58,6 @@ async def async_setup_entry(
 
 class WeekAquaNextStep(WeekAquaEntity, SensorEntity):
     _attr_translation_key = "next_step"
-    _attr_icon = "mdi:calendar-arrow-right"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, device) -> None:
@@ -128,7 +127,6 @@ class WeekAquaCurrentStep(WeekAquaEntity, SensorEntity):
     """The schedule step that's in effect now (the last one that ran)."""
 
     _attr_translation_key = "current_step"
-    _attr_icon = "mdi:calendar-check"
 
     def __init__(self, device) -> None:
         super().__init__(device, "current_step")
@@ -171,7 +169,6 @@ class WeekAquaScheduleSteps(WeekAquaEntity, SensorEntity):
     """The whole schedule: the state is a short summary, each step is an attribute."""
 
     _attr_translation_key = "schedule_steps"
-    _attr_icon = "mdi:format-list-bulleted"
 
     def __init__(self, device) -> None:
         super().__init__(device, "schedule_steps")
@@ -238,7 +235,6 @@ class WeekAquaPower(WeekAquaEntity, SensorEntity):
     """Total power like the app's 'Total power' slider (100 % = maximum)."""
 
     _attr_translation_key = "power"
-    _attr_icon = "mdi:lightning-bolt"
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 0
@@ -263,7 +259,6 @@ class WeekAquaAcclimationSensor(WeekAquaEntity, SensorEntity):
     """'70% · 1 h 30 min shorter', 'Paused · …', 'Not running' or 'Finished'."""
 
     _attr_translation_key = "acclimation"
-    _attr_icon = "mdi:sprout"
 
     def __init__(self, device) -> None:
         super().__init__(device, "acclimation_status")
@@ -320,7 +315,6 @@ class WeekAquaLastCommand(WeekAquaEntity, SensorEntity, RestoreEntity):
     """
 
     _attr_translation_key = "last_command"
-    _attr_icon = "mdi:bluetooth-transfer"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _ATTEMPT_ATTRS = ("last_attempt", "last_attempt_command", "last_attempt_result")
@@ -365,7 +359,6 @@ class WeekAquaCO2Schedule(WeekAquaEntity, SensorEntity):
     """Today's CO₂ window when CO₂ control is on, e.g. '14:00–20:00 (6 h)'."""
 
     _attr_translation_key = "co2_schedule"
-    _attr_icon = "mdi:molecule-co2"
 
     def __init__(self, device) -> None:
         super().__init__(device, "co2_schedule")
@@ -407,7 +400,6 @@ class WeekAquaStepChannels(WeekAquaEntity, SensorEntity):
     """
 
     _attr_translation_key = "step_channels"
-    _attr_icon = "mdi:palette-swatch-variant"
 
     def __init__(self, device) -> None:
         super().__init__(device, "step_channels")
@@ -481,7 +473,6 @@ class WeekAquaLightPlan(WeekAquaEntity, SensorEntity):
     """Today's planned light in full-power hours, with the day's curve for charts."""
 
     _attr_translation_key = "light_plan"
-    _attr_icon = "mdi:chart-bell-curve"
     _attr_native_unit_of_measurement = "h"
     _attr_suggested_display_precision = 1
     # The curve is large and only useful for today: keep it out of the database
@@ -530,7 +521,6 @@ class WeekAquaLightToday(WeekAquaEntity, SensorEntity, RestoreEntity):
     """Light actually delivered today, in full-power hours (resets at midnight)."""
 
     _attr_translation_key = "light_today"
-    _attr_icon = "mdi:white-balance-sunny"
     _attr_native_unit_of_measurement = "h"
     _attr_suggested_display_precision = 2
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
@@ -574,7 +564,6 @@ class WeekAquaFade(WeekAquaEntity, SensorEntity):
     """The running fade: 'Sunrise to Nature · 23 min left', or 'No fade'."""
 
     _attr_translation_key = "fade"
-    _attr_icon = "mdi:transition"
 
     def __init__(self, device) -> None:
         super().__init__(device, "fade")

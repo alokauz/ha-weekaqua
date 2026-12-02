@@ -99,11 +99,18 @@ class WeekAquaConfigFlow(ConfigFlow, domain=DOMAIN):
         self._discovery: BluetoothServiceInfoBleak | None = None
         self._found: dict[str, str] = {}
 
+    def _addresses_in_use(self) -> set[str]:
+        """Addresses of configured lights: added with, and current (after Reconfigure)."""
+        entries = self._async_current_entries(include_ignore=False)
+        return {e.data.get(CONF_ADDRESS) for e in entries} | {e.unique_id for e in entries}
+
     async def async_step_bluetooth(
         self, discovery_info: BluetoothServiceInfoBleak
     ) -> ConfigFlowResult:
         await self.async_set_unique_id(discovery_info.address)
         self._abort_if_unique_id_configured()
+        if discovery_info.address in self._addresses_in_use():
+            return self.async_abort(reason="already_configured")
         self._discovery = discovery_info
         self.context["title_placeholders"] = {"name": discovery_info.name}
         return await self.async_step_bluetooth_confirm()
@@ -135,7 +142,7 @@ class WeekAquaConfigFlow(ConfigFlow, domain=DOMAIN):
                 title=name, data={CONF_ADDRESS: address, CONF_NAME: name}
             )
 
-        current = self._async_current_ids(include_ignore=False)
+        current = self._addresses_in_use()
         for info in async_discovered_service_info(self.hass, connectable=True):
             if info.address in current or not _is_week_aqua(info):
                 continue
@@ -152,6 +159,29 @@ class WeekAquaConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 }
             ),
+        )
+
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Use the light at a new Bluetooth address (e.g. a replaced light or board).
+
+        Only the address changes: entity IDs, settings, schedule and acclimation stay.
+        """
+        entry = self._get_reconfigure_entry()
+        current = entry.data[CONF_ADDRESS]
+        if user_input is not None:
+            return self.async_update_reload_and_abort(entry, data_updates={CONF_ADDRESS: user_input[CONF_ADDRESS]})
+        in_use = self._addresses_in_use() - {current, entry.unique_id}
+        choices = {current: t("reconfigure_current", address=current)}
+        for info in async_discovered_service_info(self.hass, connectable=True):
+            if info.address not in in_use and info.address != current and _is_week_aqua(info):
+                choices[info.address] = f"{info.name or info.address} ({info.address})"
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({vol.Required(CONF_ADDRESS, default=current): vol.In(choices)}),
+            description_placeholders={"name": entry.title, "address": current},
         )
 
 

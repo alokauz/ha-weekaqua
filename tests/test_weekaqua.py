@@ -2419,3 +2419,62 @@ async def test_mode_ran_out_while_home_assistant_was_down(hass, client, freezer)
     assert on_calls == []
     assert sent(client)[-1] == "FBF977EB77005555"                       # back to the schedule (Nature)
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_reconfigure_new_address_keeps_entities(hass, client):
+    from homeassistant.helpers import device_registry as dr
+
+    entry = await setup(hass)
+    reg = er.async_get(hass)
+    before = {e.unique_id: e.entity_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
+    device_before = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, ADDR)})
+    assert device_before is not None
+
+    new_addr = "C8:47:81:04:CB:99"
+    info = MagicMock(address=new_addr, manufacturer_data={0x4657: b"\x00\x01"})
+    info.name = "B3.0-L600pro-99"
+    with patch("custom_components.weekaqua.config_flow.async_discovered_service_info", return_value=[info]):
+        flow = await entry.start_reconfigure_flow(hass)
+        assert flow["step_id"] == "reconfigure"
+        result = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_ADDRESS: new_addr})
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_ADDRESS] == new_addr and entry.unique_id == ADDR
+    assert entry.runtime_data.address == new_addr
+    after = {e.unique_id: e.entity_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
+    assert after == before                                              # same entities, same IDs
+    device_after = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, ADDR)})
+    assert device_after.id == device_before.id
+    assert (dr.CONNECTION_BLUETOOTH, new_addr) in device_after.connections
+
+    # Discovering the light at its new address doesn't offer it as a new light
+    with patch("custom_components.weekaqua.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_BLUETOOTH}, data=info)
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_settings_apply_without_reload(hass, client):
+    entry = await setup(hass)
+    device = entry.runtime_data
+    every = [0, 1, 2, 3, 4, 5, 6]
+
+    # Fade, power limit and schedule: applied in place
+    hass.config_entries.async_update_entry(entry, options={
+        **entry.options, "fade_curve": "linear", "power_limit": False,
+        "schedule": [{"time": "15:00", "target": "Nature", "brightness": 100, "fade": 0, "days": every}],
+    })
+    await hass.async_block_till_done()
+    assert entry.runtime_data is device                                 # not reloaded
+    assert device.fade_curve == "linear" and device.power_limit is False
+    assert [s["time"] for s in device.scheduler.steps] == ["15:00"]
+    assert hass.states.get("sensor.b3_0_l600pro_71_all_steps").state.startswith("15:00 · On · Nature")
+
+    # Presets change the preset list and light effects: that still reloads
+    hass.config_entries.async_update_entry(entry, options={
+        **entry.options, "presets": {"Mine": {"levels": [100, 100, 100, 0], "fan": None}}})
+    await hass.async_block_till_done()
+    assert entry.runtime_data is not device
+    assert "Mine" in hass.states.get("select.b3_0_l600pro_71_preset").attributes["options"]
+    assert await hass.config_entries.async_unload(entry.entry_id)

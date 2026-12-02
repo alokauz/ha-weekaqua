@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from homeassistant.config_entries import ConfigEntry
@@ -48,6 +49,7 @@ PLATFORMS = [
 type WeekAquaConfigEntry = ConfigEntry[WeekAquaDevice]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+_LOGGER = logging.getLogger(__name__)
 
 # The dashboard card (custom:weekaqua-panel), served from this integration
 CARD_URL = "/weekaqua/weekaqua-panel.js"
@@ -83,6 +85,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     address = entry.data[CONF_ADDRESS]
     name = entry.data.get(CONF_NAME) or entry.title
     device = WeekAquaDevice(hass, address, name, entry.options.get(CONF_PRESETS, {}))
+    device.unique_base = entry.unique_id or address
     device.input_mode = entry.options.get(CONF_INPUT_MODE, "slider")
     device.fade_interval = float(entry.options.get(CONF_FADE_INTERVAL, DEFAULT_FADE_INTERVAL))
     device.fade_curve = entry.options.get(CONF_FADE_CURVE, "perceptual")
@@ -107,6 +110,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     # A mode or held filter/CO₂ from before a restart or reload (before CO₂ control catches up)
     await device.scheduler.async_load_modes()
     entry.runtime_data = device
+    # What the device runs with now: saving Configure compares against it (see _async_options_updated)
+    device.applied_options = dict(entry.options)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     device.scheduler.start()
     entry.async_on_unload(device.scheduler.stop)
@@ -140,9 +145,40 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     return True
 
 
+# Settings that can change while running; anything else (presets, CO₂, input mode)
+# changes entities or their listeners, so the integration reloads for those.
+LIVE_OPTIONS = {
+    CONF_SCHEDULE, CONF_FADE_INTERVAL, CONF_FADE_CURVE, CONF_POWER_LIMIT,
+    CONF_MODES, CONF_FILTER, CONF_ACCLIMATION,
+}
+
+
 async def _async_options_updated(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> None:
-    """Reload so the preset list and effects pick up added or removed presets."""
-    await hass.config_entries.async_reload(entry.entry_id)
+    """Apply saved settings without a reload where possible (a reload interrupts fades)."""
+    device = entry.runtime_data
+    old, new = device.applied_options, dict(entry.options)
+    changed = {key for key in old.keys() | new.keys() if old.get(key) != new.get(key)}
+    if not changed:
+        return
+    if not changed <= LIVE_OPTIONS:
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
+    _LOGGER.info("Applying changed settings without a reload: %s", ", ".join(sorted(changed)))
+    device.fade_interval = float(new.get(CONF_FADE_INTERVAL, DEFAULT_FADE_INTERVAL))
+    device.fade_curve = new.get(CONF_FADE_CURVE, "perceptual")
+    device.power_limit = new.get(CONF_POWER_LIMIT, True)
+    device.modes = {**DEFAULT_MODES, **new.get(CONF_MODES, {})}
+    device.filter_entity = new.get(CONF_FILTER)
+    sched = device.scheduler
+    if CONF_ACCLIMATION in changed:
+        # Configure → Acclimation has already updated the running program (keep_stage_with)
+        device.acclimation.settings = {**device.acclimation.settings, **new.get(CONF_ACCLIMATION, {})}
+    if CONF_SCHEDULE in changed:
+        sched.config_steps = list(new.get(CONF_SCHEDULE, []))
+        sched.resolve()
+    device.applied_options = new
+    sched.reschedule()  # new step times (also for acclimation), and tells the entities
+    device.notify_changed()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> bool:

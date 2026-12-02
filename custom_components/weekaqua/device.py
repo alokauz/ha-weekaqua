@@ -97,6 +97,10 @@ class WeekAquaDevice:
         self.failures = 0
         self.first_failure = None
         self._connection_listeners: list[Callable[[], None]] = []
+        # The address the light was added with (the config entry's unique ID): basis of
+        # the entity unique IDs and saved state, unchanged when Reconfigure sets a new address
+        self.unique_base = address
+        self.applied_options: dict = {}  # set in __init__.py
         # Seen over Bluetooth (advertising): False once Home Assistant counts it as gone
         self.seen = True
         self.not_seen_since = None
@@ -138,6 +142,12 @@ class WeekAquaDevice:
         """Call listener whenever the channel levels change."""
         self._listeners.append(listener)
         return lambda: self._listeners.remove(listener)
+
+    @callback
+    def notify_changed(self) -> None:
+        """Settings changed while running: entities show the new values."""
+        self._notify()
+        self._notify_connection()
 
     @callback
     def _notify(self) -> None:

@@ -85,7 +85,6 @@ class WeekAquaCO2Ready(WeekAquaEntity, BinarySensorEntity):
     """CO₂ interlock: on when the CO₂ entity has been on for the lead time."""
 
     _attr_translation_key = "co2_ready"
-    _attr_icon = "mdi:molecule-co2"
 
     def __init__(self, device) -> None:
         super().__init__(device, "co2_ready")

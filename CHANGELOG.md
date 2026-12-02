@@ -2,6 +2,12 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b1
+
+- **Fewer reloads**: saving the schedule, fade settings, power limit, maintenance/photo modes or acclimation under Configure now takes effect without restarting the integration, so a running sunrise or sunset carries on. Presets, CO₂ settings and the slider/number choice still reload it.
+- **Reconfigure** (Settings → Devices & services → Week Aqua → ⋮ → Reconfigure): use the integration with a replaced light (or board) at a new Bluetooth address. Entity IDs, settings, schedule, acclimation and automations stay as they are.
+- Entity icons come from `icons.json` (Home Assistant's way); the Schedule and Acclimation switches show a different icon when off.
+
 ## 0.12.1b1
 
 - **Maintenance and photo modes survive restarts and reloads**: a mode that is on continues until its end time (after a restart its light is sent again), and one whose time ran out while Home Assistant was down ends the usual way. The filter and CO₂ a mode switched off are remembered too: after a restart you're reminded that they're still off, and **Back to schedule** still switches them back on. Before, a restart forgot them, with no reminder.

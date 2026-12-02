@@ -23,7 +23,6 @@ class WeekAquaPreset(WeekAquaEntity, SelectEntity, RestoreEntity):
     """Shows the preset when the current levels match one exactly."""
 
     _attr_translation_key = "preset"
-    _attr_icon = "mdi:palette"
     _attr_assumed_state = True
     def __init__(self, device) -> None:
         super().__init__(device, "preset")

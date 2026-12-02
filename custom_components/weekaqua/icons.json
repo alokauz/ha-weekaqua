@@ -1,0 +1,114 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "co2_ready": {
+        "default": "mdi:molecule-co2"
+      }
+    },
+    "button": {
+      "sync_clock": {
+        "default": "mdi:clock-check"
+      },
+      "simple_schedule": {
+        "default": "mdi:calendar-clock"
+      },
+      "advanced_schedule": {
+        "default": "mdi:calendar-clock-outline"
+      },
+      "resend": {
+        "default": "mdi:sync"
+      },
+      "back_to_schedule": {
+        "default": "mdi:calendar-sync"
+      }
+    },
+    "number": {
+      "fan": {
+        "default": "mdi:fan"
+      },
+      "channel_red": {
+        "default": "mdi:alpha-r-circle"
+      },
+      "channel_green": {
+        "default": "mdi:alpha-g-circle"
+      },
+      "channel_blue": {
+        "default": "mdi:alpha-b-circle"
+      },
+      "channel_uv": {
+        "default": "mdi:weather-sunny-alert"
+      }
+    },
+    "select": {
+      "preset": {
+        "default": "mdi:palette"
+      }
+    },
+    "sensor": {
+      "next_step": {
+        "default": "mdi:calendar-arrow-right"
+      },
+      "current_step": {
+        "default": "mdi:calendar-check"
+      },
+      "schedule_steps": {
+        "default": "mdi:format-list-bulleted"
+      },
+      "power": {
+        "default": "mdi:lightning-bolt"
+      },
+      "acclimation": {
+        "default": "mdi:sprout"
+      },
+      "last_command": {
+        "default": "mdi:bluetooth-transfer"
+      },
+      "co2_schedule": {
+        "default": "mdi:molecule-co2"
+      },
+      "step_channels": {
+        "default": "mdi:palette-swatch-variant"
+      },
+      "light_plan": {
+        "default": "mdi:chart-bell-curve"
+      },
+      "light_today": {
+        "default": "mdi:white-balance-sunny"
+      },
+      "fade": {
+        "default": "mdi:transition"
+      }
+    },
+    "switch": {
+      "schedule": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "off": "mdi:calendar-remove"
+        }
+      },
+      "acclimation": {
+        "default": "mdi:sprout",
+        "state": {
+          "off": "mdi:sprout-outline"
+        }
+      },
+      "maintenance_mode": {
+        "default": "mdi:wrench-clock"
+      },
+      "photo_mode": {
+        "default": "mdi:camera"
+      }
+    }
+  },
+  "services": {
+    "acclimation_shift": {
+      "service": "mdi:calendar-arrow-right"
+    },
+    "acclimation_pause": {
+      "service": "mdi:pause"
+    },
+    "acclimation_resume": {
+      "service": "mdi:play"
+    }
+  }
+}

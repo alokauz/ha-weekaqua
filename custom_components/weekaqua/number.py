@@ -11,13 +11,6 @@ from . import WeekAquaConfigEntry
 from .const import CHANNELS, MAX_LEVEL
 from .entity import WeekAquaEntity
 
-CHANNEL_ICONS = {
-    "red": "mdi:alpha-r-circle",
-    "green": "mdi:alpha-g-circle",
-    "blue": "mdi:alpha-b-circle",
-    "uv": "mdi:weather-sunny-alert",
-}
-
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -36,7 +29,6 @@ class WeekAquaFan(WeekAquaEntity, RestoreNumber):
 
     _attr_translation_key = "fan"
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_icon = "mdi:fan"
     _attr_assumed_state = True
     _attr_native_min_value = 0
     _attr_native_max_value = 100
@@ -78,7 +70,6 @@ class WeekAquaChannel(WeekAquaEntity, NumberEntity):
         self._attr_mode = NumberMode.BOX if device.input_mode == "box" else NumberMode.SLIDER
         self._index = index
         self._attr_translation_key = f"channel_{key}"
-        self._attr_icon = CHANNEL_ICONS[key]
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

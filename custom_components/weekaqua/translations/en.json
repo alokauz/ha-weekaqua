@@ -10,10 +10,18 @@
       },
       "bluetooth_confirm": {
         "description": "Add {name}? Close the WEEK AQUA phone app first."
+      },
+      "reconfigure": {
+        "title": "Light's Bluetooth address",
+        "description": "{name} uses the light at {address}. After replacing the light (or its board) choose the new one here: entities, presets, schedule, acclimation and automations stay as they are. Close the WEEK AQUA phone app first.",
+        "data": {
+          "address": "Light"
+        }
       }
     },
     "abort": {
       "already_configured": "This light is already configured.",
+      "reconfigure_successful": "Done: the integration now uses the chosen light.",
       "no_devices_found": "No Week Aqua lights found. Make sure the light is powered and the phone app is closed."
     }
   },

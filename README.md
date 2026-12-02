@@ -57,11 +57,14 @@ Copy `custom_components/weekaqua` into your Home Assistant `config/custom_compon
 1. Close the WEEK AQUA phone app (the light accepts only one Bluetooth connection).
 2. The light should appear under **Settings → Devices & services → Discovered**. If not, click **Add integration** and search for **Week Aqua**.
 
+**Replaced the light (or its board)?** Settings → Devices & services → Week Aqua → ⋮ → **Reconfigure**, and choose the new one. Only the Bluetooth address changes: entity IDs, presets, schedule, acclimation and your automations stay as they are.
+
 ## Good to know
 
 - The light can't report its state, so Home Assistant shows the last values *it* sent. Changes made by the light's own schedule or the phone app aren't visible.
 - Setting a color or preset overrides the light's schedule until you press one of the **Resume** buttons.
 - Home Assistant disconnects 30 seconds after the last command, so the phone app can still be used in between.
+- Saving the schedule, fades, power limit, modes or acclimation under **Configure** takes effect at once, without restarting the integration (a running sunrise or sunset isn't interrupted). Presets, CO₂ settings and the slider/number choice still reload it.
 
 ## Power limit
 

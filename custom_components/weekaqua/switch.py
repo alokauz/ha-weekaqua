@@ -24,8 +24,8 @@ async def async_setup_entry(
         [
             WeekAquaScheduleSwitch(device),
             WeekAquaAcclimationSwitch(device),
-            WeekAquaModeSwitch(device, "maintenance", "mdi:wrench-clock"),
-            WeekAquaModeSwitch(device, "photo", "mdi:camera"),
+            WeekAquaModeSwitch(device, "maintenance"),
+            WeekAquaModeSwitch(device, "photo"),
         ]
     )
 
@@ -34,7 +34,6 @@ class WeekAquaScheduleSwitch(WeekAquaEntity, SwitchEntity, RestoreEntity):
     """When turned on, the light jumps to where the schedule should be."""
 
     _attr_translation_key = "schedule"
-    _attr_icon = "mdi:calendar-clock"
 
     def __init__(self, device) -> None:
         super().__init__(device, "schedule")
@@ -73,7 +72,6 @@ class WeekAquaAcclimationSwitch(WeekAquaEntity, SwitchEntity):
     """
 
     _attr_translation_key = "acclimation"
-    _attr_icon = "mdi:sprout"
 
     def __init__(self, device) -> None:
         super().__init__(device, "acclimation")
@@ -101,11 +99,10 @@ class WeekAquaAcclimationSwitch(WeekAquaEntity, SwitchEntity):
 class WeekAquaModeSwitch(WeekAquaEntity, SwitchEntity):
     """Maintenance / photo mode: a preset for a while, then back to the schedule by itself."""
 
-    def __init__(self, device, mode: str, icon: str) -> None:
+    def __init__(self, device, mode: str) -> None:
         super().__init__(device, f"{mode}_mode")
         self._mode = mode
         self._attr_translation_key = f"{mode}_mode"
-        self._attr_icon = icon
         self._sched = device.scheduler
 
     async def async_added_to_hass(self) -> None:

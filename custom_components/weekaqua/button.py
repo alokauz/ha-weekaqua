@@ -23,9 +23,9 @@ async def async_setup_entry(
         [
             WeekAquaResendButton(device),
             WeekAquaBackToScheduleButton(device),
-            WeekAquaButton(device, "sync_clock", "mdi:clock-check", None),
-            WeekAquaButton(device, "simple_schedule", "mdi:calendar-clock", CMD_SIMPLE_SCHEDULE),
-            WeekAquaButton(device, "advanced_schedule", "mdi:calendar-clock-outline", CMD_ADVANCED_SCHEDULE),
+            WeekAquaButton(device, "sync_clock", None),
+            WeekAquaButton(device, "simple_schedule", CMD_SIMPLE_SCHEDULE),
+            WeekAquaButton(device, "advanced_schedule", CMD_ADVANCED_SCHEDULE),
         ]
     )
 
@@ -33,10 +33,9 @@ async def async_setup_entry(
 class WeekAquaButton(WeekAquaEntity, ButtonEntity):
     """Syncs the clock, then optionally switches schedule mode (like the app)."""
 
-    def __init__(self, device, key: str, icon: str, mode_cmd: bytes | None) -> None:
+    def __init__(self, device, key: str, mode_cmd: bytes | None) -> None:
         super().__init__(device, key)
         self._attr_translation_key = key
-        self._attr_icon = icon
         self._mode_cmd = mode_cmd
 
     async def async_press(self) -> None:
@@ -53,7 +52,6 @@ class WeekAquaResendButton(WeekAquaEntity, ButtonEntity):
     """Send what Home Assistant believes the light shows, e.g. after using the phone app."""
 
     _attr_translation_key = "resend"
-    _attr_icon = "mdi:sync"
 
     def __init__(self, device) -> None:
         super().__init__(device, "resend")
@@ -70,7 +68,6 @@ class WeekAquaBackToScheduleButton(WeekAquaEntity, ButtonEntity):
     """
 
     _attr_translation_key = "back_to_schedule"
-    _attr_icon = "mdi:calendar-sync"
 
     def __init__(self, device) -> None:
         super().__init__(device, "back_to_schedule")

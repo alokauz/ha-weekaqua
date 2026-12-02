@@ -136,7 +136,7 @@ class WeekAquaScheduler:
         self.held: dict[str, bool] = {}
         self._override_timer: Callable[[], None] | None = None
         # The mode and held equipment survive restarts and reloads
-        self._modes_store: Store = Store(hass, 1, f"weekaqua.modes.{device.address}")
+        self._modes_store: Store = Store(hass, 1, f"weekaqua.modes.{device.unique_base}")
         self._co2_factor_applied = 1.0
         self._unsubs: list[Callable[[], None]] = []
         self._listeners: list[Callable[[], None]] = []
