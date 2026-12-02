@@ -2712,3 +2712,49 @@ async def test_tank_form(hass, client):
     assert entry.options["tank"] == {"temp_entity": "sensor.water", "temp_max": 29.0, "temp_back": 28.0,
                                      "temp_dim": 40, "water_change_days": 14}
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_schedule_step_actions(hass, client):
+    from homeassistant.exceptions import ServiceValidationError
+
+    entry = await setup(hass)
+    device = entry.runtime_data
+    call = hass.services.async_call
+    all_steps = "sensor.b3_0_l600pro_71_all_steps"
+
+    await call(DOMAIN, "set_schedule_step", {"time": "14:00", "target": "Nature", "fade": 60}, blocking=True)
+    await call(DOMAIN, "set_schedule_step", {"time": "21:00", "target": "off", "fade": 60, "days": [0, 1, 2, 3, 4]}, blocking=True)
+    await hass.async_block_till_done()
+    assert entry.runtime_data is device                                 # applied without a reload
+    steps = entry.options["schedule"]
+    assert [(s["time"], s["target"], s["days"]) for s in steps] == [
+        ("14:00", "Nature", [0, 1, 2, 3, 4, 5, 6]), ("21:00", "__off__", [0, 1, 2, 3, 4])]
+    schedule = hass.states.get(all_steps).attributes["schedule"]
+    assert [s["key"] for s in schedule] == ["14:00", "21:00"]
+
+    # Edit: move 14:00 to 15:30 at 80 %; its days stay
+    await call(DOMAIN, "set_schedule_step",
+               {"time": "15:30", "target": "Nature", "brightness": 80, "fade": 30, "replace": "14:00"}, blocking=True)
+    await hass.async_block_till_done()
+    steps = entry.options["schedule"]
+    assert [(s["time"], s.get("brightness")) for s in steps] == [("15:30", 80), ("21:00", 100)]
+    assert [s["time"] for s in device.scheduler.steps] == ["15:30", "21:00"]
+
+    # Errors
+    for data, key in (
+        ({"time": "16:00", "target": "Nope"}, "unknown_preset"),
+        ({"time": "00:30", "target": "off", "fade": 60}, "fade_before_midnight"),
+        ({"time": "16:00", "target": "Nature", "days": []}, "no_days"),
+    ):
+        with pytest.raises(ServiceValidationError) as err:
+            await call(DOMAIN, "set_schedule_step", data, blocking=True)
+        assert err.value.translation_key == key
+    with pytest.raises(ServiceValidationError) as err:
+        await call(DOMAIN, "remove_schedule_step", {"step": "09:00"}, blocking=True)
+    assert err.value.translation_key == "unknown_step"
+
+    await call(DOMAIN, "remove_schedule_step", {"step": "21:00"}, blocking=True)
+    await hass.async_block_till_done()
+    assert [s["time"] for s in entry.options["schedule"]] == ["15:30"]
+    assert entry.runtime_data is device
+    assert await hass.config_entries.async_unload(entry.entry_id)

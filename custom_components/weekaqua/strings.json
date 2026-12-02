@@ -463,6 +463,62 @@
           "description": "The Week Aqua light as a device, instead of the config entry."
         }
       }
+    },
+    "set_schedule_step": {
+      "name": "Set schedule step",
+      "description": "Adds a schedule step at a fixed time, or changes one. Takes effect at once, like saving Configure → Schedule.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "time": {
+          "name": "Time",
+          "description": "On steps start fading in at this time; Off steps are fully off at this time."
+        },
+        "target": {
+          "name": "Preset or off",
+          "description": "The name of a preset, or \"off\"."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Share of the preset's brightness (On steps)."
+        },
+        "fade": {
+          "name": "Fade",
+          "description": "Minutes of fade (sunrise or sunset)."
+        },
+        "days": {
+          "name": "Days",
+          "description": "Days of the week. Left out: the edited step's days, or every day."
+        },
+        "replace": {
+          "name": "Replaces step",
+          "description": "The step being changed, if its time changes: its old time (e.g. 14:00) or e.g. sunset-30."
+        }
+      }
+    },
+    "remove_schedule_step": {
+      "name": "Remove schedule step",
+      "description": "Removes a schedule step. Takes effect at once.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "step": {
+          "name": "Step",
+          "description": "Its time, e.g. 14:00, or for a sun-based step e.g. sunset-30."
+        }
+      }
     }
   },
   "exceptions": {
@@ -477,6 +533,18 @@
     },
     "acclimation_not_running": {
       "message": "No acclimation program is running. Start one with the Acclimation switch or under Configure → Acclimation."
+    },
+    "unknown_preset": {
+      "message": "There's no preset called {preset}."
+    },
+    "unknown_step": {
+      "message": "There's no schedule step {step}."
+    },
+    "no_days": {
+      "message": "Choose at least one day."
+    },
+    "fade_before_midnight": {
+      "message": "This Off step's fade would have to start before midnight. Use a later time or a shorter fade."
     }
   },
   "selector": {

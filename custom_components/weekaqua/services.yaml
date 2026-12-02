@@ -40,3 +40,70 @@ acclimation_resume:
       selector:
         device:
           integration: weekaqua
+
+set_schedule_step:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    time:
+      required: true
+      selector:
+        time:
+    target:
+      required: true
+      example: Nature
+      selector:
+        text:
+    brightness:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    fade:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 240
+          unit_of_measurement: min
+          mode: box
+    days:
+      selector:
+        select:
+          multiple: true
+          translation_key: step_days
+          options:
+            - "0"
+            - "1"
+            - "2"
+            - "3"
+            - "4"
+            - "5"
+            - "6"
+    replace:
+      selector:
+        text:
+
+remove_schedule_step:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    step:
+      required: true
+      example: "14:00"
+      selector:
+        text:

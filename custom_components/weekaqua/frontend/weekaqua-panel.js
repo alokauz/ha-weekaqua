@@ -42,6 +42,9 @@ const I18N = {
     too_hot: "The water is {t} °C: the light is held at {dim} % until it's below {back} °C.",
     water_change: "Water change", water_never: "not recorded yet", water_days: "{n} days ago", water_today: "today",
     water_due: "due", water_done: "Done",
+    edit_schedule: "Edit schedule", add_step: "Add a step", save: "Save", cancel: "Cancel", edit: "Edit",
+    remove: "Remove", sure: "Sure?", off_step: "Off", time: "Time", light: "Light", fade_min: "Fade (min)",
+    every_day: "every day", sun_note: "Sun-based steps and days are changed under Configure → Schedule.",
     co2_schedule: "CO₂ {s}", spectrum_controls: "Spectrum & manual controls", choose_preset: "Choose a preset…",
     fan: "Fan", manual_note: "Manual changes override the schedule until its next step. Use Back to schedule to return to it now.",
     not_found: "No Week Aqua light found. Is the integration set up?",
@@ -82,6 +85,9 @@ const I18N = {
     too_hot: "Вода {t} °C: свет удерживается на {dim} %, пока она не опустится ниже {back} °C.",
     water_change: "Подмена воды", water_never: "ещё не отмечена", water_days: "{n} дн. назад", water_today: "сегодня",
     water_due: "пора", water_done: "Готово",
+    edit_schedule: "Изменить расписание", add_step: "Добавить шаг", save: "Сохранить", cancel: "Отмена", edit: "Изменить",
+    remove: "Удалить", sure: "Точно?", off_step: "Выкл", time: "Время", light: "Свет", fade_min: "Переход (мин)",
+    every_day: "каждый день", sun_note: "Шаги по солнцу и дни меняются в «Настроить» → «Расписание».",
     co2_schedule: "CO₂ {s}", spectrum_controls: "Спектр и ручное управление", choose_preset: "Выберите пресет…",
     fan: "Вентилятор", manual_note: "Ручные изменения действуют до следующего шага расписания. «Вернуть расписание» возвращает к нему сразу.",
     not_found: "Светильник Week Aqua не найден. Интеграция настроена?",
@@ -118,6 +124,9 @@ class WeekAquaPanel extends HTMLElement {
     this._error = "";
     this._notice = "";
     this._days = 1;
+    this._schedOpen = false;
+    this._form = null;
+    this._confirmRemove = null;
     this._ids = {};
     this._seen = {};
     this.shadowRoot.addEventListener("click", (e) => this._click(e));
@@ -264,6 +273,16 @@ class WeekAquaPanel extends HTMLElement {
     if (a === "shift-back") return this._shift(-1);
     if (a === "back-schedule") return this._callEntity("button", "press", "back_to_schedule");
     if (a === "water-done") return this._callEntity("button", "press", "water_changed");
+    if (a === "sched-toggle") { this._schedOpen = !this._schedOpen; this._form = null; this._render(); return; }
+    if (a === "step-add") { this._form = this._newForm(); this._render(); return; }
+    if (a === "step-edit") { this._form = this._formFor(b.dataset.key); this._render(); return; }
+    if (a === "step-cancel") { this._form = null; this._render(); return; }
+    if (a === "step-save") return this._saveStep();
+    if (a === "step-remove") {
+      if (this._confirmRemove !== b.dataset.key) { this._confirmRemove = b.dataset.key; this._render(); return; }
+      this._confirmRemove = null;
+      return this._call("weekaqua", "remove_schedule_step", { device_id: this._device, step: b.dataset.key });
+    }
     if (a === "resend") return this._callEntity("button", "press", "resend");
     if (a === "sync") return this._callEntity("button", "press", "sync_clock");
     if (a === "expand") { this._open = !this._open; this._render(); return; }
@@ -275,6 +294,7 @@ class WeekAquaPanel extends HTMLElement {
   _change(e) {
     const el = e.target;
     if (el.hasAttribute("data-days")) { this._days = el.value; this._render(); return; }
+    if (el.dataset.form && this._form) { this._form[el.dataset.form] = el.value; return; }
     if (el.dataset.number) this._callEntity("number", "set_value", el.dataset.number, { value: Number(el.value) });
     if (el.dataset.brightness) this._callEntity("light", "turn_on", "light", { brightness_pct: Number(el.value) });
     if (el.dataset.preset && el.value) this._callEntity("select", "select_option", "preset", { option: el.value });
@@ -424,6 +444,66 @@ class WeekAquaPanel extends HTMLElement {
       '<button class="resume" data-action="water-done" ' + busy + ">" + this._icon("water-check") + E(this._t("water_done")) + "</button></div>";
   }
 
+  _steps() {
+    const s = this._attr("schedule_steps").schedule;
+    return Array.isArray(s) ? s : [];
+  }
+
+  _newForm() {
+    const presets = this._attr("preset").options ?? [];
+    return { time: "12:00", target: presets[0] ?? "__off__", brightness: 100, fade: 30, replace: null };
+  }
+
+  _formFor(key) {
+    const step = this._steps().find((s) => s.key === key);
+    if (!step) return null;
+    return { time: step.time, target: step.target, brightness: step.brightness ?? 100, fade: step.fade ?? 0, replace: step.key };
+  }
+
+  async _saveStep() {
+    const f = this._form;
+    if (!f || !/^\d{1,2}:\d{2}$/.test(String(f.time))) return;
+    const data = { device_id: this._device, time: f.time, target: f.target === "__off__" ? "off" : f.target,
+      brightness: Number(f.brightness), fade: Number(f.fade) };
+    if (f.replace && f.replace !== f.time) data.replace = f.replace;
+    if (await this._call("weekaqua", "set_schedule_step", data)) { this._form = null; this._render(); }
+  }
+
+  _scheduleEditorHtml(busy) {
+    if (!this._entity("schedule_steps")) return "";
+    const E = (v) => this._esc(v);
+    const head = '<button class="expand" style="border-top:0;padding:0 0 14px" data-action="sched-toggle" aria-expanded="' + this._schedOpen + '"><span>' +
+      this._icon("calendar-edit") + " " + E(this._t("edit_schedule")) + "</span>" + this._icon(this._schedOpen ? "chevron-up" : "chevron-down") + "</button>";
+    if (!this._schedOpen) return head;
+    const target = (t) => t === "__off__" ? this._t("off_step") : t;
+    const rows = this._steps().map((s) => {
+      const when = s.anchor ? s.key : s.time;
+      const what = target(s.target) + (s.target === "__off__" ? "" : " " + (s.brightness ?? 100) + "%") + (s.fade ? " · " + s.fade + " min" : "");
+      const days = Array.isArray(s.days) && s.days.length < 7 ? " · " + s.days.length + "/7" : "";
+      const sure = this._confirmRemove === s.key;
+      return '<div class="line" style="padding:6px 0;border-bottom:1px solid var(--divider-color)"><span><b>' + E(when) + "</b> " + E(what + days) + "</span><span>" +
+        (s.anchor ? "" : '<button class="control" style="display:inline-flex;padding:6px 10px" data-action="step-edit" data-key="' + E(s.key) + '" ' + busy + ">" + E(this._t("edit")) + "</button> ") +
+        '<button class="control" style="display:inline-flex;padding:6px 10px" data-action="step-remove" data-key="' + E(s.key) + '" ' + busy + ">" + E(this._t(sure ? "sure" : "remove")) + "</button></span></div>";
+    }).join("");
+    let form = '<button class="resume" data-action="step-add" ' + busy + ">" + this._icon("plus") + E(this._t("add_step")) + "</button>";
+    if (this._form) {
+      const f = this._form;
+      const presets = this._attr("preset").options ?? [];
+      const opts = [["__off__", this._t("off_step")], ...presets.map((p) => [p, p])]
+        .map(([v, l]) => '<option value="' + E(v) + '"' + (v === f.target ? " selected" : "") + ">" + E(l) + "</option>").join("");
+      const field = (label, html) => '<label style="display:block;margin-top:10px;font-size:12px">' + E(label) + html + "</label>";
+      const input = 'style="width:100%;margin-top:4px;padding:8px;background:var(--card-background-color);color:inherit;border:1px solid var(--divider-color);border-radius:7px"';
+      form = '<div class="notice">' +
+        field(this._t("time"), '<input type="time" data-form="time" value="' + E(f.time) + '" ' + input + ">") +
+        field(this._t("light"), '<select data-form="target">' + opts + "</select>") +
+        field(this._t("brightness") + " (%)", '<input type="number" min="1" max="100" data-form="brightness" value="' + E(f.brightness) + '" ' + input + ">") +
+        field(this._t("fade_min"), '<input type="number" min="0" max="240" data-form="fade" value="' + E(f.fade) + '" ' + input + ">") +
+        '<div class="controls" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="control" data-action="step-save" ' + busy + ">" + E(this._t("save")) +
+        '</button><button class="control" data-action="step-cancel">' + E(this._t("cancel")) + "</button></div></div>";
+    }
+    return head + '<div style="margin:0 0 18px">' + rows + form + '<div class="footer-note">' + E(this._t("sun_note")) + "</div></div>";
+  }
+
   _co2Html() {
     if (!this._entity("co2_ready") || !this._valid("co2_ready")) return "";
     const E = (v) => this._esc(v);
@@ -495,7 +575,7 @@ class WeekAquaPanel extends HTMLElement {
       (online ? "" : '<div class="warning">' + E(this._t("offline_warning")) + "</div>") +
       this._hotHtml() +
       '<div class="section-label">' + E(this._t(schedule ? "up_next" : "schedule_paused")) + '</div><div class="next"><time>' + E(when) + "</time>" + E(next.step ? next.step.replace(/^\d\d:\d\d\s*·\s*/, "") : this._t("no_step")) + "</div>" +
-      this._timelineHtml() + this._stepHtml() +
+      this._timelineHtml() + this._scheduleEditorHtml(busy) + this._stepHtml() +
       '<div class="controls">' + tiles + "</div>" +
       (schedule ? "" : '<button class="resume" data-action="resume" ' + disabled + ">" + this._icon("play-outline") + E(this._t("resume_schedule")) + "</button>") +
       (Number(ac.day) > 0 ? '<div class="notice"><strong>' + this._icon("sprout") + " " + E(this._t("acclimation_day", { day: ac.day, stage: (Number(ac.stage_index) || 0) + 1, stages })) + "</strong><br>" +

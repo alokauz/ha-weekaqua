@@ -124,6 +124,12 @@
     },
     "acclimation_resume": {
       "service": "mdi:play"
+    },
+    "set_schedule_step": {
+      "service": "mdi:calendar-edit"
+    },
+    "remove_schedule_step": {
+      "service": "mdi:calendar-remove"
     }
   }
 }

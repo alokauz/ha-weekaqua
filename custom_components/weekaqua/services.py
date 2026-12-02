@@ -1,25 +1,29 @@
 """Actions for scripts, automations and dashboard cards.
 
-They work on the running program directly (its progress lives in a Store), so
-unlike Configure → Acclimation they don't reload the integration.
+The acclimation actions work on the running program directly (its progress
+lives in a Store). The schedule actions save the schedule like Configure →
+Schedule does; it takes effect without a reload.
 """
 
 from __future__ import annotations
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 
-from .const import DOMAIN
+from .const import CONF_SCHEDULE, DOMAIN
 from .device import WeekAquaDevice
+from .schedule import ALL_DAYS, OFF_TARGET, step_key
 from .texts import t
 
 SERVICE_ACCLIMATION_SHIFT = "acclimation_shift"
 SERVICE_ACCLIMATION_PAUSE = "acclimation_pause"
 SERVICE_ACCLIMATION_RESUME = "acclimation_resume"
+SERVICE_SET_STEP = "set_schedule_step"
+SERVICE_REMOVE_STEP = "remove_schedule_step"
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_DEVICE_ID = "device_id"
@@ -34,6 +38,16 @@ TARGET_SCHEMA = vol.Schema(TARGET)
 SHIFT_SCHEMA = vol.Schema(
     {**TARGET, vol.Required(ATTR_DAYS): vol.All(vol.Coerce(int), vol.Range(min=-60, max=60))}
 )
+SET_STEP_SCHEMA = vol.Schema({
+    **TARGET,
+    vol.Required("time"): cv.time,
+    vol.Required("target"): cv.string,  # a preset, or "off"
+    vol.Optional("brightness", default=100): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
+    vol.Optional("fade", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=240)),
+    vol.Optional("days"): [vol.All(vol.Coerce(int), vol.Range(min=0, max=6))],
+    vol.Optional("replace"): cv.string,  # the step being edited (its time, or e.g. "sunset-30")
+})
+REMOVE_STEP_SCHEMA = vol.Schema({**TARGET, vol.Required("step"): cv.string})
 
 
 def _error(key: str, **placeholders: str) -> ServiceValidationError:
@@ -44,6 +58,11 @@ def _error(key: str, **placeholders: str) -> ServiceValidationError:
 
 @callback
 def _device(hass: HomeAssistant, call: ServiceCall) -> WeekAquaDevice:
+    return _entry(hass, call).runtime_data
+
+
+@callback
+def _entry(hass: HomeAssistant, call: ServiceCall) -> ConfigEntry:
     entry_id = call.data.get(ATTR_CONFIG_ENTRY_ID)
     if device_id := call.data.get(ATTR_DEVICE_ID):
         dev = dr.async_get(hass).async_get(device_id)
@@ -58,11 +77,11 @@ def _device(hass: HomeAssistant, call: ServiceCall) -> WeekAquaDevice:
         loaded = hass.config_entries.async_loaded_entries(DOMAIN)
         if len(loaded) != 1:
             raise _error("which_light")
-        return loaded[0].runtime_data
+        return loaded[0]
     entry = hass.config_entries.async_get_entry(entry_id)
     if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
         raise _error("not_loaded", entry_id=entry_id)
-    return entry.runtime_data
+    return entry
 
 
 @callback
@@ -90,3 +109,40 @@ def async_setup_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, SERVICE_ACCLIMATION_SHIFT, shift, schema=SHIFT_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_ACCLIMATION_PAUSE, pause, schema=TARGET_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_ACCLIMATION_RESUME, resume, schema=TARGET_SCHEMA)
+
+    async def set_step(call: ServiceCall) -> None:
+        """Add a step at a fixed time, or change one (replace = the step being edited)."""
+        entry = _entry(hass, call)
+        device = entry.runtime_data
+        data = call.data
+        target = OFF_TARGET if data["target"].strip().lower() in ("off", OFF_TARGET) else data["target"]
+        if target != OFF_TARGET and target not in device.presets:
+            raise _error("unknown_preset", preset=target)
+        at = data["time"].strftime("%H:%M")
+        steps = list(entry.options.get(CONF_SCHEDULE, []))
+        replaced = {at, data.get("replace") or at}
+        old = next((s for s in steps if step_key(s) == (data.get("replace") or at)), None)
+        days = data.get("days") if data.get("days") is not None else (old.get("days", ALL_DAYS) if old else ALL_DAYS)
+        if not days:
+            raise _error("no_days")
+        if target == OFF_TARGET and data["fade"] > data["time"].hour * 60 + data["time"].minute:
+            raise _error("fade_before_midnight")
+        step = {"time": at, "target": target, "brightness": data["brightness"], "fade": data["fade"],
+                "days": sorted(set(days))}
+        for kept in ("curve", "smoothness"):  # set under Configure; keep them when editing
+            if old and old.get(kept):
+                step[kept] = old[kept]
+        steps = [s for s in steps if step_key(s) not in replaced] + [step]
+        steps.sort(key=lambda s: s.get("time") or "")
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_SCHEDULE: steps})
+
+    async def remove_step(call: ServiceCall) -> None:
+        entry = _entry(hass, call)
+        steps = list(entry.options.get(CONF_SCHEDULE, []))
+        kept = [s for s in steps if step_key(s) != call.data["step"]]
+        if len(kept) == len(steps):
+            raise _error("unknown_step", step=call.data["step"])
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_SCHEDULE: kept})
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_STEP, set_step, schema=SET_STEP_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_REMOVE_STEP, remove_step, schema=REMOVE_STEP_SCHEMA)

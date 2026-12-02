@@ -23,7 +23,7 @@ from .entity import WeekAquaEntity
 
 from .const import total_power
 from .texts import t
-from .schedule import OFF_TARGET, describe_step
+from .schedule import OFF_TARGET, describe_step, step_key
 
 # Icons for what a step does: sun rising, sun setting, or a color change
 STEP_ICONS = {
@@ -223,8 +223,9 @@ class WeekAquaScheduleSteps(WeekAquaEntity, SensorEntity):
             f"step_{i + 1}": self._scheduler.describe(step)
             for i, step in enumerate(self._scheduler.steps)
         }
-        # For cards: the same timeline as the state, with each entry's kind
+        # For cards: the same timeline as the state, with each entry's kind, and the steps as configured
         attrs["timeline"] = self._timeline()
+        attrs["schedule"] = [{**s, "key": step_key(s)} for s in self._scheduler.config_steps]
         control = self._device.co2_control
         if control is not None and control.enabled:
             on, off, why = control.window()

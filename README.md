@@ -189,6 +189,8 @@ type: custom:weekaqua-panel
 # device_id: ...           # only needed with more than one Week Aqua light
 ```
 
+**Edit schedule** (under the day's timeline) adds, changes and removes steps at a fixed time right on the card; sun-based steps and weekdays are set under Configure → Schedule. The same is available as the actions `weekaqua.set_schedule_step` (time, preset or `off`, brightness, fade, optional days and `replace` for the step being changed) and `weekaqua.remove_schedule_step` (the step's time, or e.g. `sunset-30`).
+
 It finds its entities by itself, whatever their entity IDs are. It looks best full width: in a Sections view, set the card's width to full under **Layout**, or put it in a view of type **Panel (single card)**.
 
 Prefer Home Assistant's standard cards? Everything the panel shows is also in the entities: e.g. a tile card for the light, the Schedule / Maintenance / Photo / Acclimation switches, and a markdown card with **Current step**, **Next step**, **Step channels** and **All steps** (its `timeline` attribute lists each step and CO₂ switch with its kind).

@@ -2,6 +2,11 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b5
+
+- **Edit the schedule on the panel**: **Edit schedule** (under the day's timeline) lists the steps with Edit and Remove (asks once more before removing), and adds or changes steps at a fixed time: time, preset or Off, brightness and fade. Changes take effect at once. Sun-based steps and weekdays stay under Configure → Schedule (they're kept when you edit).
+- New actions **`weekaqua.set_schedule_step`** and **`weekaqua.remove_schedule_step`** for scripts and automations; **All steps** has a `schedule` attribute with the steps as configured.
+
 ## 0.13.0b4
 
 - **Water temperature safety** (Configure → Tank care): choose your water temperature sensor; above 29 °C the light is held at 50 % of the schedule (lights add heat) and you're told (also on the phone, with Alerts), until the water is below 28 °C again. Only ever lowers the light, like the CO₂ interlock; an unknown sensor changes nothing. New **Water too hot** sensor.
