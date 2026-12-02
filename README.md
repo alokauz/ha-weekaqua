@@ -145,6 +145,7 @@ Each mode can also **switch the filter and CO₂ off** (choose the filter's swit
 - Turning a mode off by hand, or pressing **Back to schedule**, switches the filter back on, and CO₂ too if it's inside its working hours.
 - Photo mode always switches them back on when it ends, also by itself.
 - When **maintenance mode ends by itself**, the filter and CO₂ **stay off** (e.g. the filter is still open) and you get a notification. Press **Back to schedule** to switch them back on. Until then, CO₂ control won't switch CO₂ on, not even when the next day's CO₂ hours start.
+- A mode and the equipment it switched off are remembered through restarts and reloads: a mode continues until its end time, and after a restart you're reminded if the filter or CO₂ is still off.
 - A filter that was already off when the mode started isn't switched on afterwards.
 - After CO₂ comes back on, the CO₂ interlock keeps the light at its fallback brightness for the lead time, as usual.
 
@@ -222,7 +223,7 @@ English and Russian: menus, forms, list choices, entity names and everything the
 
 Please report problems with the **Bug report** form under *Issues* on GitHub.
 
-The **Connection** and **Last command** sensors (Diagnostic section of the device page) show whether commands reach the light; the light can't confirm it applied them. **Last command**'s details show the last attempted command in words and counters of delivered, failed and retried commands. If the light doesn't look like what Home Assistant shows (e.g. after using the phone app), press **Re-send current state**. If the light has been unreachable for 10 minutes, a notice appears under **Settings → Repairs** and disappears by itself once a command gets through. For bug reports, use **⋮ → Download diagnostics** on the integration.
+The **Connection** and **Last command** sensors (Diagnostic section of the device page) show whether commands reach the light; the light can't confirm it applied them. **Last command**'s details show the last attempted command in words and counters of delivered, failed and retried commands. If the light doesn't look like what Home Assistant shows (e.g. after using the phone app), press **Re-send current state**. If the light has been unreachable for 10 minutes, a notice appears under **Settings → Repairs** and disappears by itself once a command gets through. **Connection** also turns off when the light isn't seen over Bluetooth for a few minutes (no power, out of range, or the phone app stays connected), even if nothing was sent; after 10 minutes that gets its own Repairs notice too. For bug reports, use **⋮ → Download diagnostics** on the integration.
 
 
 Enable debug logging and include the `weekaqua` log lines when opening an issue:

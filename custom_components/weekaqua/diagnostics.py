@@ -51,10 +51,13 @@ async def async_get_config_entry_diagnostics(
             "delivered_since_start": device.sent_ok,
             "failed_since_start": device.sent_failed,
             "retries_since_start": device.retries,
+            "seen_over_bluetooth": device.seen,
+            "not_seen_since": _iso(device.not_seen_since),
         },
         "schedule": {
             "enabled": sched.enabled,
             "override": sched.override_info(),
+            "held_off": sched.held,
             "steps": [
                 {
                     "step": s,

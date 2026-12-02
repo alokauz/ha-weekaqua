@@ -2262,3 +2262,160 @@ def test_card_javascript_is_valid():
         pytest.skip("Node.js isn't installed")
     result = subprocess.run([node, "--check", str(CARD_FILE)], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+async def test_light_not_seen_over_bluetooth(hass, client, freezer, bluetooth_tracking):
+    """A light that stops advertising turns Connection off, with a Repairs notice after 10 min."""
+    from datetime import datetime
+    from homeassistant.helpers import issue_registry as ir
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    tz = dt_util.get_default_time_zone()
+    freezer.move_to(datetime(2026, 12, 2, 10, 0, 0, tzinfo=tz))
+    entry = await setup(hass)
+    conn = "binary_sensor.b3_0_l600pro_71_connection"
+    issue = f"not_seen_{ADDR}"
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.b3_0_l600pro_71"}, blocking=True)
+    assert hass.states.get(conn).state == "on"
+    assert hass.states.get(conn).attributes["seen_over_bluetooth"] is True
+
+    bluetooth_tracking.lose()                                          # e.g. the light lost power
+    await hass.async_block_till_done()
+    st = hass.states.get(conn)
+    assert st.state == "off" and st.attributes["seen_over_bluetooth"] is False
+    assert st.attributes["not_seen_since"].startswith("2026-12-02T10:00")
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue) is None   # not yet
+
+    freezer.move_to(datetime(2026, 12, 2, 10, 10, 1, tzinfo=tz)); async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue) is not None
+
+    bluetooth_tracking.see()                                           # back: notice gone, Connection on
+    await hass.async_block_till_done()
+    assert hass.states.get(conn).state == "on"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue) is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert bluetooth_tracking.gone == [] and bluetooth_tracking.advertised == []   # tracking stopped
+
+
+async def test_light_never_seen_after_start(hass, client, freezer, bluetooth_tracking):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    tz = dt_util.get_default_time_zone()
+    freezer.move_to(datetime(2026, 12, 2, 10, 0, 0, tzinfo=tz))
+    bluetooth_tracking.present = False                                 # already off when HA started
+    entry = await setup(hass)
+    assert entry.runtime_data.seen is True                             # a few minutes of grace
+    freezer.move_to(datetime(2026, 12, 2, 10, 5, 1, tzinfo=tz)); async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.seen is False
+    assert hass.states.get("binary_sensor.b3_0_l600pro_71_connection").state == "off"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+def _modes_entry(hass):
+    every = [0, 1, 2, 3, 4, 5, 6]
+    steps = [{"time": "15:00", "target": "Nature", "brightness": 100, "fade": 0, "days": every},
+             {"time": "21:00", "target": "__off__", "brightness": 100, "fade": 0, "days": every}]
+    modes = {"maintenance": {"preset": "White", "minutes": 60, "filter_off": True, "ramp": 0},
+             "photo": {"preset": "Colorful", "minutes": 30, "ramp": 0}}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDR, title="B3.0-L600pro-71",
+        data={CONF_ADDRESS: ADDR, CONF_NAME: "B3.0-L600pro-71"},
+        options={"schedule": steps, "modes": modes, "filter_entity": "switch.fluval"})
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def _restart(hass, entry):
+    """Unload, then set up again the way Home Assistant starts."""
+    from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+    from homeassistant.core import CoreState
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass.set_state(CoreState.not_running)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await let_loop_run()
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_modes_survive_reload_and_restart(hass, client, freezer):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+    from custom_components.weekaqua.schedule import WeekAquaScheduler
+
+    tz = dt_util.get_default_time_zone()
+    on_calls = async_mock_service(hass, "homeassistant", "turn_on")
+    async_mock_service(hass, "homeassistant", "turn_off")
+    freezer.move_to(datetime(2026, 12, 2, 16, 0, 0, tzinfo=tz))
+    hass.states.async_set("switch.fluval", "on")
+    entry = _modes_entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    sw = "switch.b3_0_l600pro_71_maintenance_mode"
+    await hass.services.async_call("switch", "turn_on", {"entity_id": sw}, blocking=True)
+    hass.states.async_set("switch.fluval", "off")
+
+    # A reload (e.g. saving Configure) keeps the mode, its end time and the held filter
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    sched = entry.runtime_data.scheduler
+    assert hass.states.get(sw).state == "on" and sched.held == {"filter": True}
+    assert hass.states.get(sw).attributes["ends_at"].startswith("2026-12-02T17:00")
+
+    # A restart: the mode continues and its light is sent again (the light may have lost power)
+    client.write_gatt_char.reset_mock()
+    await _restart(hass, entry)
+    assert hass.states.get(sw).state == "on"
+    assert sent(client)[-1] == "FBF97EEB69005555"                       # White again
+
+    # It still ends on time, by itself: the filter stays off
+    freezer.move_to(datetime(2026, 12, 2, 17, 0, 1, tzinfo=tz)); async_fire_time_changed(hass)
+    await let_loop_run()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(sw).state == "off" and entry.runtime_data.scheduler.held == {"filter": True}
+    assert on_calls == []
+
+    # After another restart: a reminder that the filter is still off (notifications are lost on restart)
+    with patch.object(WeekAquaScheduler, "_equipment_message") as message:
+        await _restart(hass, entry)
+    assert "filter" in message.call_args.args[0]
+    # ... and Back to schedule still switches it back on
+    await hass.services.async_call("button", "press", {"entity_id": "button.b3_0_l600pro_71_back_to_schedule"}, blocking=True)
+    assert [c.data["entity_id"] for c in on_calls] == ["switch.fluval"]
+    assert entry.runtime_data.scheduler.held == {}
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_mode_ran_out_while_home_assistant_was_down(hass, client, freezer):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    on_calls = async_mock_service(hass, "homeassistant", "turn_on")
+    async_mock_service(hass, "homeassistant", "turn_off")
+    freezer.move_to(datetime(2026, 12, 2, 16, 0, 0, tzinfo=tz))
+    hass.states.async_set("switch.fluval", "on")
+    entry = _modes_entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    sw = "switch.b3_0_l600pro_71_maintenance_mode"
+    await hass.services.async_call("switch", "turn_on", {"entity_id": sw}, blocking=True)
+    hass.states.async_set("switch.fluval", "off")
+
+    # Down from 16:00 to 17:30: maintenance ended at 17:00 meanwhile
+    freezer.move_to(datetime(2026, 12, 2, 17, 30, 0, tzinfo=tz))
+    client.write_gatt_char.reset_mock()
+    await _restart(hass, entry)
+    assert hass.states.get(sw).state == "off"
+    assert entry.runtime_data.scheduler.held == {"filter": True}       # like ending by itself
+    assert on_calls == []
+    assert sent(client)[-1] == "FBF977EB77005555"                       # back to the schedule (Nature)
+    assert await hass.config_entries.async_unload(entry.entry_id)

@@ -19,6 +19,7 @@ from homeassistant.components import bluetooth
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from .texts import t
@@ -37,6 +38,11 @@ from .const import (
 # A Repairs notice appears after this many failed commands over this long
 UNREACHABLE_FAILURES = 3
 UNREACHABLE_AFTER = timedelta(minutes=10)
+# ... and when the light hasn't been seen over Bluetooth for this long (e.g. no power).
+# Home Assistant itself waits a few minutes without advertisements before it counts as gone;
+# at start, a light that hasn't shown up after STARTUP_GRACE counts as gone too.
+NOT_SEEN_NOTICE_AFTER = timedelta(minutes=10)
+STARTUP_GRACE = timedelta(minutes=5)
 
 # Shortest time between two steps of a fade (the app also waits 500 ms between writes).
 MIN_STEP_INTERVAL = 0.5
@@ -91,6 +97,11 @@ class WeekAquaDevice:
         self.failures = 0
         self.first_failure = None
         self._connection_listeners: list[Callable[[], None]] = []
+        # Seen over Bluetooth (advertising): False once Home Assistant counts it as gone
+        self.seen = True
+        self.not_seen_since = None
+        self._tracking: list[Callable[[], None]] = []
+        self._not_seen_timer: Callable[[], None] | None = None
         # What was last tried (whether or not it got through), and counters since start
         self.last_attempt = None
         self.last_attempt_what: str | None = None
@@ -472,6 +483,78 @@ class WeekAquaDevice:
                 },
             )
         self._notify_connection()
+
+    # ---- seen over Bluetooth ---------------------------------------------
+    # The light advertises all the time (except while something is connected to
+    # it), so a light that stops advertising has most likely lost power.
+
+    @callback
+    def start_tracking(self) -> None:
+        self._tracking = [
+            bluetooth.async_track_unavailable(self.hass, self._gone, self.address, connectable=True),
+            bluetooth.async_register_callback(
+                self.hass,
+                self._advertised,
+                bluetooth.BluetoothCallbackMatcher(address=self.address, connectable=True),
+                bluetooth.BluetoothScanningMode.PASSIVE,
+            ),
+            # Never seen since start: the light was already off before Home Assistant started
+            async_call_later(self.hass, STARTUP_GRACE, self._check_present),
+        ]
+
+    @callback
+    def stop_tracking(self) -> None:
+        while self._tracking:
+            self._tracking.pop()()
+        if self._not_seen_timer:
+            self._not_seen_timer()
+            self._not_seen_timer = None
+
+    @callback
+    def _check_present(self, _now) -> None:
+        if self.seen and not bluetooth.async_address_present(self.hass, self.address, connectable=True):
+            self._gone(None)
+
+    @callback
+    def _advertised(self, _service_info, _change) -> None:
+        if self.seen:
+            return
+        _LOGGER.info("%s is seen over Bluetooth again", self.name)
+        self.seen = True
+        self.not_seen_since = None
+        if self._not_seen_timer:
+            self._not_seen_timer()
+            self._not_seen_timer = None
+        ir.async_delete_issue(self.hass, DOMAIN, f"not_seen_{self.address}")
+        self._notify_connection()
+
+    @callback
+    def _gone(self, _service_info) -> None:
+        if not self.seen:
+            return
+        _LOGGER.warning("%s isn't seen over Bluetooth anymore (no power, out of range, or the phone app is connected)", self.name)
+        self.seen = False
+        self.not_seen_since = dt_util.utcnow()
+        self._not_seen_timer = async_call_later(self.hass, NOT_SEEN_NOTICE_AFTER, self._not_seen_notice)
+        self._notify_connection()
+
+    @callback
+    def _not_seen_notice(self, _now) -> None:
+        self._not_seen_timer = None
+        if self.seen:
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"not_seen_{self.address}",
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="light_not_seen",
+            translation_placeholders={
+                "name": self.name,
+                "since": dt_util.as_local(self.not_seen_since).strftime("%H:%M"),
+            },
+        )
 
     @callback
     def add_connection_listener(self, listener: Callable[[], None]) -> Callable[[], None]:

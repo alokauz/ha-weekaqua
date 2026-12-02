@@ -23,6 +23,7 @@ from homeassistant.helpers.event import (
     async_track_point_in_utc_time,
     async_track_time_change,
 )
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import limit_power, total_power
@@ -134,6 +135,8 @@ class WeekAquaScheduler:
         # Outlives maintenance mode when it ends by itself (until Back to schedule).
         self.held: dict[str, bool] = {}
         self._override_timer: Callable[[], None] | None = None
+        # The mode and held equipment survive restarts and reloads
+        self._modes_store: Store = Store(hass, 1, f"weekaqua.modes.{device.address}")
         self._co2_factor_applied = 1.0
         self._unsubs: list[Callable[[], None]] = []
         self._listeners: list[Callable[[], None]] = []
@@ -523,7 +526,7 @@ class WeekAquaScheduler:
         self._override_timer = async_track_point_in_utc_time(self.hass, self._override_expired, until)
         _LOGGER.info("%s mode: %s for %g min", mode.capitalize(), preset, minutes)
         self._notify()
-        await self._hold_equipment(settings)
+        await self._hold_equipment(settings)  # saves the mode too
         ramp = float(settings.get("ramp", DEFAULT_MODE_RAMP))
         if preset == CUSTOM_LEVELS and settings.get("levels"):
             await self.device.set_levels(tuple(settings["levels"]), ramp, source=t(f"src_{mode}"))
@@ -544,6 +547,7 @@ class WeekAquaScheduler:
         self.override = None
         _LOGGER.info("%s mode ended (%s), back to the schedule", mode.capitalize(), "manually" if manual else "time up")
         self._notify()
+        await self._save_modes()
         if manual or mode == "photo":
             await self.restore_equipment()
         elif self.held:
@@ -552,6 +556,54 @@ class WeekAquaScheduler:
             await self.apply_current(source=t("src_mode_end"), jump=True)
         else:
             await self.apply_current(min_transition=60, source=t("src_mode_end"))
+
+    # ---- surviving restarts and reloads -----------------------------------
+
+    async def _save_modes(self) -> None:
+        await self._modes_store.async_save({
+            "override": {**self.override, "until": self.override["until"].isoformat()} if self.override else None,
+            "held": self.held,
+        })
+
+    async def async_load_modes(self) -> None:
+        """Read the mode and held equipment saved before a restart or reload (at setup)."""
+        data = await self._modes_store.async_load() or {}
+        self.held = {k: True for k, v in (data.get("held") or {}).items() if v}
+        saved = data.get("override")
+        until = dt_util.parse_datetime(saved["until"]) if saved and saved.get("until") else None
+        if saved and until:
+            self.override = {"mode": saved["mode"], "preset": saved["preset"], "until": until}
+
+    async def async_resume_modes(self, after_restart: bool) -> bool:
+        """Continue a mode that's still on, or end one whose time ran out meanwhile.
+
+        Returns True if there was a mode (its light is taken care of).
+
+        After a restart the mode's light is sent again (the light may have lost
+        power) and the user is reminded of equipment that's still held off
+        (notifications don't survive restarts).
+        """
+        from .const import CUSTOM_LEVELS
+
+        if self.override:
+            if self.override["until"] <= dt_util.utcnow():
+                _LOGGER.info("%s mode ran out while Home Assistant was down or reloading", self.override["mode"].capitalize())
+                await self.end_override(manual=False)
+                return True
+            mode = self.override["mode"]
+            self._override_timer = async_track_point_in_utc_time(self.hass, self._override_expired, self.override["until"])
+            _LOGGER.info("%s mode continues until %s", mode.capitalize(), dt_util.as_local(self.override["until"]).strftime("%H:%M"))
+            self._notify()
+            if after_restart:
+                settings = self.device.modes[mode]
+                if self.override["preset"] == CUSTOM_LEVELS and settings.get("levels"):
+                    await self.device.set_levels(tuple(settings["levels"]), 0, source=t(f"src_{mode}"))
+                elif self.override["preset"] in self.device.presets:
+                    await self.device.apply_preset(self.override["preset"], 0, source=t(f"src_{mode}"))
+            return True
+        if self.held and after_restart:
+            self._equipment_message(t("held_after_restart", what=self._held_names()))
+        return False
 
     @callback
     def _override_expired(self, _now: datetime) -> None:
@@ -576,6 +628,7 @@ class WeekAquaScheduler:
             if state is not None and state.state == STATE_ON:
                 await self._switch_equipment(ctl.entity_id, False, "CO₂")
         self._notify()
+        await self._save_modes()
 
     async def restore_equipment(self) -> None:
         """Filter back on; CO₂ back on if it's inside today's CO₂ window."""
@@ -589,6 +642,7 @@ class WeekAquaScheduler:
             await self._switch_equipment(ctl.entity_id, True, "CO₂")
         persistent_notification.async_dismiss(self.hass, self._equipment_notification_id)
         self._notify()
+        await self._save_modes()
 
     def _held_names(self) -> str:
         names = [t("filter_word")] if self.held.get("filter") else []

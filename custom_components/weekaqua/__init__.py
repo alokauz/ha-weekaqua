@@ -104,6 +104,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     # Maintenance / photo mode settings
     device.modes = {**DEFAULT_MODES, **entry.options.get(CONF_MODES, {})}
     device.filter_entity = entry.options.get(CONF_FILTER)
+    # A mode or held filter/CO₂ from before a restart or reload (before CO₂ control catches up)
+    await device.scheduler.async_load_modes()
     entry.runtime_data = device
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     device.scheduler.start()
@@ -118,15 +120,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     device.co2_control.start()
     entry.async_on_unload(device.co2_control.stop)
     entry.async_on_unload(device.scheduler._cancel_override_timer)
+    # Notice a light that stops advertising (e.g. lost power) without sending it anything
+    device.start_tracking()
+    entry.async_on_unload(device.stop_tracking)
     if starting:
         # After a restart, put the light where the schedule says it should be
         # (continuing a fade that was in progress). Not on reloads, so saving a
         # preset doesn't undo a manual change.
         async def _catch_up(_hass: HomeAssistant) -> None:
             await device.co2_control.catch_up()
-            await device.scheduler.apply_current(source=t("src_catchup"))
+            # A maintenance/photo mode continues (or ends, if its time ran out meanwhile)
+            if not await device.scheduler.async_resume_modes(after_restart=True):
+                await device.scheduler.apply_current(source=t("src_catchup"))
 
         entry.async_on_unload(async_at_started(hass, _catch_up))
+    else:
+        hass.async_create_task(device.scheduler.async_resume_modes(after_restart=False))
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
 

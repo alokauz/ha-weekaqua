@@ -351,6 +351,10 @@
     }
   },
   "issues": {
+    "light_not_seen": {
+      "title": "{name} isn't seen over Bluetooth",
+      "description": "Home Assistant hasn't received anything from {name} since {since}. Most likely it has no power, or it's out of the Raspberry Pi's Bluetooth range; it also happens while the WEEK AQUA phone app stays connected (the light accepts one connection). The schedule can't reach the light meanwhile.\n\nThis notice disappears by itself as soon as the light is seen again."
+    },
     "light_unreachable": {
       "title": "{name} can't be reached",
       "description": "Commands to {name} have been failing since {since}. The schedule keeps retrying, but the light may not be following it.\n\nCheck that the light has power, that the WEEK AQUA phone app isn't connected (the light accepts one connection), and that the Raspberry Pi's Bluetooth is in range.\n\nLast error: {error}\n\nThis notice disappears by itself once a command gets through."

@@ -30,6 +30,8 @@ async def async_setup_entry(
 class WeekAquaConnection(WeekAquaEntity, BinarySensorEntity, RestoreEntity):
     """On when the last command reached the light (the light can't confirm it applied it).
 
+    Off as well while the light isn't seen over Bluetooth (no power, out of range).
+
     Until the first command after a restart or reload, it keeps showing how the
     last one went, instead of "unknown".
     """
@@ -55,6 +57,8 @@ class WeekAquaConnection(WeekAquaEntity, BinarySensorEntity, RestoreEntity):
 
     @property
     def is_on(self) -> bool | None:
+        if not self._device.seen:
+            return False  # not seen over Bluetooth: most likely no power
         if self._sent_nothing_yet():
             # nothing sent yet since start: the last known result, if any
             return self._restored.state == STATE_ON if self._restored else None
@@ -62,13 +66,18 @@ class WeekAquaConnection(WeekAquaEntity, BinarySensorEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self._sent_nothing_yet() and self._restored:
-            return {k: self._restored.attributes.get(k) for k in self._ATTRS}
         d = self._device
+        seen = {
+            "seen_over_bluetooth": d.seen,
+            "not_seen_since": dt_util.as_local(d.not_seen_since).isoformat() if d.not_seen_since else None,
+        }
+        if self._sent_nothing_yet() and self._restored:
+            return {**{k: self._restored.attributes.get(k) for k in self._ATTRS}, **seen}
         return {
             "failed_in_a_row": d.failures,
             "failing_since": dt_util.as_local(d.first_failure).isoformat() if d.first_failure else None,
             "last_error": d.last_error,
+            **seen,
         }
 
 

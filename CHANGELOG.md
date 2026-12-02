@@ -2,6 +2,11 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.12.1b1
+
+- **Maintenance and photo modes survive restarts and reloads**: a mode that is on continues until its end time (after a restart its light is sent again), and one whose time ran out while Home Assistant was down ends the usual way. The filter and CO₂ a mode switched off are remembered too: after a restart you're reminded that they're still off, and **Back to schedule** still switches them back on. Before, a restart forgot them, with no reminder.
+- **A light that isn't seen over Bluetooth** (no power, out of range, or the phone app stays connected) now turns **Connection** off within a few minutes, without waiting for the next command; after 10 minutes a notice appears under Settings → Repairs. Both clear by themselves when the light is seen again. **Connection** shows `seen_over_bluetooth` and `not_seen_since`.
+
 ## 0.12.0
 
 Everything since 0.11.0 (the 0.12.0 betas), now as a normal release.
