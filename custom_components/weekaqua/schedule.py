@@ -20,6 +20,7 @@ from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import (
+    async_call_later,
     async_track_point_in_utc_time,
     async_track_time_change,
 )
@@ -137,6 +138,8 @@ class WeekAquaScheduler:
         self._override_timer: Callable[[], None] | None = None
         # The mode and held equipment survive restarts and reloads
         self._modes_store: Store = Store(hass, 1, f"weekaqua.modes.{device.unique_base}")
+        # Repeats the reminder while a mode's filter/CO₂ stays off after the mode ended
+        self._held_reminder: Callable[[], None] | None = None
         self._co2_factor_applied = 1.0
         self._unsubs: list[Callable[[], None]] = []
         self._listeners: list[Callable[[], None]] = []
@@ -526,6 +529,7 @@ class WeekAquaScheduler:
         self._override_timer = async_track_point_in_utc_time(self.hass, self._override_expired, until)
         _LOGGER.info("%s mode: %s for %g min", mode.capitalize(), preset, minutes)
         self._notify()
+        self._cancel_held_reminder()
         await self._hold_equipment(settings)  # saves the mode too
         ramp = float(settings.get("ramp", DEFAULT_MODE_RAMP))
         if preset == CUSTOM_LEVELS and settings.get("levels"):
@@ -551,7 +555,8 @@ class WeekAquaScheduler:
         if manual or mode == "photo":
             await self.restore_equipment()
         elif self.held:
-            self._equipment_message(t("held_after_maintenance", what=self._held_names()))
+            self._equipment_message(t("held_after_maintenance", what=self._held_names()), alert=True)
+            self._arm_held_reminder()
         if mode == "photo":
             await self.apply_current(source=t("src_mode_end"), jump=True)
         else:
@@ -602,7 +607,9 @@ class WeekAquaScheduler:
                     await self.device.apply_preset(self.override["preset"], 0, source=t(f"src_{mode}"))
             return True
         if self.held and after_restart:
-            self._equipment_message(t("held_after_restart", what=self._held_names()))
+            self._equipment_message(t("held_after_restart", what=self._held_names()), alert=True)
+        if self.held:
+            self._arm_held_reminder()
         return False
 
     @callback
@@ -633,6 +640,7 @@ class WeekAquaScheduler:
     async def restore_equipment(self) -> None:
         """Filter back on; CO₂ back on if it's inside today's CO₂ window."""
         held, self.held = self.held, {}
+        self._cancel_held_reminder()
         if not held:
             return
         if held.get("filter") and self.device.filter_entity:
@@ -652,10 +660,34 @@ class WeekAquaScheduler:
     def _equipment_notification_id(self) -> str:
         return f"weekaqua_equipment_{self.device.address}"
 
-    def _equipment_message(self, message: str) -> None:
+    def _equipment_message(self, message: str, alert: bool = False) -> None:
         persistent_notification.async_create(
             self.hass, message, title=t("equipment_title"), notification_id=self._equipment_notification_id
         )
+        if alert:
+            self.device.alert("equipment", t("equipment_title"), message)
+
+    @callback
+    def _arm_held_reminder(self) -> None:
+        """Remind again every few minutes (Configure → Alerts) while equipment stays off."""
+        self._cancel_held_reminder()
+        minutes = int(self.device.alerts.get("held_reminder") or 0)
+        if minutes > 0 and self.held and not self.override:
+            self._held_reminder = async_call_later(self.hass, timedelta(minutes=minutes), self._held_reminder_due)
+
+    @callback
+    def _cancel_held_reminder(self) -> None:
+        if self._held_reminder:
+            self._held_reminder()
+            self._held_reminder = None
+
+    @callback
+    def _held_reminder_due(self, _now) -> None:
+        self._held_reminder = None
+        if not self.held or self.override:
+            return
+        self._equipment_message(t("held_reminder", what=self._held_names()), alert=True)
+        self._arm_held_reminder()
 
     async def _switch_equipment(self, entity_id: str, turn_on: bool, what: str) -> bool:
         _LOGGER.info("%s %s for maintenance/photo mode", what, "on" if turn_on else "off")
@@ -666,7 +698,8 @@ class WeekAquaScheduler:
         except Exception as err:  # noqa: BLE001 - tell the user instead of failing the mode
             _LOGGER.error("Couldn't switch %s %s: %s", what, "on" if turn_on else "off", err)
             self._equipment_message(
-                t("equipment_failed", what=what, action=t("on_word") if turn_on else t("off_word"), error=err)
+                t("equipment_failed", what=what, action=t("on_word") if turn_on else t("off_word"), error=err),
+                alert=True,
             )
             return False
         return True

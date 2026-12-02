@@ -23,6 +23,10 @@ DEFAULT_MODES = {
 DEFAULT_MODE_RAMP = 20
 # Switch (smart plug) of the filter, switched off by the modes if asked
 CONF_FILTER = "filter_entity"
+# Alerts: where important warnings also go (a notify action), and how often to
+# repeat the reminder while a mode's filter/CO₂ stays off (minutes, 0 = never)
+CONF_ALERTS = "alerts"
+DEFAULT_ALERTS = {"notify": None, "held_reminder": 30}
 # "slider" or "box" for the channel and fan controls
 CONF_INPUT_MODE = "input_mode"
 # Shortest seconds between two fade commands, and the fade curve

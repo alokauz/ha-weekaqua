@@ -148,9 +148,14 @@ Each mode can also **switch the filter and CO₂ off** (choose the filter's swit
 - Turning a mode off by hand, or pressing **Back to schedule**, switches the filter back on, and CO₂ too if it's inside its working hours.
 - Photo mode always switches them back on when it ends, also by itself.
 - When **maintenance mode ends by itself**, the filter and CO₂ **stay off** (e.g. the filter is still open) and you get a notification. Press **Back to schedule** to switch them back on. Until then, CO₂ control won't switch CO₂ on, not even when the next day's CO₂ hours start.
+- While they stay off, you're reminded again every 30 minutes (Configure → **Alerts**; 0 = only once).
 - A mode and the equipment it switched off are remembered through restarts and reloads: a mode continues until its end time, and after a restart you're reminded if the filter or CO₂ is still off.
 - A filter that was already off when the mode started isn't switched on afterwards.
 - After CO₂ comes back on, the CO₂ interlock keeps the light at its fallback brightness for the lead time, as usual.
+
+## Alerts
+
+Under **Configure → Alerts**, choose where important warnings also go, e.g. `notify.mobile_app_<your phone>` (the Home Assistant app). Alerts are sent when the light can't be reached or isn't seen over Bluetooth, when the filter or CO₂ is still off after maintenance mode (and again every 30 minutes, adjustable), when CO₂ control had to switch CO₂ off outside its hours, and when a plug didn't respond. Each kind replaces its previous alert on the phone. Everything also appears in Home Assistant (notifications or Settings → Repairs), with or without alerts.
 
 ## Daily light
 

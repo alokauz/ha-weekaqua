@@ -16,6 +16,8 @@ from homeassistant.loader import async_get_integration
 from .const import (
     DOMAIN,
     CONF_ACCLIMATION,
+    CONF_ALERTS,
+    DEFAULT_ALERTS,
     CONF_CO2,
     CONF_FILTER,
     CONF_MODES,
@@ -107,6 +109,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     # Maintenance / photo mode settings
     device.modes = {**DEFAULT_MODES, **entry.options.get(CONF_MODES, {})}
     device.filter_entity = entry.options.get(CONF_FILTER)
+    device.alerts = {**DEFAULT_ALERTS, **entry.options.get(CONF_ALERTS, {})}
     # A mode or held filter/CO₂ from before a restart or reload (before CO₂ control catches up)
     await device.scheduler.async_load_modes()
     entry.runtime_data = device
@@ -125,6 +128,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     device.co2_control.start()
     entry.async_on_unload(device.co2_control.stop)
     entry.async_on_unload(device.scheduler._cancel_override_timer)
+    entry.async_on_unload(device.scheduler._cancel_held_reminder)
     # Notice a light that stops advertising (e.g. lost power) without sending it anything
     device.start_tracking()
     entry.async_on_unload(device.stop_tracking)
@@ -149,7 +153,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
 # changes entities or their listeners, so the integration reloads for those.
 LIVE_OPTIONS = {
     CONF_SCHEDULE, CONF_FADE_INTERVAL, CONF_FADE_CURVE, CONF_POWER_LIMIT,
-    CONF_MODES, CONF_FILTER, CONF_ACCLIMATION,
+    CONF_MODES, CONF_FILTER, CONF_ACCLIMATION, CONF_ALERTS,
 }
 
 
@@ -169,6 +173,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: WeekAquaConfigEntry
     device.power_limit = new.get(CONF_POWER_LIMIT, True)
     device.modes = {**DEFAULT_MODES, **new.get(CONF_MODES, {})}
     device.filter_entity = new.get(CONF_FILTER)
+    device.alerts = {**DEFAULT_ALERTS, **new.get(CONF_ALERTS, {})}
     sched = device.scheduler
     if CONF_ACCLIMATION in changed:
         # Configure → Acclimation has already updated the running program (keep_stage_with)

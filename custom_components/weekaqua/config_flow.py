@@ -37,6 +37,8 @@ from homeassistant.helpers.selector import (
 from .const import (
     CHANNELS,
     CONF_ACCLIMATION,
+    CONF_ALERTS,
+    DEFAULT_ALERTS,
     CONF_CO2,
     CONF_FILTER,
     CONF_MODES,
@@ -67,6 +69,8 @@ from .texts import day_name, format_date, t
 from .schedule import ALL_DAYS, OFF_TARGET, describe_step, resolve_sun_time, step_key, step_time
 
 CONF_FAN = "fan"
+# "No alerts" in the alert target list
+NO_ALERTS = "none"
 # Smoothness is stored as seconds ("0.5", "10", ...); list options need names
 SMOOTH_NAME = {"0.5": "fine", "10": "medium", "30": "coarse", "60": "very_coarse"}
 SMOOTH_SECONDS = {v: k for k, v in SMOOTH_NAME.items()}
@@ -213,7 +217,7 @@ class WeekAquaOptionsFlow(OptionsFlow):
         """Top level: related settings grouped together."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["presets", "schedule", "acclimation", "co2", "modes", "light_settings"],
+            menu_options=["presets", "schedule", "acclimation", "co2", "modes", "alerts", "light_settings"],
         )
 
     async def async_step_presets(
@@ -234,6 +238,34 @@ class WeekAquaOptionsFlow(OptionsFlow):
         current = "\n".join(describe_step(self._resolved(s), presets) for s in self._steps()) or t("no_steps_yet")
         return self.async_show_menu(
             step_id="schedule", menu_options=menu, description_placeholders={"steps": current}
+        )
+
+    async def async_step_alerts(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Where important warnings also go (a phone), and how often to repeat a reminder."""
+        current = {**DEFAULT_ALERTS, **self.config_entry.options.get(CONF_ALERTS, {})}
+        if user_input is not None:
+            target = user_input.get("notify") or None
+            return self._save(**{CONF_ALERTS: {
+                "notify": None if target == NO_ALERTS else target,
+                "held_reminder": int(user_input["held_reminder"]),
+            }})
+        services = sorted(f"notify.{name}" for name in self.hass.services.async_services_for_domain("notify")
+                          if name not in ("send_message", "persistent_notification"))
+        options = [SelectOptionDict(value=NO_ALERTS, label=t("alerts_none"))] + [
+            SelectOptionDict(value=s, label=s) for s in services
+        ]
+        return self.async_show_form(
+            step_id="alerts",
+            data_schema=vol.Schema({
+                vol.Required("notify", default=current["notify"] or NO_ALERTS): SelectSelector(
+                    SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN, custom_value=True)
+                ),
+                vol.Required("held_reminder", default=current["held_reminder"]): NumberSelector(
+                    NumberSelectorConfig(min=0, max=240, step=5, unit_of_measurement="min", mode=NumberSelectorMode.BOX)
+                ),
+            }),
         )
 
     async def async_step_light_settings(

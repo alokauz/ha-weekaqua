@@ -133,6 +133,7 @@
           "acclimation": "Acclimation (bring the tank up slowly)",
           "co2": "CO₂ (interlock and control)",
           "modes": "Maintenance and photo modes",
+          "alerts": "Alerts (to your phone)",
           "light_settings": "Light settings (fades, power limit, controls)"
         }
       },
@@ -284,6 +285,18 @@
           "backstop": "Required for CO₂ control.",
           "siesta": "A siesta is an Off step followed by an On step on the same day. Plants use no CO₂ in the dark, so CO₂ that keeps flowing builds up and can harm fish.",
           "siesta_on_before": "Before the light comes back after a siesta. CO₂ was only paused, so after a siesta the interlock waits this long instead of the full lead time."
+        }
+      },
+      "alerts": {
+        "title": "Alerts",
+        "description": "Important warnings also go here, e.g. to your phone: the light can't be reached or isn't seen over Bluetooth, the filter or CO₂ is still off after maintenance mode, CO₂ control had to switch CO₂ off, or a plug didn't respond. They always appear in Home Assistant too.",
+        "data": {
+          "notify": "Send alerts to",
+          "held_reminder": "Remind again while the filter/CO₂ stays off"
+        },
+        "data_description": {
+          "notify": "A notify action, e.g. notify.mobile_app_<your phone> (the Home Assistant app on the phone).",
+          "held_reminder": "Every this many minutes, until you press Back to schedule. 0 = remind only once."
         }
       },
       "modes": {

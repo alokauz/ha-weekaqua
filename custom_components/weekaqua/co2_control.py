@@ -240,20 +240,18 @@ class CO2Control:
                 {"entity_id": self.entity_id}, blocking=True,
             )
             if warn:
+                message = t("ctl_switched_off_msg", reason=reason, summary=self.summary())
                 persistent_notification.async_create(
-                    self.hass,
-                    t("ctl_switched_off_msg", reason=reason, summary=self.summary()),
-                    title=t("ctl_title"),
-                    notification_id="weekaqua_co2_control",
+                    self.hass, message, title=t("ctl_title"), notification_id="weekaqua_co2_control",
                 )
+                self.scheduler.device.alert("co2", t("ctl_title"), message)
         except Exception as err:  # noqa: BLE001 - tell the user, the plug's own schedule is the backstop
             _LOGGER.error("Couldn't switch CO₂ %s: %s", "on" if turn_on else "off", err)
+            message = t("ctl_failed_msg", what=t("on_word") if turn_on else t("off_word"), error=err)
             persistent_notification.async_create(
-                self.hass,
-                t("ctl_failed_msg", what=t("on_word") if turn_on else t("off_word"), error=err),
-                title=t("ctl_title"),
-                notification_id="weekaqua_co2_control",
+                self.hass, message, title=t("ctl_title"), notification_id="weekaqua_co2_control",
             )
+            self.scheduler.device.alert("co2", t("ctl_title"), message)
         finally:
             self._busy = False
 

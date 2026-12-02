@@ -192,7 +192,7 @@ async def test_custom_presets(hass, client):
     await call("number", "set_value", {"entity_id": "number.b3_0_l600pro_71_4_uv", "value": 30}, blocking=True)
     await call("number", "set_value", {"entity_id": fan, "value": 40}, blocking=True)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
-    assert flow["type"] is FlowResultType.MENU and flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "light_settings"]
+    assert flow["type"] is FlowResultType.MENU and flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "alerts", "light_settings"]
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "presets"})
     assert flow["menu_options"] == ["add_preset"]                  # no own presets yet
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "add_preset"})
@@ -301,7 +301,7 @@ async def test_schedule(hass, client, freezer):
 async def test_schedule_and_display_forms(hass, client):
     entry = await setup(hass)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
-    assert flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "light_settings"]
+    assert flow["menu_options"] == ["presets", "schedule", "acclimation", "co2", "modes", "alerts", "light_settings"]
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "schedule"})
     assert flow["menu_options"] == ["add_schedule"]
     flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "add_schedule"})
@@ -2477,4 +2477,91 @@ async def test_settings_apply_without_reload(hass, client):
     await hass.async_block_till_done()
     assert entry.runtime_data is not device
     assert "Mine" in hass.states.get("select.b3_0_l600pro_71_preset").attributes["options"]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_alerts_go_to_the_phone(hass, client, freezer, bluetooth_tracking):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    freezer.move_to(datetime(2026, 12, 2, 10, 0, 0, tzinfo=tz))
+    entry = await setup(hass)
+
+    # Configure → Alerts lists the notify actions and saves the choice
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "alerts"})
+    notify_field = next(k for k in flow["data_schema"].schema if str(k) == "notify")
+    options = [o["value"] for o in flow["data_schema"].schema[notify_field].config["options"]]
+    assert options[0] == "none" and "notify.mobile_app_test_phone" in options
+    await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"notify": "notify.mobile_app_test_phone", "held_reminder": 30})
+    await hass.async_block_till_done()
+    assert entry.options["alerts"] == {"notify": "notify.mobile_app_test_phone", "held_reminder": 30}
+
+    # Not seen for 10 minutes: Repairs notice and an alert on the phone
+    bluetooth_tracking.lose()
+    freezer.move_to(datetime(2026, 12, 2, 10, 10, 1, tzinfo=tz)); async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(phone) == 1
+    assert "B3.0-L600pro-71" in phone[0].data["title"]
+    assert phone[0].data["data"]["tag"] == f"weekaqua_not_seen_{ADDR}"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_held_filter_reminder_repeats(hass, client, freezer):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    async_mock_service(hass, "homeassistant", "turn_on")
+    async_mock_service(hass, "homeassistant", "turn_off")
+    freezer.move_to(datetime(2026, 12, 2, 16, 0, 0, tzinfo=tz))
+    hass.states.async_set("switch.fluval", "on")
+    entry = _modes_entry(hass)
+    hass.config_entries.async_update_entry(entry, options={
+        **entry.options, "alerts": {"notify": "notify.mobile_app_test_phone", "held_reminder": 30}})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    sw = "switch.b3_0_l600pro_71_maintenance_mode"
+
+    async def at(h, m, s=0):
+        freezer.move_to(datetime(2026, 12, 2, h, m, s, tzinfo=tz)); async_fire_time_changed(hass)
+        await let_loop_run()
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    await hass.services.async_call("switch", "turn_on", {"entity_id": sw}, blocking=True)
+    hass.states.async_set("switch.fluval", "off")
+    await at(17, 0, 1)                                                  # ends by itself, filter stays off
+    assert len(phone) == 1 and "filter" in phone[0].data["message"]
+    await at(17, 29)
+    assert len(phone) == 1
+    await at(17, 30, 2)                                                 # 30 minutes later: again
+    assert len(phone) == 2
+    await at(18, 0, 3)
+    assert len(phone) == 3
+    # Back to schedule: filter on, reminders stop
+    await hass.services.async_call("button", "press", {"entity_id": "button.b3_0_l600pro_71_back_to_schedule"}, blocking=True)
+    await at(19, 0)
+    assert len(phone) == 3
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_no_alert_target_sends_nothing(hass, client, freezer, bluetooth_tracking):
+    from datetime import datetime
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    freezer.move_to(datetime(2026, 12, 2, 10, 0, 0, tzinfo=tz))
+    entry = await setup(hass)                                           # alerts not set (default)
+    bluetooth_tracking.lose()
+    freezer.move_to(datetime(2026, 12, 2, 10, 10, 1, tzinfo=tz)); async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert phone == []
     assert await hass.config_entries.async_unload(entry.entry_id)

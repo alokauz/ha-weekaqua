@@ -101,6 +101,8 @@ class WeekAquaDevice:
         # the entity unique IDs and saved state, unchanged when Reconfigure sets a new address
         self.unique_base = address
         self.applied_options: dict = {}  # set in __init__.py
+        self.alerts: dict = {}  # set in __init__.py: {"notify": "notify.x" or None, "held_reminder": minutes}
+        self._unreachable_alerted = False
         # Seen over Bluetooth (advertising): False once Home Assistant counts it as gone
         self.seen = True
         self.not_seen_since = None
@@ -142,6 +144,28 @@ class WeekAquaDevice:
         """Call listener whenever the channel levels change."""
         self._listeners.append(listener)
         return lambda: self._listeners.remove(listener)
+
+    @callback
+    def alert(self, tag: str, title: str, message: str) -> None:
+        """Also send an important warning to the phone (Configure → Alerts), if set.
+
+        The tag lets the phone replace an older alert of the same kind.
+        """
+        target = self.alerts.get("notify")
+        if not target:
+            return
+        domain, _, service = target.partition(".")
+        if not self.hass.services.has_service(domain, service):
+            _LOGGER.warning("Alert target %s doesn't exist (anymore); check Configure → Alerts", target)
+            return
+        data = {"title": title, "message": message, "data": {"tag": f"weekaqua_{tag}_{self.unique_base}"}}
+        self.hass.async_create_task(self._send_alert(domain, service, data))
+
+    async def _send_alert(self, domain: str, service: str, data: dict) -> None:
+        try:
+            await self.hass.services.async_call(domain, service, data, blocking=True)
+        except Exception as err:  # noqa: BLE001 - an alert must never break anything else
+            _LOGGER.warning("Couldn't send the alert via %s.%s: %s", domain, service, err)
 
     @callback
     def notify_changed(self) -> None:
@@ -459,6 +483,7 @@ class WeekAquaDevice:
         self.sent_ok += 1
         self.last_attempt_ok = True
         recovered = self.failures > 0
+        self._unreachable_alerted = False
         self.last_success = dt_util.utcnow()
         self.failures = 0
         self.first_failure = None
@@ -492,6 +517,11 @@ class WeekAquaDevice:
                     "error": error[:200],
                 },
             )
+            if not self._unreachable_alerted:
+                self._unreachable_alerted = True
+                self.alert("unreachable", t("alert_unreachable_title", name=self.name),
+                           t("alert_unreachable", name=self.name,
+                             since=dt_util.as_local(self.first_failure).strftime("%H:%M"), error=error[:200]))
         self._notify_connection()
 
     # ---- seen over Bluetooth ---------------------------------------------
@@ -565,6 +595,8 @@ class WeekAquaDevice:
                 "since": dt_util.as_local(self.not_seen_since).strftime("%H:%M"),
             },
         )
+        self.alert("not_seen", t("alert_not_seen_title", name=self.name),
+                   t("alert_not_seen", name=self.name, since=dt_util.as_local(self.not_seen_since).strftime("%H:%M")))
 
     @callback
     def add_connection_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
