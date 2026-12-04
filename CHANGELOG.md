@@ -2,6 +2,11 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b7
+
+- **Water change history**: every water change is kept, with how much water was changed (%, optional). On the panel, **Record water change** asks for the date (today, or an earlier day to fill in past changes) and the amount (the last one used is filled in); **Recent water changes** lists them with Remove. The panel and **Last water change** show the average interval, the amount of the last change and how much was changed in the last 30 days (attributes `history`, `last_percent`, `average_interval`, `average_percent`, `count_30_days`, `percent_30_days`, `total`).
+- New actions **`weekaqua.record_water_change`** (date, amount) and **`weekaqua.remove_water_change`**. Recording a day again changes its amount. The **Water changed** button still records today.
+
 ## 0.13.0b6
 
 - **German and Uzbek** (Latin script): menus, forms, entity names, actions, notifications, everything the integration writes itself and the Week Aqua panel follow Home Assistant's language. Corrections from native speakers are welcome (GitHub issues or pull requests).

@@ -519,6 +519,46 @@
           "description": "Its time, e.g. 14:00, or for a sun-based step e.g. sunset-30."
         }
       }
+    },
+    "record_water_change": {
+      "name": "Record water change",
+      "description": "Records a water change for the reminder and the history: today, or an earlier date to fill in past changes.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day of the water change. Leave empty for today."
+        },
+        "percent": {
+          "name": "Amount",
+          "description": "How much of the water was changed, in %. Optional."
+        }
+      }
+    },
+    "remove_water_change": {
+      "name": "Remove water change",
+      "description": "Takes back a recorded water change, e.g. one recorded by mistake.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day of the recorded water change to remove."
+        }
+      }
     }
   },
   "exceptions": {
@@ -545,6 +585,12 @@
     },
     "fade_before_midnight": {
       "message": "This Off step's fade would have to start before midnight. Use a later time or a shorter fade."
+    },
+    "water_change_date": {
+      "message": "A water change can't be recorded for {date}: choose today or an earlier date."
+    },
+    "unknown_water_change": {
+      "message": "There's no water change recorded on {date}."
     }
   },
   "selector": {

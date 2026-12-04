@@ -2698,6 +2698,65 @@ async def test_water_change_reminder(hass, client, freezer):
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_water_change_history(hass, client, freezer, hass_storage):
+    from datetime import datetime
+    from homeassistant.exceptions import ServiceValidationError
+    from homeassistant.util import dt as dt_util
+
+    tz = dt_util.get_default_time_zone()
+    freezer.move_to(datetime(2026, 12, 4, 18, 0, 0, tzinfo=tz))
+    # Saved before the history existed: only the latest date
+    hass_storage[f"weekaqua.tank.{ADDR}"] = {"version": 1, "key": f"weekaqua.tank.{ADDR}",
+                                              "data": {"last_water_change": "2026-11-20", "hot": False}}
+    entry = _tank_entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    last = "sensor.b3_0_l600pro_71_last_water_change"
+    a = hass.states.get(last).attributes
+    assert hass.states.get(last).state == "2026-11-20"
+    assert a["history"] == [{"date": "2026-11-20", "percent": None}] and a["total"] == 1
+    assert a["average_interval"] is None and a["average_percent"] is None and a["usual_percent"] is None
+
+    async def record(**data):
+        await hass.services.async_call(DOMAIN, "record_water_change", data, blocking=True)
+        await hass.async_block_till_done()
+        return hass.states.get(last)
+
+    await record(date="2026-11-27", percent=30)
+    st = await record(percent=25)                                       # today
+    assert st.state == "2026-12-04"
+    a = st.attributes
+    assert [h["date"] for h in a["history"]] == ["2026-12-04", "2026-11-27", "2026-11-20"]
+    assert a["last_percent"] == 25 and a["usual_percent"] == 25
+    assert a["average_interval"] == 7.0 and a["average_percent"] == 28  # (30 + 25) / 2 rounded
+    assert a["count_30_days"] == 3 and a["percent_30_days"] == 55
+    # Recording a day again changes its amount, keeps one entry
+    st = await record(date="2026-11-27", percent=40)
+    assert st.attributes["total"] == 3 and st.attributes["history"][1] == {"date": "2026-11-27", "percent": 40}
+    # Without an amount the old one stays
+    st = await record(date="2026-11-27")
+    assert st.attributes["history"][1]["percent"] == 40
+    # The button records today without changing today's amount
+    await hass.services.async_call("button", "press", {"entity_id": "button.b3_0_l600pro_71_water_changed"}, blocking=True)
+    assert hass.states.get(last).attributes["last_percent"] == 25
+    # Not in the future; removing an unknown day fails
+    with pytest.raises(ServiceValidationError):
+        await record(date="2026-12-05")
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "remove_water_change", {"date": "2026-10-01"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "remove_water_change", {"date": "2026-12-04"}, blocking=True)
+    await hass.async_block_till_done()
+    st = hass.states.get(last)
+    assert st.state == "2026-11-27" and st.attributes["total"] == 2 and st.attributes["days_since"] == 7
+    # Kept across a reload, in the new format
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(last).attributes["history"] == [{"date": "2026-11-27", "percent": 40},
+                                                           {"date": "2026-11-20", "percent": None}]
+    assert hass_storage[f"weekaqua.tank.{ADDR}"]["data"]["water_changes"][0] == {"date": "2026-11-20", "percent": None}
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_tank_form(hass, client):
     entry = await setup(hass)
     flow = await hass.config_entries.options.async_init(entry.entry_id)

@@ -5,9 +5,13 @@ Temperature: when the chosen sensor goes above `temp_max`, the light is held at
 only ever lowers the light) until the water is below `temp_back` again. You're
 told both times. An unknown or unavailable sensor changes nothing.
 
-Water changes: the **Water changed** button records the date (in a Store). Once
-`water_change_days` have passed, a reminder comes every morning until the next
-water change is recorded (0 days = no reminders).
+Water changes: the **Water changed** button records today's date (in a Store,
+with every earlier change: `water_changes`, one per day, each with an optional
+amount in %). The `record_water_change` action records any earlier date and
+the amount (recording a day again changes its amount); `remove_water_change`
+takes one back. Once `water_change_days` have passed since the latest, a
+reminder comes every morning until the next water change is recorded (0 days =
+no reminders).
 """
 
 from __future__ import annotations
@@ -36,6 +40,9 @@ DEFAULTS: dict[str, Any] = {
     "water_change_days": 7,
 }
 REMINDER_HOUR = 10
+HISTORY_KEEP = 500  # water changes kept (years of weekly changes)
+HISTORY_SHOWN = 10  # in the sensor's history attribute
+AVERAGE_OVER = 10  # average interval over the last this many changes
 
 
 class Tank:
@@ -49,7 +56,7 @@ class Tank:
         self.temp_dim = int(s["temp_dim"])
         self.water_change_days = int(s["water_change_days"])
         self.hot = False
-        self.last_water_change: date | None = None
+        self.water_changes: list[tuple[date, int | None]] = []  # (day, percent), oldest first, one per day
         self._store: Store = Store(hass, 1, f"weekaqua.tank.{device.unique_base}")
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], None]] = []
@@ -58,8 +65,15 @@ class Tank:
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
-        if day := data.get("last_water_change"):
-            self.last_water_change = date.fromisoformat(day)
+        days = data.get("water_changes")
+        if days is None:  # saved before 0.13.0b7: only the latest
+            days = [data["last_water_change"]] if data.get("last_water_change") else []
+        changes: dict[date, int | None] = {}
+        for item in days:
+            if isinstance(item, str):  # 0.13.0b7 beta: dates only
+                item = {"date": item}
+            changes[date.fromisoformat(item["date"])] = item.get("percent")
+        self.water_changes = sorted(changes.items())[-HISTORY_KEEP:]
         self.hot = bool(data.get("hot"))
 
     @callback
@@ -91,6 +105,7 @@ class Tank:
     async def _save(self) -> None:
         await self._store.async_save({
             "last_water_change": self.last_water_change.isoformat() if self.last_water_change else None,
+            "water_changes": [{"date": d.isoformat(), "percent": p} for d, p in self.water_changes],
             "hot": self.hot,
         })
 
@@ -141,6 +156,40 @@ class Tank:
 
     # ---- water changes ------------------------------------------------------------
 
+    @property
+    def last_water_change(self) -> date | None:
+        return self.water_changes[-1][0] if self.water_changes else None
+
+    @property
+    def last_water_percent(self) -> int | None:
+        """The amount of the latest change that has one (the panel offers it again)."""
+        return next((p for _d, p in reversed(self.water_changes) if p is not None), None)
+
+    def water_change_stats(self) -> dict[str, Any]:
+        """Recent changes (newest first) and statistics.
+
+        average_interval: days between changes, over the last AVERAGE_OVER changes.
+        average_percent: over the changes among them that have an amount.
+        percent_30_days: amounts changed in the last 30 days added up (changes without an amount count 0).
+        """
+        today = dt_util.now().date()
+        recent = self.water_changes[-AVERAGE_OVER:]
+        interval = None
+        if len(recent) > 1:
+            interval = round((recent[-1][0] - recent[0][0]).days / (len(recent) - 1), 1)
+        amounts = [p for _d, p in recent if p is not None]
+        last_30 = [(d, p) for d, p in self.water_changes if (today - d).days < 30]
+        return {
+            "history": [{"date": d.isoformat(), "percent": p} for d, p in reversed(self.water_changes[-HISTORY_SHOWN:])],
+            "last_percent": self.water_changes[-1][1] if self.water_changes else None,
+            "count_30_days": len(last_30),
+            "percent_30_days": sum(p or 0 for _d, p in last_30),
+            "total": len(self.water_changes),
+            "average_interval": interval,
+            "average_percent": round(sum(amounts) / len(amounts)) if amounts else None,
+            "usual_percent": self.last_water_percent,
+        }
+
     def days_since_water_change(self) -> int | None:
         if self.last_water_change is None:
             return None
@@ -155,12 +204,32 @@ class Tank:
             return None
         return date.fromordinal(self.last_water_change.toordinal() + self.water_change_days)
 
-    async def async_water_changed(self) -> None:
-        self.last_water_change = dt_util.now().date()
+    async def async_water_changed(self, day: date | None = None, percent: int | None = None) -> None:
+        """Record a water change (today, or an earlier date), with the amount in % if known.
+
+        Recording a day again keeps one entry; a new amount replaces the old one.
+        """
+        day = day or dt_util.now().date()
+        old = dict(self.water_changes)
+        if percent is None:
+            percent = old.get(day)
+        old[day] = percent
+        self.water_changes = sorted(old.items())[-HISTORY_KEEP:]
         await self._save()
-        persistent_notification.async_dismiss(self.hass, f"weekaqua_water_{self.device.unique_base}")
-        _LOGGER.info("Water change recorded")
+        if not self.water_change_due():
+            persistent_notification.async_dismiss(self.hass, f"weekaqua_water_{self.device.unique_base}")
+        _LOGGER.info("Water change recorded for %s (%s %%)", day, percent if percent is not None else "?")
         self._notify()
+
+    async def async_remove_water_change(self, day: date) -> bool:
+        """Take back a recorded water change. False if there was none that day."""
+        if day not in dict(self.water_changes):
+            return False
+        self.water_changes = [(d, p) for d, p in self.water_changes if d != day]
+        await self._save()
+        _LOGGER.info("Water change on %s removed", day)
+        self._notify()
+        return True
 
     @callback
     def _morning(self, _now) -> None:

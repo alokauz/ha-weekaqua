@@ -519,6 +519,46 @@
           "description": "Seine Uhrzeit, z. B. 14:00, oder bei einem sonnenbasierten Schritt z. B. sunset-30."
         }
       }
+    },
+    "record_water_change": {
+      "name": "Wasserwechsel erfassen",
+      "description": "Erfasst einen Wasserwechsel für die Erinnerung und den Verlauf: heute oder ein früheres Datum, um vergangene Wechsel nachzutragen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Der Tag des Wasserwechsels. Leer lassen für heute."
+        },
+        "percent": {
+          "name": "Menge",
+          "description": "Wie viel Wasser gewechselt wurde, in %. Optional."
+        }
+      }
+    },
+    "remove_water_change": {
+      "name": "Wasserwechsel entfernen",
+      "description": "Nimmt einen erfassten Wasserwechsel zurück, z. B. einen versehentlich erfassten.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Der Tag des erfassten Wasserwechsels, der entfernt werden soll."
+        }
+      }
     }
   },
   "exceptions": {
@@ -545,6 +585,12 @@
     },
     "fade_before_midnight": {
       "message": "Die Überblendung dieses Aus-Schritts müsste vor Mitternacht beginnen. Wähle eine spätere Uhrzeit oder eine kürzere Überblendung."
+    },
+    "water_change_date": {
+      "message": "Für {date} kann kein Wasserwechsel erfasst werden: Wähle heute oder ein früheres Datum."
+    },
+    "unknown_water_change": {
+      "message": "Am {date} ist kein Wasserwechsel erfasst."
     }
   },
   "selector": {

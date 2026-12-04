@@ -162,7 +162,7 @@ Each mode can also **switch the filter and CO₂ off** (choose the filter's swit
 Under **Configure → Tank care**:
 
 - **Water temperature safety**: choose your water temperature sensor. Above 29 °C (adjustable) the light is held at 50 % of the schedule, because lights add heat, and you're told; below 28 °C it goes back to normal. It only ever lowers the light; an unknown or unavailable sensor changes nothing. The **Water too hot** sensor shows it.
-- **Water change reminders**: press **Water changed** (a button on the device page, or **Done** on the panel) after each water change. Once 7 days have passed (adjustable, 0 = off), a reminder comes every morning at 10:00 until the next one. **Last water change** shows the date, the days since and when the next is due.
+- **Water change reminders and history**: after each water change, press **Record water change** on the panel (pick the date and how much water you changed, in %) or the **Water changed** button on the device page (today, no amount). Once 7 days have passed (adjustable, 0 = off), a reminder comes every morning at 10:00 until the next one. **Last water change** shows the date, the days since, when the next is due, and the history: recent changes with their amounts, the average interval and how much was changed in the last 30 days. **Recent water changes** on the panel lists them with Remove; earlier changes can be filled in with an earlier date. For automations: `weekaqua.record_water_change` (optional `date`, `percent`) and `weekaqua.remove_water_change` (`date`).
 
 ## Alerts
 

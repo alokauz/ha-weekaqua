@@ -649,6 +649,7 @@ class WeekAquaLastWaterChange(WeekAquaEntity, SensorEntity):
 
     _attr_translation_key = "last_water_change"
     _attr_device_class = SensorDeviceClass.DATE
+    _unrecorded_attributes = frozenset({"history"})
 
     def __init__(self, device) -> None:
         super().__init__(device, "last_water_change")
@@ -671,4 +672,5 @@ class WeekAquaLastWaterChange(WeekAquaEntity, SensorEntity):
             "every_days": tank.water_change_days or None,
             "next_due": nxt.isoformat() if nxt else None,
             "due": tank.water_change_due(),
+            **tank.water_change_stats(),
         }

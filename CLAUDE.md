@@ -44,7 +44,7 @@ Installed by users through HACS from this repository. Owner: Flint.
 | `acclimation.py` | Acclimation program: ramps brightness and light period up to the normal schedule, then finishes; progress in a `Store`, notifications |
 | `co2.py` | CO₂ interlock: watches the CO₂ plug entity, ready after the lead time, fallback factor; treats a plug already on at HA start as ready |
 | `co2_control.py` | Optional CO₂ control: plug on before the first On step, off before the last Off step, daily maximum, per-minute watchdog switching it off outside the window |
-| `tank.py` | Tank care: water temperature safety (a brightness factor while too hot, with hysteresis) and water change reminders (date in a Store, reminder every morning when due) |
+| `tank.py` | Tank care: water temperature safety (a brightness factor while too hot, with hysteresis) and water change reminders and history (`water_changes` = (date, percent) list in a Store, one per day; stats in the Last water change sensor's attributes; record/remove actions in services.py; reminder every morning when due) |
 | `lightplan.py` | Simulates the day minute by minute (fades, curves, acclimation, UV hold-back, power limit) for the Light plan sensor; full-power hours = integral of total power |
 | `binary_sensor.py` | Connection, CO₂ ready |
 | `diagnostics.py` | Download diagnostics |

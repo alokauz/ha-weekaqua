@@ -41,7 +41,7 @@ const I18N = {
     co2_ready: "CO₂ ready", co2_off: "CO₂ off", co2_warming: "CO₂ warming up", co2_unavailable: "CO₂ plug unavailable",
     too_hot: "The water is {t} °C: the light is held at {dim} % until it's below {back} °C.",
     water_change: "Water change", water_never: "not recorded yet", water_days: "{n} days ago", water_today: "today",
-    water_due: "due", water_done: "Done",
+    water_due: "due", water_record: "Record water change", water_date: "Date", water_amount: "Amount (%)", water_avg: "every {n} days on average", water_30_pct: "{p}% changed in the last 30 days", water_30_count: "{n} in the last 30 days", water_history: "Recent water changes",
     edit_schedule: "Edit schedule", add_step: "Add a step", save: "Save", cancel: "Cancel", edit: "Edit",
     remove: "Remove", sure: "Sure?", off_step: "Off", time: "Time", light: "Light", fade_min: "Fade (min)",
     every_day: "every day", sun_note: "Sun-based steps and days are changed under Configure → Schedule.",
@@ -84,7 +84,7 @@ const I18N = {
     co2_ready: "CO₂ готов", co2_off: "CO₂ выключен", co2_warming: "CO₂ набирается", co2_unavailable: "Розетка CO₂ недоступна",
     too_hot: "Вода {t} °C: свет удерживается на {dim} %, пока она не опустится ниже {back} °C.",
     water_change: "Подмена воды", water_never: "ещё не отмечена", water_days: "{n} дн. назад", water_today: "сегодня",
-    water_due: "пора", water_done: "Готово",
+    water_due: "пора", water_record: "Отметить подмену воды", water_date: "Дата", water_amount: "Объём (%)", water_avg: "в среднем раз в {n} дн.", water_30_pct: "{p}% заменено за последние 30 дней", water_30_count: "{n} за последние 30 дней", water_history: "Последние подмены воды",
     edit_schedule: "Изменить расписание", add_step: "Добавить шаг", save: "Сохранить", cancel: "Отмена", edit: "Изменить",
     remove: "Удалить", sure: "Точно?", off_step: "Выкл", time: "Время", light: "Свет", fade_min: "Переход (мин)",
     every_day: "каждый день", sun_note: "Шаги по солнцу и дни меняются в «Настроить» → «Расписание».",
@@ -93,8 +93,8 @@ const I18N = {
     not_found: "Светильник Week Aqua не найден. Интеграция настроена?",
     timeline_label: "Расписание на день", siesta: "сиеста",
   },
-  de: { brand: "AQUARIENBELEUCHTUNG", connected: "Verbunden", disconnected: "Verbindung nicht verfügbar", unavailable: "Nicht verfügbar", fading: "Überblendung", light_on: "Licht an", lights_off: "Licht aus", output: "{v}% Leistung", turn_on: "Licht einschalten", turn_off: "Licht ausschalten", offline_warning: "Die Lampe ist nicht verbunden. Die Bedienelemente sind nicht verfügbar; Zeitplanangaben sind möglicherweise veraltet.", up_next: "Als Nächstes", schedule_paused: "Zeitplan pausiert", no_step: "Kein geplanter Schritt vorhanden", step_channels: "Kanäle des Schritts", scheduled_spectrum: "Geplantes Spektrum", brightness: "Helligkeit", output_short: "Leistung", step_unavailable: "Kanaldaten des Schritts sind nicht verfügbar.", schedule: "Zeitplan", photo: "Foto", maintenance: "Wartung", feeding: "Füttern", active: "Aktiv", off: "Aus", stops_co2: "Aus stoppt auch CO₂", resume_schedule: "Zeitplan fortsetzen", acclimation_day: "Eingewöhnung · Tag {day} · Stufe {stage} von {stages}", next_change: "Nächste Änderung {date}", fph_title: "Volllaststunden · Eingewöhnung", planned_now: "h / Tag aktuell geplant", day_stage: "Tag {day} · {stage} · Ende {finish}", paused: "Pausiert", running: "Läuft", stage: "Stufe {n}", current: "AKTUELL", stage_tip: "Stufe {n}: {h} Volllaststunden/Tag · {what}", current_plan: "aktueller Plan", estimate: "Schätzung", today_accumulated: "Heute erreicht", fph_note: "Türkis = der Plan der Integration für heute. Andere Stufen (≈) sind Schätzungen aus Helligkeit und Beleuchtungsdauer der jeweiligen Stufe, ausgerichtet an der heutigen Kurve.<br>1 Volllaststunde = 1 Stunde bei 100 % Leistung oder 2 Stunden bei 50 %. Das ist relative Leistung, nicht PAR/DLI. Die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", todays_light: "Licht heute", accumulated: "{a} h erreicht · {p} h bisher geplant", comparison_unavailable: "Vergleich nicht verfügbar", plan_unavailable: "Lichtplan nicht verfügbar", now: "Jetzt", full_day_plan: "Plan für den ganzen Tag {h} h · {from}–{until}", plan_note: "Relative Volllaststunden, kein gemessenes PAR/DLI. Prognose der Integration; die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", current_label: "Aktuell", next_label: "Nächster", in_time: "{h} h {m} min", adjust: "Eingewöhnung anpassen", finish: "Ende {date}", pause_acc: "Eingewöhnung pausieren", resume_acc: "Eingewöhnung fortsetzen", days_to_move: "Tage verschieben", advance: "{n} Tage vor", go_back: "{n} Tage zurück", finish_or_today: "Ende {date}, oder heute, wenn sie damit abgeschlossen ist", finish_stops: "Ende {date} · hält bei Tag 1", move_note: "Verschiebt deinen aktuellen Tag und das Enddatum gemeinsam. Die Helligkeit folgt den eingestellten Stufen. Pausieren hält die aktuelle Stufe und zählt keine Tage weiter.", moved_forward: "Eingewöhnung um {n} Tag(e) vorgezogen.", moved_back: "Eingewöhnung um {n} Tag(e) zurückgesetzt.", choose_days: "Wähle 1–60 ganze Tage.", back_to_schedule: "Zurück zum Zeitplan", troubleshooting: "Verbindung & Fehlerbehebung", last_delivered: "Letzter zugestellter Schreibvorgang: {t}", latest_attempt: "Letzter Versuch: {r} · Fehler {f} · Wiederholungen {x}", delivered_note: "Zugestellt heißt, das Schreiben über Bluetooth hat geklappt; die Lampe kann nicht bestätigen, dass sie es übernommen hat.", resend: "Zustand erneut senden", sync: "Uhr synchronisieren", co2_ready: "CO₂ bereit", co2_off: "CO₂ aus", co2_warming: "CO₂ läuft an", co2_unavailable: "CO₂-Steckdose nicht verfügbar", too_hot: "Das Wasser hat {t} °C: Die Lampe wird auf {dim} % gehalten, bis es unter {back} °C liegt.", water_change: "Wasserwechsel", water_never: "noch nicht erfasst", water_days: "vor {n} Tagen", water_today: "heute", water_due: "fällig", water_done: "Erledigt", edit_schedule: "Zeitplan bearbeiten", add_step: "Schritt hinzufügen", save: "Speichern", cancel: "Abbrechen", edit: "Bearbeiten", remove: "Entfernen", sure: "Sicher?", off_step: "Aus", time: "Uhrzeit", light: "Licht", fade_min: "Überblendung (min)", every_day: "jeden Tag", sun_note: "Sonnenbasierte Schritte und Tage änderst du unter Konfigurieren → Zeitplan.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektrum & manuelle Steuerung", choose_preset: "Preset wählen…", fan: "Lüfter", manual_note: "Manuelle Änderungen gelten bis zum nächsten Schritt des Zeitplans. Mit Zurück zum Zeitplan kehrst du sofort zu ihm zurück.", not_found: "Keine Week Aqua Lampe gefunden. Ist die Integration eingerichtet?", timeline_label: "Tageszeitplan", siesta: "Siesta" },
-  uz: { brand: "AKVARIUM YORITISHI", connected: "Ulangan", disconnected: "Ulanish mavjud emas", unavailable: "Mavjud emas", fading: "Silliq oʻtish", light_on: "Chiroq yoniq", lights_off: "Chiroq oʻchiq", output: "{v}% quvvat", turn_on: "Chiroqni yoqish", turn_off: "Chiroqni oʻchirish", offline_warning: "Chiroq ulanmagan. Boshqaruv mavjud emas; jadval maʼlumotlari eskirgan boʻlishi mumkin.", up_next: "Keyingisi", schedule_paused: "Jadval pauzada", no_step: "Rejalashtirilgan qadam yoʻq", step_channels: "Qadam kanallari", scheduled_spectrum: "Rejalashtirilgan spektr", brightness: "Yorqinlik", output_short: "Quvvat", step_unavailable: "Qadam kanallari maʼlumotlari mavjud emas.", schedule: "Jadval", photo: "Foto", maintenance: "Texnik xizmat", feeding: "Oziqlantirish", active: "Faol", off: "Oʻchiq", stops_co2: "Oʻchirish CO₂ ni ham toʻxtatadi", resume_schedule: "Jadvalni davom ettirish", acclimation_day: "Moslashtirish · {day}-kun · {stage}/{stages}-pogʻona", next_change: "Keyingi oʻzgarish: {date}", fph_title: "Toʻliq quvvat soatlari · moslashtirish", planned_now: "h / kun hozir rejalashtirilgan", day_stage: "{day}-kun · {stage} · Tugash: {finish}", paused: "Pauzada", running: "Ishlamoqda", stage: "{n}-pogʻona", current: "JORIY", stage_tip: "{n}-pogʻona: kuniga {h} toʻliq quvvat soati · {what}", current_plan: "joriy reja", estimate: "taxmin", today_accumulated: "Bugun toʻplangan", fph_note: "Feruza rang = integratsiyaning bugungi rejasi. Boshqa pogʻonalar (≈) har bir pogʻonaning yorqinligi va yorugʻlik davridan bugungi egri chiziqqa tayanib hisoblangan taxminlar.<br>1 toʻliq quvvat soati = 100% quvvatda 1 soat yoki 50% da 2 soat. Bu nisbiy quvvat, PAR/DLI emas. CO₂ zaxira rejimi hisobga olinmagan.", todays_light: "Bugungi yorugʻlik", accumulated: "{a} h toʻplandi · hozirgacha {p} h rejalashtirilgan", comparison_unavailable: "Taqqoslash mavjud emas", plan_unavailable: "Yorugʻlik rejasi mavjud emas", now: "Hozir", full_day_plan: "Kunlik reja {h} h · {from}–{until}", plan_note: "Nisbiy toʻliq quvvat soatlari, oʻlchangan PAR/DLI emas. Prognozni integratsiya beradi; CO₂ zaxira rejimi hisobga olinmagan.", current_label: "Joriy", next_label: "Keyingi", in_time: "{h} h {m} min", adjust: "Moslashtirishni sozlash", finish: "Tugash: {date}", pause_acc: "Moslashtirishni pauza qilish", resume_acc: "Moslashtirishni davom ettirish", days_to_move: "Surish uchun kunlar", advance: "{n} kun oldinga", go_back: "{n} kun orqaga", finish_or_today: "Tugash: {date} yoki agar shu bilan yakunlansa, bugun", finish_stops: "Tugash: {date} · 1-kunda toʻxtaydi", move_note: "Joriy kun va tugash sanasini birga suradi. Yorqinlik sozlangan pogʻonalarga amal qiladi. Pauza joriy darajani saqlaydi va kunlarni sanashni toʻxtatadi.", moved_forward: "Moslashtirish {n} kun oldinga surildi.", moved_back: "Moslashtirish {n} kun orqaga surildi.", choose_days: "1–60 butun kun tanlang.", back_to_schedule: "Jadvalga qaytish", troubleshooting: "Ulanish va muammolarni bartaraf etish", last_delivered: "Oxirgi yetkazilgan yozish: {t}", latest_attempt: "Oxirgi urinish: {r} · Xatolar {f} · Qayta urinishlar {x}", delivered_note: "Yetkazildi — Bluetooth orqali yozish muvaffaqiyatli boʻldi degani; chiroq uni qoʻllaganini tasdiqlay olmaydi.", resend: "Holatni qayta yuborish", sync: "Soatni sinxronlash", co2_ready: "CO₂ tayyor", co2_off: "CO₂ oʻchiq", co2_warming: "CO₂ tayyorlanmoqda", co2_unavailable: "CO₂ rozetkasi mavjud emas", too_hot: "Suv harorati {t} °C: u {back} °C dan pastga tushmaguncha chiroq {dim} % da ushlab turiladi.", water_change: "Suv almashtirish", water_never: "hali qayd etilmagan", water_days: "{n} kun oldin", water_today: "bugun", water_due: "vaqti keldi", water_done: "Bajarildi", edit_schedule: "Jadvalni tahrirlash", add_step: "Qadam qoʻshish", save: "Saqlash", cancel: "Bekor qilish", edit: "Tahrirlash", remove: "Oʻchirib tashlash", sure: "Ishonchingiz komilmi?", off_step: "Oʻchirish", time: "Vaqt", light: "Yorugʻlik", fade_min: "Silliq oʻtish (min)", every_day: "har kuni", sun_note: "Quyoshga bogʻliq qadamlar va kunlar Sozlash → Jadval boʻlimida oʻzgartiriladi.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektr va qoʻlda boshqarish", choose_preset: "Andozani tanlang…", fan: "Ventilyator", manual_note: "Qoʻlda qilingan oʻzgarishlar jadvalning keyingi qadamigacha amal qiladi. Hozir jadvalga qaytish uchun Jadvalga qaytish tugmasidan foydalaning.", not_found: "Week Aqua chirogʻi topilmadi. Integratsiya sozlanganmi?", timeline_label: "Kunlik jadval", siesta: "siyesta" }
+  de: { brand: "AQUARIENBELEUCHTUNG", connected: "Verbunden", disconnected: "Verbindung nicht verfügbar", unavailable: "Nicht verfügbar", fading: "Überblendung", light_on: "Licht an", lights_off: "Licht aus", output: "{v}% Leistung", turn_on: "Licht einschalten", turn_off: "Licht ausschalten", offline_warning: "Die Lampe ist nicht verbunden. Die Bedienelemente sind nicht verfügbar; Zeitplanangaben sind möglicherweise veraltet.", up_next: "Als Nächstes", schedule_paused: "Zeitplan pausiert", no_step: "Kein geplanter Schritt vorhanden", step_channels: "Kanäle des Schritts", scheduled_spectrum: "Geplantes Spektrum", brightness: "Helligkeit", output_short: "Leistung", step_unavailable: "Kanaldaten des Schritts sind nicht verfügbar.", schedule: "Zeitplan", photo: "Foto", maintenance: "Wartung", feeding: "Füttern", active: "Aktiv", off: "Aus", stops_co2: "Aus stoppt auch CO₂", resume_schedule: "Zeitplan fortsetzen", acclimation_day: "Eingewöhnung · Tag {day} · Stufe {stage} von {stages}", next_change: "Nächste Änderung {date}", fph_title: "Volllaststunden · Eingewöhnung", planned_now: "h / Tag aktuell geplant", day_stage: "Tag {day} · {stage} · Ende {finish}", paused: "Pausiert", running: "Läuft", stage: "Stufe {n}", current: "AKTUELL", stage_tip: "Stufe {n}: {h} Volllaststunden/Tag · {what}", current_plan: "aktueller Plan", estimate: "Schätzung", today_accumulated: "Heute erreicht", fph_note: "Türkis = der Plan der Integration für heute. Andere Stufen (≈) sind Schätzungen aus Helligkeit und Beleuchtungsdauer der jeweiligen Stufe, ausgerichtet an der heutigen Kurve.<br>1 Volllaststunde = 1 Stunde bei 100 % Leistung oder 2 Stunden bei 50 %. Das ist relative Leistung, nicht PAR/DLI. Die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", todays_light: "Licht heute", accumulated: "{a} h erreicht · {p} h bisher geplant", comparison_unavailable: "Vergleich nicht verfügbar", plan_unavailable: "Lichtplan nicht verfügbar", now: "Jetzt", full_day_plan: "Plan für den ganzen Tag {h} h · {from}–{until}", plan_note: "Relative Volllaststunden, kein gemessenes PAR/DLI. Prognose der Integration; die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", current_label: "Aktuell", next_label: "Nächster", in_time: "{h} h {m} min", adjust: "Eingewöhnung anpassen", finish: "Ende {date}", pause_acc: "Eingewöhnung pausieren", resume_acc: "Eingewöhnung fortsetzen", days_to_move: "Tage verschieben", advance: "{n} Tage vor", go_back: "{n} Tage zurück", finish_or_today: "Ende {date}, oder heute, wenn sie damit abgeschlossen ist", finish_stops: "Ende {date} · hält bei Tag 1", move_note: "Verschiebt deinen aktuellen Tag und das Enddatum gemeinsam. Die Helligkeit folgt den eingestellten Stufen. Pausieren hält die aktuelle Stufe und zählt keine Tage weiter.", moved_forward: "Eingewöhnung um {n} Tag(e) vorgezogen.", moved_back: "Eingewöhnung um {n} Tag(e) zurückgesetzt.", choose_days: "Wähle 1–60 ganze Tage.", back_to_schedule: "Zurück zum Zeitplan", troubleshooting: "Verbindung & Fehlerbehebung", last_delivered: "Letzter zugestellter Schreibvorgang: {t}", latest_attempt: "Letzter Versuch: {r} · Fehler {f} · Wiederholungen {x}", delivered_note: "Zugestellt heißt, das Schreiben über Bluetooth hat geklappt; die Lampe kann nicht bestätigen, dass sie es übernommen hat.", resend: "Zustand erneut senden", sync: "Uhr synchronisieren", co2_ready: "CO₂ bereit", co2_off: "CO₂ aus", co2_warming: "CO₂ läuft an", co2_unavailable: "CO₂-Steckdose nicht verfügbar", too_hot: "Das Wasser hat {t} °C: Die Lampe wird auf {dim} % gehalten, bis es unter {back} °C liegt.", water_change: "Wasserwechsel", water_never: "noch nicht erfasst", water_days: "vor {n} Tagen", water_today: "heute", water_due: "fällig", water_record: "Wasserwechsel erfassen", water_date: "Datum", water_amount: "Menge (%)", water_avg: "im Schnitt alle {n} Tage", water_30_pct: "{p}% in den letzten 30 Tagen gewechselt", water_30_count: "{n} in den letzten 30 Tagen", water_history: "Letzte Wasserwechsel", edit_schedule: "Zeitplan bearbeiten", add_step: "Schritt hinzufügen", save: "Speichern", cancel: "Abbrechen", edit: "Bearbeiten", remove: "Entfernen", sure: "Sicher?", off_step: "Aus", time: "Uhrzeit", light: "Licht", fade_min: "Überblendung (min)", every_day: "jeden Tag", sun_note: "Sonnenbasierte Schritte und Tage änderst du unter Konfigurieren → Zeitplan.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektrum & manuelle Steuerung", choose_preset: "Preset wählen…", fan: "Lüfter", manual_note: "Manuelle Änderungen gelten bis zum nächsten Schritt des Zeitplans. Mit Zurück zum Zeitplan kehrst du sofort zu ihm zurück.", not_found: "Keine Week Aqua Lampe gefunden. Ist die Integration eingerichtet?", timeline_label: "Tageszeitplan", siesta: "Siesta" },
+  uz: { brand: "AKVARIUM YORITISHI", connected: "Ulangan", disconnected: "Ulanish mavjud emas", unavailable: "Mavjud emas", fading: "Silliq oʻtish", light_on: "Chiroq yoniq", lights_off: "Chiroq oʻchiq", output: "{v}% quvvat", turn_on: "Chiroqni yoqish", turn_off: "Chiroqni oʻchirish", offline_warning: "Chiroq ulanmagan. Boshqaruv mavjud emas; jadval maʼlumotlari eskirgan boʻlishi mumkin.", up_next: "Keyingisi", schedule_paused: "Jadval pauzada", no_step: "Rejalashtirilgan qadam yoʻq", step_channels: "Qadam kanallari", scheduled_spectrum: "Rejalashtirilgan spektr", brightness: "Yorqinlik", output_short: "Quvvat", step_unavailable: "Qadam kanallari maʼlumotlari mavjud emas.", schedule: "Jadval", photo: "Foto", maintenance: "Texnik xizmat", feeding: "Oziqlantirish", active: "Faol", off: "Oʻchiq", stops_co2: "Oʻchirish CO₂ ni ham toʻxtatadi", resume_schedule: "Jadvalni davom ettirish", acclimation_day: "Moslashtirish · {day}-kun · {stage}/{stages}-pogʻona", next_change: "Keyingi oʻzgarish: {date}", fph_title: "Toʻliq quvvat soatlari · moslashtirish", planned_now: "h / kun hozir rejalashtirilgan", day_stage: "{day}-kun · {stage} · Tugash: {finish}", paused: "Pauzada", running: "Ishlamoqda", stage: "{n}-pogʻona", current: "JORIY", stage_tip: "{n}-pogʻona: kuniga {h} toʻliq quvvat soati · {what}", current_plan: "joriy reja", estimate: "taxmin", today_accumulated: "Bugun toʻplangan", fph_note: "Feruza rang = integratsiyaning bugungi rejasi. Boshqa pogʻonalar (≈) har bir pogʻonaning yorqinligi va yorugʻlik davridan bugungi egri chiziqqa tayanib hisoblangan taxminlar.<br>1 toʻliq quvvat soati = 100% quvvatda 1 soat yoki 50% da 2 soat. Bu nisbiy quvvat, PAR/DLI emas. CO₂ zaxira rejimi hisobga olinmagan.", todays_light: "Bugungi yorugʻlik", accumulated: "{a} h toʻplandi · hozirgacha {p} h rejalashtirilgan", comparison_unavailable: "Taqqoslash mavjud emas", plan_unavailable: "Yorugʻlik rejasi mavjud emas", now: "Hozir", full_day_plan: "Kunlik reja {h} h · {from}–{until}", plan_note: "Nisbiy toʻliq quvvat soatlari, oʻlchangan PAR/DLI emas. Prognozni integratsiya beradi; CO₂ zaxira rejimi hisobga olinmagan.", current_label: "Joriy", next_label: "Keyingi", in_time: "{h} h {m} min", adjust: "Moslashtirishni sozlash", finish: "Tugash: {date}", pause_acc: "Moslashtirishni pauza qilish", resume_acc: "Moslashtirishni davom ettirish", days_to_move: "Surish uchun kunlar", advance: "{n} kun oldinga", go_back: "{n} kun orqaga", finish_or_today: "Tugash: {date} yoki agar shu bilan yakunlansa, bugun", finish_stops: "Tugash: {date} · 1-kunda toʻxtaydi", move_note: "Joriy kun va tugash sanasini birga suradi. Yorqinlik sozlangan pogʻonalarga amal qiladi. Pauza joriy darajani saqlaydi va kunlarni sanashni toʻxtatadi.", moved_forward: "Moslashtirish {n} kun oldinga surildi.", moved_back: "Moslashtirish {n} kun orqaga surildi.", choose_days: "1–60 butun kun tanlang.", back_to_schedule: "Jadvalga qaytish", troubleshooting: "Ulanish va muammolarni bartaraf etish", last_delivered: "Oxirgi yetkazilgan yozish: {t}", latest_attempt: "Oxirgi urinish: {r} · Xatolar {f} · Qayta urinishlar {x}", delivered_note: "Yetkazildi — Bluetooth orqali yozish muvaffaqiyatli boʻldi degani; chiroq uni qoʻllaganini tasdiqlay olmaydi.", resend: "Holatni qayta yuborish", sync: "Soatni sinxronlash", co2_ready: "CO₂ tayyor", co2_off: "CO₂ oʻchiq", co2_warming: "CO₂ tayyorlanmoqda", co2_unavailable: "CO₂ rozetkasi mavjud emas", too_hot: "Suv harorati {t} °C: u {back} °C dan pastga tushmaguncha chiroq {dim} % da ushlab turiladi.", water_change: "Suv almashtirish", water_never: "hali qayd etilmagan", water_days: "{n} kun oldin", water_today: "bugun", water_due: "vaqti keldi", water_record: "Suv almashtirishni qayd etish", water_date: "Sana", water_amount: "Hajm (%)", water_avg: "oʻrtacha har {n} kunda", water_30_pct: "soʻnggi 30 kunda {p}% almashtirildi", water_30_count: "soʻnggi 30 kunda {n} marta", water_history: "Soʻnggi suv almashtirishlar", edit_schedule: "Jadvalni tahrirlash", add_step: "Qadam qoʻshish", save: "Saqlash", cancel: "Bekor qilish", edit: "Tahrirlash", remove: "Oʻchirib tashlash", sure: "Ishonchingiz komilmi?", off_step: "Oʻchirish", time: "Vaqt", light: "Yorugʻlik", fade_min: "Silliq oʻtish (min)", every_day: "har kuni", sun_note: "Quyoshga bogʻliq qadamlar va kunlar Sozlash → Jadval boʻlimida oʻzgartiriladi.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektr va qoʻlda boshqarish", choose_preset: "Andozani tanlang…", fan: "Ventilyator", manual_note: "Qoʻlda qilingan oʻzgarishlar jadvalning keyingi qadamigacha amal qiladi. Hozir jadvalga qaytish uchun Jadvalga qaytish tugmasidan foydalaning.", not_found: "Week Aqua chirogʻi topilmadi. Integratsiya sozlanganmi?", timeline_label: "Kunlik jadval", siesta: "siyesta" }
 };
 
 // [domain, translation key] of everything the card uses
@@ -129,6 +129,9 @@ class WeekAquaPanel extends HTMLElement {
     this._schedOpen = false;
     this._form = null;
     this._confirmRemove = null;
+    this._waterForm = null;
+    this._waterOpen = false;
+    this._confirmWater = null;
     this._ids = {};
     this._seen = {};
     this.shadowRoot.addEventListener("click", (e) => this._click(e));
@@ -275,7 +278,15 @@ class WeekAquaPanel extends HTMLElement {
     if (a === "shift-forward") return this._shift(1);
     if (a === "shift-back") return this._shift(-1);
     if (a === "back-schedule") return this._callEntity("button", "press", "back_to_schedule");
-    if (a === "water-done") return this._callEntity("button", "press", "water_changed");
+    if (a === "water-open") { this._waterForm = this._waterForm ? null : this._newWaterForm(); this._render(); return; }
+    if (a === "water-cancel") { this._waterForm = null; this._render(); return; }
+    if (a === "water-save") return this._saveWater();
+    if (a === "water-history") { this._waterOpen = !this._waterOpen; this._render(); return; }
+    if (a === "water-remove") {
+      if (this._confirmWater !== b.dataset.date) { this._confirmWater = b.dataset.date; this._render(); return; }
+      this._confirmWater = null;
+      return this._call("weekaqua", "remove_water_change", { device_id: this._device, date: b.dataset.date });
+    }
     if (a === "sched-toggle") { this._schedOpen = !this._schedOpen; this._form = null; this._render(); return; }
     if (a === "step-add") { this._form = this._newForm(); this._render(); return; }
     if (a === "step-edit") { this._form = this._formFor(b.dataset.key); this._render(); return; }
@@ -298,6 +309,7 @@ class WeekAquaPanel extends HTMLElement {
     const el = e.target;
     if (el.hasAttribute("data-days")) { this._days = el.value; this._render(); return; }
     if (el.dataset.form && this._form) { this._form[el.dataset.form] = el.value; return; }
+    if (el.dataset.wform && this._waterForm) { this._waterForm[el.dataset.wform] = el.value; return; }
     if (el.dataset.number) this._callEntity("number", "set_value", el.dataset.number, { value: Number(el.value) });
     if (el.dataset.brightness) this._callEntity("light", "turn_on", "light", { brightness_pct: Number(el.value) });
     if (el.dataset.preset && el.value) this._callEntity("select", "select_option", "preset", { option: el.value });
@@ -436,15 +448,73 @@ class WeekAquaPanel extends HTMLElement {
       this._esc(this._t("too_hot", { t: a.temperature ?? "—", dim: a.brightness_while_hot ?? "—", back: a.normal_below ?? "—" })) + "</div>";
   }
 
+  _today() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  _newWaterForm() {
+    const usual = this._attr("last_water_change").usual_percent;
+    return { date: this._today(), percent: usual == null ? "" : String(usual) };
+  }
+
+  async _saveWater() {
+    const f = this._waterForm;
+    if (!f || !/^\d{4}-\d{2}-\d{2}$/.test(String(f.date))) return;
+    const data = { device_id: this._device, date: f.date };
+    const pct = String(f.percent ?? "").trim();
+    if (pct !== "") data.percent = Number(pct);
+    if (await this._call("weekaqua", "record_water_change", data)) { this._waterForm = null; this._render(); }
+  }
+
+  _day(iso) {
+    const [y, m, d] = String(iso).split("-").map(Number);
+    try {
+      return new Date(y, m - 1, d).toLocaleDateString(this._lang || "en", { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) {
+      return String(iso);
+    }
+  }
+
   _waterHtml(busy) {
     if (!this._entity("last_water_change") || !this._entity("water_changed")) return "";
     const E = (v) => this._esc(v);
     const a = this._attr("last_water_change");
     const days = a.days_since;
     const when = days == null ? this._t("water_never") : days === 0 ? this._t("water_today") : this._t("water_days", { n: days });
-    return '<div class="notice"><div class="line"><strong>' + this._icon("water-sync") + " " + E(this._t("water_change")) + "</strong>" +
-      "<span>" + E(when) + (a.due ? " · " + E(this._t("water_due")) : "") + "</span></div>" +
-      '<button class="resume" data-action="water-done" ' + busy + ">" + this._icon("water-check") + E(this._t("water_done")) + "</button></div>";
+    const stats = [];
+    if (a.average_interval != null) stats.push(this._t("water_avg", { n: a.average_interval }));
+    if (a.percent_30_days) stats.push(this._t("water_30_pct", { p: a.percent_30_days }));
+    else if (a.count_30_days) stats.push(this._t("water_30_count", { n: a.count_30_days }));
+    let html = '<div class="notice"><div class="line"><strong>' + this._icon("water-sync") + " " + E(this._t("water_change")) + "</strong>" +
+      "<span>" + E(when) + (a.last_percent != null && days != null ? " · " + E(a.last_percent) + "%" : "") + (a.due ? " · " + E(this._t("water_due")) : "") + "</span></div>" +
+      (stats.length ? '<div class="muted">' + E(stats.join(" · ")) + "</div>" : "");
+    const f = this._waterForm;
+    if (f) {
+      const input = 'style="width:100%;margin-top:4px;padding:8px;background:var(--card-background-color);color:inherit;border:1px solid var(--divider-color);border-radius:7px"';
+      const field = (label, inner) => '<label style="display:block;margin-top:10px;font-size:12px">' + E(label) + inner + "</label>";
+      html += '<div class="controls" style="grid-template-columns:1fr 1fr">' +
+        field(this._t("water_date"), '<input type="date" data-wform="date" max="' + this._today() + '" value="' + E(f.date) + '" ' + input + ">") +
+        field(this._t("water_amount"), '<input type="number" min="1" max="100" step="1" data-wform="percent" value="' + E(f.percent) + '" ' + input + ">") +
+        '</div><div class="controls" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="control" data-action="water-save" ' + busy + ">" + E(this._t("save")) +
+        '</button><button class="control" data-action="water-cancel">' + E(this._t("cancel")) + "</button></div>";
+    } else {
+      html += '<button class="resume" data-action="water-open" ' + busy + ">" + this._icon("water-check") + E(this._t("water_record")) + "</button>";
+    }
+    const history = Array.isArray(a.history) ? a.history : [];
+    if (history.length) {
+      html += '<button class="expand" style="padding:12px 0 0;border-top:0" data-action="water-history" aria-expanded="' + !!this._waterOpen + '"><span>' +
+        E(this._t("water_history")) + "</span>" + this._icon(this._waterOpen ? "chevron-up" : "chevron-down") + "</button>";
+      if (this._waterOpen) {
+        html += history.map((h) => {
+          const sure = this._confirmWater === h.date;
+          return '<div class="line" style="padding:6px 0;border-bottom:1px solid var(--divider-color)"><span>' + E(this._day(h.date)) +
+            (h.percent != null ? " · " + E(h.percent) + "%" : "") + '</span><button class="control" style="display:inline-flex;padding:6px 10px" data-action="water-remove" data-date="' +
+            E(h.date) + '" ' + busy + ">" + E(this._t(sure ? "sure" : "remove")) + "</button></div>";
+        }).join("");
+      }
+    }
+    return html + "</div>";
   }
 
   _steps() {

@@ -2,10 +2,13 @@
 
 The acclimation actions work on the running program directly (its progress
 lives in a Store). The schedule actions save the schedule like Configure →
-Schedule does; it takes effect without a reload.
+Schedule does; it takes effect without a reload. The water change actions add
+or take back a date in the tank's history (a Store).
 """
 
 from __future__ import annotations
+
+from datetime import date
 
 import voluptuous as vol
 
@@ -13,6 +16,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_SCHEDULE, DOMAIN
 from .device import WeekAquaDevice
@@ -24,6 +28,8 @@ SERVICE_ACCLIMATION_PAUSE = "acclimation_pause"
 SERVICE_ACCLIMATION_RESUME = "acclimation_resume"
 SERVICE_SET_STEP = "set_schedule_step"
 SERVICE_REMOVE_STEP = "remove_schedule_step"
+SERVICE_RECORD_WATER = "record_water_change"
+SERVICE_REMOVE_WATER = "remove_water_change"
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_DEVICE_ID = "device_id"
@@ -48,6 +54,13 @@ SET_STEP_SCHEMA = vol.Schema({
     vol.Optional("replace"): cv.string,  # the step being edited (its time, or e.g. "sunset-30")
 })
 REMOVE_STEP_SCHEMA = vol.Schema({**TARGET, vol.Required("step"): cv.string})
+RECORD_WATER_SCHEMA = vol.Schema({
+    **TARGET,
+    vol.Optional("date"): cv.date,
+    vol.Optional("percent"): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
+})
+REMOVE_WATER_SCHEMA = vol.Schema({**TARGET, vol.Required("date"): cv.date})
+EARLIEST_WATER_CHANGE = date(2000, 1, 1)
 
 
 def _error(key: str, **placeholders: str) -> ServiceValidationError:
@@ -146,3 +159,18 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(DOMAIN, SERVICE_SET_STEP, set_step, schema=SET_STEP_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_REMOVE_STEP, remove_step, schema=REMOVE_STEP_SCHEMA)
+
+    async def record_water(call: ServiceCall) -> None:
+        """Record a water change: today or an earlier date (to fill in the history), with the amount in %."""
+        day = call.data.get("date") or dt_util.now().date()
+        if day > dt_util.now().date() or day < EARLIEST_WATER_CHANGE:
+            raise _error("water_change_date", date=day.isoformat())
+        await _device(hass, call).tank.async_water_changed(day, call.data.get("percent"))
+
+    async def remove_water(call: ServiceCall) -> None:
+        day = call.data["date"]
+        if not await _device(hass, call).tank.async_remove_water_change(day):
+            raise _error("unknown_water_change", date=day.isoformat())
+
+    hass.services.async_register(DOMAIN, SERVICE_RECORD_WATER, record_water, schema=RECORD_WATER_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_REMOVE_WATER, remove_water, schema=REMOVE_WATER_SCHEMA)

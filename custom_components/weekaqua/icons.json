@@ -128,6 +128,12 @@
     "set_schedule_step": {
       "service": "mdi:calendar-edit"
     },
+    "record_water_change": {
+      "service": "mdi:water-check"
+    },
+    "remove_water_change": {
+      "service": "mdi:water-remove"
+    },
     "remove_schedule_step": {
       "service": "mdi:calendar-remove"
     }

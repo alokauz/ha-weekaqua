@@ -107,3 +107,39 @@ remove_schedule_step:
       example: "14:00"
       selector:
         text:
+
+record_water_change:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    date:
+      selector:
+        date:
+    percent:
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+          mode: box
+
+remove_water_change:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    date:
+      required: true
+      selector:
+        date:

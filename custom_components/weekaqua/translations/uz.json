@@ -519,6 +519,46 @@
           "description": "Uning vaqti, masalan, 14:00 yoki quyoshga bogʻliq qadam uchun masalan, sunset-30."
         }
       }
+    },
+    "record_water_change": {
+      "name": "Suv almashtirishni qayd etish",
+      "description": "Eslatma va tarix uchun suv almashtirishni qayd etadi: bugun yoki oʻtgan almashtirishlarni toʻldirish uchun oldingi sana.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "date": {
+          "name": "Sana",
+          "description": "Suv almashtirilgan kun. Bugun uchun boʻsh qoldiring."
+        },
+        "percent": {
+          "name": "Hajm",
+          "description": "Suvning qancha qismi almashtirilgani, % da. Ixtiyoriy."
+        }
+      }
+    },
+    "remove_water_change": {
+      "name": "Suv almashtirishni oʻchirish",
+      "description": "Qayd etilgan suv almashtirishni bekor qiladi, masalan, xato bilan qayd etilganini.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "date": {
+          "name": "Sana",
+          "description": "Oʻchiriladigan qayd etilgan suv almashtirish kuni."
+        }
+      }
     }
   },
   "exceptions": {
@@ -545,6 +585,12 @@
     },
     "fade_before_midnight": {
       "message": "Bu Oʻchirish qadamining silliq oʻtishi yarim tundan oldin boshlanishi kerak boʻlardi. Kechroq vaqt yoki qisqaroq silliq oʻtishdan foydalaning."
+    },
+    "water_change_date": {
+      "message": "{date} uchun suv almashtirishni qayd etib boʻlmaydi: bugun yoki oldingi sanani tanlang."
+    },
+    "unknown_water_change": {
+      "message": "{date} kuni suv almashtirish qayd etilmagan."
     }
   },
   "selector": {
