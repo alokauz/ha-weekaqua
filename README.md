@@ -238,7 +238,7 @@ During a fade, entity states are updated every 30 s and at the end (not every st
 
 ## Languages
 
-English and Russian: menus, forms, list choices, entity names and everything the integration writes itself (sensor values, plans, notifications, errors) follow Home Assistant's language (**Settings → System → General → Language**). Log lines stay English. The **Week Aqua panel** card follows it too.
+English, Russian, German and Uzbek (Latin script): menus, forms, list choices, entity names, actions and everything the integration writes itself (sensor values, plans, notifications, errors) follow Home Assistant's language (**Settings → System → General → Language**), and so does the **Week Aqua panel** card. Log lines stay English. German and Uzbek were translated without a native speaker: corrections are welcome.
 
 ## Troubleshooting
 

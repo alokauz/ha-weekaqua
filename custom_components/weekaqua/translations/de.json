@@ -1,0 +1,628 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Wähle die Week Aqua Lampe, die du hinzufügen möchtest. Schließe vorher die WEEK AQUA App auf dem Handy.",
+        "data": {
+          "address": "Lampe"
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "{name} hinzufügen? Schließe vorher die WEEK AQUA App auf dem Handy."
+      },
+      "reconfigure": {
+        "title": "Bluetooth-Adresse der Lampe",
+        "description": "{name} verwendet die Lampe unter {address}. Wenn du die Lampe (oder ihre Platine) ersetzt hast, wähle hier die neue aus: Entitäten, Presets, Zeitplan, Eingewöhnung und Automationen bleiben, wie sie sind. Schließe vorher die WEEK AQUA App auf dem Handy.",
+        "data": {
+          "address": "Lampe"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Diese Lampe ist bereits eingerichtet.",
+      "reconfigure_successful": "Fertig: Die Integration verwendet jetzt die gewählte Lampe.",
+      "no_devices_found": "Keine Week Aqua Lampen gefunden. Prüfe, ob die Lampe Strom hat und die Handy-App geschlossen ist."
+    }
+  },
+  "entity": {
+    "number": {
+      "fan": {
+        "name": "5. Lüfter"
+      },
+      "channel_red": {
+        "name": "1. R"
+      },
+      "channel_green": {
+        "name": "2. G"
+      },
+      "channel_blue": {
+        "name": "3. B"
+      },
+      "channel_uv": {
+        "name": "4. UV"
+      }
+    },
+    "button": {
+      "sync_clock": {
+        "name": "Uhr synchronisieren"
+      },
+      "simple_schedule": {
+        "name": "Einfachen Zeitplan fortsetzen"
+      },
+      "advanced_schedule": {
+        "name": "Erweiterten Zeitplan fortsetzen"
+      },
+      "resend": {
+        "name": "Aktuellen Zustand erneut senden"
+      },
+      "back_to_schedule": {
+        "name": "Zurück zum Zeitplan"
+      },
+      "water_changed": {
+        "name": "Wasser gewechselt"
+      }
+    },
+    "select": {
+      "preset": {
+        "name": "Preset"
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Zeitplan"
+      },
+      "acclimation": {
+        "name": "Eingewöhnung"
+      },
+      "maintenance_mode": {
+        "name": "Wartungsmodus"
+      },
+      "photo_mode": {
+        "name": "Fotomodus"
+      },
+      "feeding_mode": {
+        "name": "Fütterung"
+      }
+    },
+    "sensor": {
+      "next_step": {
+        "name": "Nächster Schritt"
+      },
+      "current_step": {
+        "name": "Aktueller Schritt"
+      },
+      "schedule_steps": {
+        "name": "Alle Schritte"
+      },
+      "power": {
+        "name": "Leistung"
+      },
+      "acclimation": {
+        "name": "Eingewöhnung"
+      },
+      "last_command": {
+        "name": "Letzter Befehl"
+      },
+      "co2_schedule": {
+        "name": "CO₂-Zeitplan"
+      },
+      "step_channels": {
+        "name": "Kanäle des Schritts"
+      },
+      "light_plan": {
+        "name": "Lichtplan"
+      },
+      "light_today": {
+        "name": "Licht heute"
+      },
+      "fade": {
+        "name": "Überblendung"
+      },
+      "last_water_change": {
+        "name": "Letzter Wasserwechsel"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Verbindung"
+      },
+      "co2_ready": {
+        "name": "CO₂ bereit"
+      },
+      "water_too_hot": {
+        "name": "Wasser zu warm"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Week Aqua Einstellungen",
+        "menu_options": {
+          "presets": "Presets",
+          "schedule": "Zeitplan",
+          "acclimation": "Eingewöhnung (Becken langsam hochfahren)",
+          "co2": "CO₂ (Sperre und Steuerung)",
+          "modes": "Wartungs-, Foto- und Fütterungsmodus",
+          "tank": "Beckenpflege (Temperatur, Wasserwechsel)",
+          "alerts": "Warnungen (aufs Handy)",
+          "light_settings": "Lichteinstellungen (Überblendungen, Leistungsgrenze, Bedienelemente)"
+        }
+      },
+      "add_preset": {
+        "title": "Preset hinzufügen",
+        "description": "Die Werte beginnen bei dem, was die Lampe gerade zeigt (Gesamtleistung {power} %). {headroom}\n\nTipp: Für eine Live-Anzeige der Leistung stellst du die Lampe mit den Schiebereglern auf der Geräteseite ein, behältst dabei den Sensor Leistung im Blick und kommst dann hierher zurück. Lass Lüfter leer, wenn das Preset den Lüfter nicht ändern soll.",
+        "data": {
+          "name": "Name",
+          "red": "1. R",
+          "green": "2. G",
+          "blue": "3. B",
+          "uv": "4. UV",
+          "fan": "5. Lüfter"
+        }
+      },
+      "remove_preset": {
+        "title": "Presets entfernen",
+        "data": {
+          "remove": "Zu entfernende Presets"
+        },
+        "description": "Zeitplanschritte, die ein entferntes Preset verwenden, werden übersprungen (mit einer Warnung im Log)."
+      },
+      "add_schedule": {
+        "title": "Zeitplanschritt hinzufügen oder ändern",
+        "description": "Ein-Schritte beginnen zu ihrer Uhrzeit mit dem Hochdimmen. Aus-Schritte sind zu ihrer Uhrzeit ganz aus: Ihre Überblendung beginnt früher (z. B. Aus um 21:00 mit 60 min Überblendung beginnt um 20:00 zu dimmen). Ein Schritt mit einer bereits vorhandenen Uhrzeit (oder mit demselben Sonnenauf-/-untergang und Versatz) ersetzt den bisherigen. {general}\n\nAktueller Zeitplan:\n{steps}",
+        "data": {
+          "time": "Uhrzeit",
+          "target": "Preset",
+          "brightness": "Helligkeit",
+          "fade": "Dauer der Überblendung",
+          "days": "Tage",
+          "curve": "Überblendkurve",
+          "smoothness": "Feinheit der Überblendung",
+          "when": "Wann",
+          "offset": "Versatz zum Sonnenauf-/-untergang"
+        },
+        "data_description": {
+          "brightness": "Wird bei Aus ignoriert.",
+          "fade": "Ein: wie lange der Sonnenaufgang ab der Uhrzeit des Schritts dauert. Aus: wie lange vor der Uhrzeit des Schritts der Sonnenuntergang beginnt. 0 = sofort schalten.",
+          "curve": "Nur, wenn der Schritt überblendet.",
+          "smoothness": "Nur, wenn der Schritt überblendet.",
+          "when": "Eine feste Uhrzeit oder relativ zu Sonnenaufgang oder -untergang an deinem Standort (wird täglich neu berechnet).",
+          "offset": "Minuten vor (−) oder nach (+) Sonnenauf-/-untergang. Nur für sonnenbasierte Schritte.",
+          "time": "Nur für Schritte zu einer festen Uhrzeit."
+        }
+      },
+      "remove_schedule": {
+        "title": "Zeitplanschritte entfernen",
+        "data": {
+          "remove": "Zu entfernende Schritte"
+        }
+      },
+      "display": {
+        "title": "Schieberegler oder Zahleneingabe",
+        "description": "Wie die Bedienelemente 1. R – 5. Lüfter auf der Geräteseite erscheinen.",
+        "data": {
+          "input_mode": "Eingabeart"
+        }
+      },
+      "fade": {
+        "title": "Feinheit und Kurve der Überblendung",
+        "description": "Die Feinheit legt fest, wie oft die Lampe während einer Überblendung einen neuen Wert bekommt: Fein sendet für jede Stufe einen Befehl (am sanftesten, die meisten Befehle); Mittel (Standard) und gröbere Einstellungen senden weniger, etwas größere Schritte. Die Kurve Natürlich lässt Sonnenauf- und -untergänge für das Auge gleichmäßig wirken.",
+        "data": {
+          "fade_interval": "Feinheit",
+          "fade_curve": "Kurve"
+        }
+      },
+      "power": {
+        "title": "Leistungsgrenze",
+        "description": "Die App lässt die Gesamtleistung der Lampe nie über 100 % steigen (bei voller Stärke zählt R 39 %, G 41 %, B 53 %, UV 11 %). Mit allen Kanälen auf 100 % käme die Lampe auf 144 %, was LEDs und Netzteil überhitzen kann. Mit aktiver Grenze wird alles über 100 % anteilig heruntergerechnet (gleiche Farben, etwas dunkler), und einzelne Kanal-Schieberegler lehnen Änderungen ab, die sie überschreiten würden – wie die App.\n\nSchalte das nur aus, wenn du weißt, dass deine Lampe das verträgt.",
+        "data": {
+          "power_limit": "Gesamtleistung bei höchstens 100 % halten (empfohlen)"
+        }
+      },
+      "edit_preset": {
+        "title": "Preset bearbeiten",
+        "description": "Wähle das Preset und wie du es bearbeiten möchtest. Für eine Live-Anzeige der Leistung lädst du es auf die Lampe, passt es mit den Schiebereglern auf der Geräteseite an und behältst dabei den Sensor Leistung im Blick. Komm dann zurück und wähle „Aktuelle Anzeige der Lampe darin speichern“.\n\n{light_now}",
+        "data": {
+          "preset": "Preset",
+          "how": "Wie"
+        }
+      },
+      "edit_preset_values": {
+        "title": "{name} bearbeiten",
+        "description": "Jetzt: {current}\nVerwendet von: {used_by}\n{headroom}\n\nÄndere den Namen, um es umzubenennen (Zeitplanschritte ziehen mit). Lass Lüfter leer, wenn das Preset den Lüfter nicht ändern soll.",
+        "data": {
+          "name": "Name",
+          "red": "1. R",
+          "green": "2. G",
+          "blue": "3. B",
+          "uv": "4. UV",
+          "fan": "5. Lüfter",
+          "apply": "Jetzt an der Lampe zeigen"
+        },
+        "data_description": {
+          "apply": "Sendet die neuen Werte beim Absenden an die Lampe."
+        }
+      },
+      "acclimation": {
+        "title": "Eingewöhnung",
+        "description": "Für ein neues Becken, neue Pflanzen oder neuen Besatz: Der Zeitplan startet mit geringerer Helligkeit und kürzerer Beleuchtungsdauer und steigert sich bis zu deinem normalen Zeitplan. Er geht nie über deinen normalen Zeitplan hinaus und endet von selbst. Bei jeder Stufe bekommst du eine Benachrichtigung; der Schalter Eingewöhnung pausiert ihn.\n\nJetzt: {status}\nMit diesen Einstellungen: {plan}\n{plan_lines}{off_note}",
+        "data": {
+          "start_brightness": "Anfangshelligkeit",
+          "brightness_step": "Helligkeitsstufe",
+          "interval_days": "Stufe alle",
+          "shorten": "Beleuchtungsdauer am Anfang kürzer um",
+          "shorten_step": "Stufe der Beleuchtungsdauer",
+          "action": "Was tun",
+          "uv_holdback": "UV zurückhalten",
+          "shift_days": "Verschieben um (Tage)"
+        },
+        "data_description": {
+          "start_brightness": "Von der Helligkeit deines Zeitplans (100 % = normal).",
+          "shorten": "Aus-Schritte laufen am Anfang um so viel früher (0 = normale Beleuchtungsdauer behalten).",
+          "shorten_step": "Um wie viel die Beleuchtungsdauer bei jeder Stufe länger wird.",
+          "uv_holdback": "UV startet niedriger und holt auf: Es folgt dem Quadrat der Helligkeit (60 % → UV 36 %, 80 % → UV 64 %) und erreicht zusammen mit allem anderen den Normalwert.",
+          "shift_days": "Mit der Aktion „Programm verschieben“: + springt vor (schneller), − geht zurück (langsamer). Nie vor Tag 1; über das Ende hinaus endet es bei deinem normalen Zeitplan.",
+          "interval_days": "Eine Änderung während des laufenden Programms behält die aktuelle Stufe; nur die Stufen ab jetzt werden länger oder kürzer."
+        }
+      },
+      "power_over": {
+        "title": "Über der Leistungsgrenze",
+        "description": "Diese Werte ergeben zusammen {power} % Gesamtleistung ({asked}), die Lampe ist aber auf 100 % begrenzt.\n\nHeruntergerechnet: {scaled} = {scaled_power} %, dieselbe Farbe etwas dunkler.",
+        "menu_options": {
+          "power_scale": "Alle Kanäle auf 100 % herunterrechnen",
+          "power_back": "Zurück und Werte ändern"
+        }
+      },
+      "co2": {
+        "title": "CO₂",
+        "description": "**Sperre**: Gib den Pflanzen kein volles Licht ohne CO₂. Ist die CO₂-Entität beim Start eines Ein-Schritts noch nicht für die Vorlaufzeit eingeschaltet, oder schaltet sie bei eingeschaltetem Licht aus, wird die Lampe auf der Ersatzhelligkeit gehalten, bis CO₂ bereit ist. Geprüft wird nur, ob die Steckdose an ist, nicht wie viel CO₂ im Wasser ist.\n\nJetzt: {status}\n\n**CO₂-Steuerung** (optional): Schaltet die CO₂-Steckdose nach dem Lichtzeitplan: an vor dem ersten Ein-Schritt des Tages, aus vor dem letzten Aus-Schritt, nie länger als das Maximum. Jede Minute wird CO₂ ausgeschaltet, wenn es außerhalb dieses Zeitfensters an ist (nachts, bei ausgeschaltetem Zeitplan oder von Hand eingeschaltet).\n\n⚠️ CO₂, das ohne Licht an bleibt, kann Fische töten, und Home Assistant kann die Steckdose nur schalten, solange es läuft. Richte zuerst eine Absicherung in der Steckdose selbst ein: einen reinen Aus-Zeitplan in der App der Steckdose (z. B. eWeLink) kurz nach der CO₂-Ausschaltzeit oder eine automatische Abschaltung. Beim Neustart von Home Assistant wird CO₂ nicht ausgeschaltet.\n\nCO₂-Steuerung jetzt: {control_status}",
+        "data": {
+          "enabled": "CO₂-Sperre verwenden",
+          "entity_id": "CO₂-Steckdose oder -Schalter",
+          "lead": "CO₂-Vorlaufzeit",
+          "fallback": "Ersatzhelligkeit",
+          "control": "CO₂ mit dem Lichtzeitplan schalten",
+          "on_before": "CO₂ an vor dem ersten Ein-Schritt",
+          "off_before": "CO₂ aus vor dem letzten Aus-Schritt",
+          "max_hours": "CO₂ höchstens pro Tag",
+          "siesta": "CO₂ während einer Siesta",
+          "siesta_on_before": "CO₂ wieder an vor dem Ende der Siesta",
+          "backstop": "Die Steckdose hat als Absicherung einen eigenen Aus-Zeitplan oder eine automatische Abschaltung"
+        },
+        "data_description": {
+          "lead": "Wie lange CO₂ an sein muss, bevor die Lampe auf volle Helligkeit gehen darf.",
+          "fallback": "Anteil an der Helligkeit des Schritts, solange CO₂ nicht bereit ist (0 = Licht aus lassen).",
+          "off_before": "Vor der Uhrzeit, zu der das Licht ganz aus ist. Während das Licht ausblendet, verbrauchen die Pflanzen wenig CO₂.",
+          "backstop": "Für die CO₂-Steuerung erforderlich.",
+          "siesta": "Eine Siesta ist ein Aus-Schritt, auf den am selben Tag ein Ein-Schritt folgt. Im Dunkeln verbrauchen Pflanzen kein CO₂, weiter strömendes CO₂ reichert sich also an und kann Fischen schaden.",
+          "siesta_on_before": "Bevor das Licht nach einer Siesta zurückkommt. CO₂ war nur pausiert, deshalb wartet die Sperre nach einer Siesta nur so lange statt der vollen Vorlaufzeit."
+        }
+      },
+      "alerts": {
+        "title": "Warnungen",
+        "description": "Wichtige Warnungen gehen zusätzlich hierhin, z. B. auf dein Handy: Die Lampe ist nicht erreichbar oder wird über Bluetooth nicht gesehen, Filter oder CO₂ sind nach dem Wartungsmodus noch aus, die CO₂-Steuerung musste CO₂ ausschalten oder eine Steckdose hat nicht reagiert. Sie erscheinen immer auch in Home Assistant.",
+        "data": {
+          "notify": "Warnungen senden an",
+          "held_reminder": "Erneut erinnern, solange Filter/CO₂ aus bleiben"
+        },
+        "data_description": {
+          "notify": "Eine Benachrichtigungsaktion, z. B. notify.mobile_app_iphone (die Home Assistant App auf dem Handy).",
+          "held_reminder": "Alle so viele Minuten, bis du Zurück zum Zeitplan drückst. 0 = nur einmal erinnern."
+        }
+      },
+      "modes": {
+        "title": "Wartungs-, Foto- und Fütterungsmodus",
+        "description": "Wenn du den Schalter Wartungsmodus oder Fotomodus einschaltest, zeigt die Lampe so lange dessen Licht, überspringt Zeitplanschritte und kehrt dann von selbst zum Zeitplan zurück: Der Wartungsmodus blendet über eine Minute zurück, der Fotomodus kehrt sofort zurück.\n\nJeder Modus kann außerdem Filter und CO₂ ausschalten. Wird ein Modus von Hand (oder mit Zurück zum Zeitplan) beendet, und immer wenn der Fotomodus endet, geht der Filter wieder an, und auch CO₂, wenn es innerhalb seiner Betriebszeit ist. Endet der Wartungsmodus von selbst, bleiben sie aus, bis du Zurück zum Zeitplan drückst; du bekommst eine Benachrichtigung.{co2_note}",
+        "data": {
+          "filter_entity": "Filterschalter",
+          "maintenance_preset": "Wartungs-Preset",
+          "maintenance_ramp": "Wartung: Einblenden",
+          "maintenance_minutes": "Wartungsdauer",
+          "maintenance_filter_off": "Wartung: Filter ausschalten",
+          "maintenance_co2_off": "Wartung: CO₂ ausschalten",
+          "photo_preset": "Fotolicht",
+          "photo_red": "Foto: 1. R",
+          "photo_green": "Foto: 2. G",
+          "photo_blue": "Foto: 3. B",
+          "photo_uv": "Foto: 4. UV",
+          "photo_ramp": "Foto: Einblenden",
+          "photo_minutes": "Fotodauer",
+          "photo_filter_off": "Foto: Filter ausschalten",
+          "photo_co2_off": "Foto: CO₂ ausschalten",
+          "feeding_preset": "Fütterungslicht",
+          "feeding_ramp": "Fütterung: Einblenden",
+          "feeding_minutes": "Fütterungsdauer",
+          "feeding_filter_off": "Fütterung: Filter ausschalten",
+          "feeding_co2_off": "Fütterung: CO₂ ausschalten"
+        },
+        "data_description": {
+          "filter_entity": "Die smarte Steckdose oder der Schalter des Filters. Nötig für die Filter-Kästchen unten.",
+          "maintenance_ramp": "Sekunden zum Einblenden des Wartungslichts beim Start des Wartungsmodus (0 = sofort). Die Rückkehr zum Zeitplan danach blendet über eine Minute.",
+          "photo_preset": "Ein Preset oder „Eigene Werte unten“, um die vier Schieberegler zu verwenden. Über 100 % Leistung werden die Werte heruntergerechnet.",
+          "photo_ramp": "Sekunden zum Einblenden des Fotolichts beim Start des Fotomodus (0 = sofort). Die Rückkehr zum Zeitplan danach erfolgt immer sofort.",
+          "feeding_preset": "„Licht so lassen, wie es ist“ oder ein Preset, um die Fische besser zu sehen. Wenn die Fütterung endet (auch von selbst), geht der Filter wieder an und die Lampe kehrt zum Zeitplan zurück."
+        }
+      },
+      "tank": {
+        "title": "Beckenpflege",
+        "description": "**Zu warm**: Steigt die Wassertemperatur über die Grenze, wird die Lampe auf geringerer Helligkeit gehalten (sie heizt mit) und du wirst informiert, bis die Temperatur wieder unter dem zweiten Wert liegt. Senkt das Licht nur ab; ein unbekannter Sensorwert ändert nichts. Jetzt: {now}.\n\n**Wasserwechsel**: Drücke nach jedem Wechsel **Wasser gewechselt**; sind die Tage unten vergangen, wirst du jeden Morgen um 10:00 erinnert.",
+        "data": {
+          "temp_entity": "Wassertemperatursensor",
+          "temp_max": "Licht dimmen über",
+          "temp_back": "Wieder normal unter",
+          "temp_dim": "Helligkeit bei zu warmem Wasser",
+          "water_change_days": "An Wasserwechsel erinnern nach"
+        },
+        "data_description": {
+          "temp_entity": "Leer lassen, um den Temperaturschutz auszuschalten.",
+          "temp_dim": "Anteil an der Helligkeit des Zeitplans (0 = Licht aus).",
+          "water_change_days": "0 = keine Erinnerungen."
+        }
+      },
+      "presets": {
+        "title": "Presets",
+        "description": "Deine eigenen Presets erscheinen oben in der Preset-Auswahl und als Lichteffekte.",
+        "menu_options": {
+          "add_preset": "Preset hinzufügen",
+          "edit_preset": "Preset bearbeiten",
+          "remove_preset": "Presets entfernen"
+        }
+      },
+      "schedule": {
+        "title": "Zeitplan",
+        "description": "Aktueller Zeitplan:\n{steps}",
+        "menu_options": {
+          "add_schedule": "Schritt hinzufügen oder ändern",
+          "remove_schedule": "Schritte entfernen"
+        }
+      },
+      "light_settings": {
+        "title": "Lichteinstellungen",
+        "menu_options": {
+          "fade": "Feinheit und Kurve der Überblendung",
+          "power": "Leistungsgrenze",
+          "display": "Schieberegler oder Zahleneingabe"
+        }
+      }
+    },
+    "error": {
+      "name_empty": "Gib einen Namen ein.",
+      "name_builtin": "Dieser Name gehört zu einem Preset der App. Wähle einen anderen.",
+      "no_days": "Wähle mindestens einen Tag.",
+      "name_exists": "Du hast schon ein Preset mit diesem Namen. Ändere es mit Preset bearbeiten.",
+      "cannot_apply": "Die Lampe war nicht erreichbar, um das Preset zu zeigen (ist die Handy-App verbunden?). Entferne das Häkchen bei Jetzt an der Lampe zeigen, um es nur zu speichern.",
+      "step_zero": "Mit einer Stufe von 0 würde das Programm deinen normalen Zeitplan nie erreichen.",
+      "nothing_to_do": "Die Anfangshelligkeit ist 100 % und die Beleuchtungsdauer wird nicht verkürzt, es gibt also nichts zu tun.",
+      "fade_before_midnight": "Die Überblendung dieses Aus-Schritts müsste vor Mitternacht beginnen. Wähle eine spätere Uhrzeit oder eine kürzere Überblendung.",
+      "co2_entity_missing": "Wähle die Entität, die dein CO₂ schaltet.",
+      "co2_not_switchable": "Die CO₂-Steuerung braucht eine schaltbare Entität (Schalter, Licht oder Input Boolean), keinen Sensor.",
+      "co2_backstop_required": "Richte zuerst einen Aus-Zeitplan oder eine automatische Abschaltung in der Steckdose selbst ein und setze dann dieses Häkchen.",
+      "temp_back_high": "Muss niedriger sein als die Temperatur, ab der gedimmt wird."
+    },
+    "abort": {
+      "loaded": "{name} ist jetzt auf der Lampe. Passe es mit den Schiebereglern auf der Geräteseite an (der Sensor Leistung zeigt die Gesamtleistung live) und öffne dann Konfigurieren → Presets → Preset bearbeiten → {name} → Aktuelle Anzeige der Lampe darin speichern.",
+      "cannot_apply": "Die Lampe war nicht erreichbar (ist die Handy-App verbunden?). Es wurde nichts geändert.",
+      "light_off": "Die Lampe ist aus, es gibt also nichts zu speichern. Schalte sie ein oder lade zuerst das Preset."
+    }
+  },
+  "issues": {
+    "light_not_seen": {
+      "title": "{name} wird über Bluetooth nicht gesehen",
+      "description": "Home Assistant hat seit {since} nichts von {name} empfangen. Wahrscheinlich hat sie keinen Strom oder ist außerhalb der Bluetooth-Reichweite des Raspberry Pi; das passiert auch, solange die WEEK AQUA App auf dem Handy verbunden bleibt (die Lampe nimmt nur eine Verbindung an). Der Zeitplan erreicht die Lampe in der Zwischenzeit nicht.\n\nDieser Hinweis verschwindet von selbst, sobald die Lampe wieder gesehen wird."
+    },
+    "light_unreachable": {
+      "title": "{name} ist nicht erreichbar",
+      "description": "Befehle an {name} schlagen seit {since} fehl. Der Zeitplan versucht es weiter, aber die Lampe folgt ihm möglicherweise nicht.\n\nPrüfe, ob die Lampe Strom hat, ob die WEEK AQUA App auf dem Handy nicht verbunden ist (die Lampe nimmt nur eine Verbindung an) und ob sie in Bluetooth-Reichweite des Raspberry Pi ist.\n\nLetzter Fehler: {error}\n\nDieser Hinweis verschwindet von selbst, sobald ein Befehl durchkommt."
+    }
+  },
+  "services": {
+    "acclimation_shift": {
+      "name": "Eingewöhnung verschieben",
+      "description": "Verschiebt das laufende Eingewöhnungsprogramm um Tage vor (+) oder zurück (−), ohne die Integration neu zu laden. Nie vor Tag 1; über das Ende hinaus endet es beim normalen Zeitplan.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "days": {
+          "name": "Tage",
+          "description": "Tage zum Verschieben: positiv = weiter (heller, länger), negativ = zurück."
+        }
+      }
+    },
+    "acclimation_pause": {
+      "name": "Eingewöhnung pausieren",
+      "description": "Hält das laufende Eingewöhnungsprogramm auf der aktuellen Stufe, bis es fortgesetzt wird.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        }
+      }
+    },
+    "acclimation_resume": {
+      "name": "Eingewöhnung fortsetzen",
+      "description": "Setzt ein pausiertes Eingewöhnungsprogramm fort. Die pausierten Tage zählen nicht, spätere Termine verschieben sich entsprechend.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        }
+      }
+    },
+    "set_schedule_step": {
+      "name": "Zeitplanschritt setzen",
+      "description": "Fügt einen Zeitplanschritt zu einer festen Uhrzeit hinzu oder ändert einen. Wirkt sofort, wie das Speichern unter Konfigurieren → Zeitplan.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "time": {
+          "name": "Uhrzeit",
+          "description": "Ein-Schritte beginnen zu dieser Uhrzeit mit dem Hochdimmen; Aus-Schritte sind zu dieser Uhrzeit ganz aus."
+        },
+        "target": {
+          "name": "Preset oder aus",
+          "description": "Der Name eines Presets oder \"off\"."
+        },
+        "brightness": {
+          "name": "Helligkeit",
+          "description": "Anteil an der Helligkeit des Presets (Ein-Schritte)."
+        },
+        "fade": {
+          "name": "Überblendung",
+          "description": "Minuten Überblendung (Sonnenaufgang oder -untergang)."
+        },
+        "days": {
+          "name": "Tage",
+          "description": "Wochentage. Weggelassen: die Tage des bearbeiteten Schritts oder jeden Tag."
+        },
+        "replace": {
+          "name": "Ersetzt Schritt",
+          "description": "Der geänderte Schritt, falls sich seine Uhrzeit ändert: seine alte Uhrzeit (z. B. 14:00) oder z. B. sunset-30."
+        }
+      }
+    },
+    "remove_schedule_step": {
+      "name": "Zeitplanschritt entfernen",
+      "description": "Entfernt einen Zeitplanschritt. Wirkt sofort.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "step": {
+          "name": "Schritt",
+          "description": "Seine Uhrzeit, z. B. 14:00, oder bei einem sonnenbasierten Schritt z. B. sunset-30."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "which_light": {
+      "message": "Wähle, welche Week Aqua Lampe (es gibt mehr als eine, oder keine ist geladen)."
+    },
+    "unknown_device": {
+      "message": "Gerät {device_id} ist keine Week Aqua Lampe."
+    },
+    "not_loaded": {
+      "message": "Week Aqua Lampe {entry_id} ist nicht geladen."
+    },
+    "acclimation_not_running": {
+      "message": "Es läuft kein Eingewöhnungsprogramm. Starte eins mit dem Schalter Eingewöhnung oder unter Konfigurieren → Eingewöhnung."
+    },
+    "unknown_preset": {
+      "message": "Es gibt kein Preset namens {preset}."
+    },
+    "unknown_step": {
+      "message": "Es gibt keinen Zeitplanschritt {step}."
+    },
+    "no_days": {
+      "message": "Wähle mindestens einen Tag."
+    },
+    "fade_before_midnight": {
+      "message": "Die Überblendung dieses Aus-Schritts müsste vor Mitternacht beginnen. Wähle eine spätere Uhrzeit oder eine kürzere Überblendung."
+    }
+  },
+  "selector": {
+    "step_when": {
+      "options": {
+        "time": "Zu einer festen Uhrzeit",
+        "sunrise": "Relativ zum Sonnenaufgang",
+        "sunset": "Relativ zum Sonnenuntergang"
+      }
+    },
+    "step_curve": {
+      "options": {
+        "default": "Allgemeine Einstellung verwenden",
+        "perceptual": "Natürlich (folgt der Helligkeitswahrnehmung des Auges)",
+        "linear": "Linear (gleiche Schritte in der LED-Leistung)"
+      }
+    },
+    "step_smoothness": {
+      "options": {
+        "default": "Allgemeine Einstellung verwenden",
+        "fine": "Fein (jede Stufe)",
+        "medium": "Mittel (höchstens alle 10 s)",
+        "coarse": "Grob (höchstens alle 30 s)",
+        "very_coarse": "Sehr grob (höchstens jede Minute)"
+      }
+    },
+    "step_days": {
+      "options": {
+        "0": "Mo",
+        "1": "Di",
+        "2": "Mi",
+        "3": "Do",
+        "4": "Fr",
+        "5": "Sa",
+        "6": "So"
+      }
+    },
+    "co2_siesta": {
+      "options": {
+        "off": "CO₂ während einer Siesta ausschalten (empfohlen)",
+        "keep": "CO₂ während einer Siesta anlassen"
+      }
+    },
+    "acclimation_action": {
+      "options": {
+        "save": "Nur Einstellungen speichern",
+        "start": "Jetzt von vorn starten (oder neu starten)",
+        "back": "Eine Stufe zurück (z. B. bei Algen) und dort ein volles Intervall bleiben",
+        "stop": "Beenden: jetzt zurück zum normalen Zeitplan",
+        "shift": "Programm verschieben um die Tage unten (+ vor, − zurück)"
+      }
+    },
+    "fade_smoothness": {
+      "options": {
+        "fine": "Fein (jede Stufe)",
+        "medium": "Mittel (höchstens alle 10 s)",
+        "coarse": "Grob (höchstens alle 30 s)",
+        "very_coarse": "Sehr grob (höchstens jede Minute)"
+      }
+    },
+    "fade_curve": {
+      "options": {
+        "perceptual": "Natürlich (folgt der Helligkeitswahrnehmung des Auges)",
+        "linear": "Linear (gleiche Schritte in der LED-Leistung)"
+      }
+    },
+    "input_mode": {
+      "options": {
+        "slider": "Schieberegler",
+        "box": "Zahl eingeben"
+      }
+    },
+    "edit_how": {
+      "options": {
+        "form": "Werte hier bearbeiten",
+        "load": "Auf die Lampe laden, um es live auf der Geräteseite anzupassen",
+        "save_light": "Aktuelle Anzeige der Lampe darin speichern"
+      }
+    }
+  }
+}

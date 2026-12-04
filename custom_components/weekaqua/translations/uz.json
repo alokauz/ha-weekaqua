@@ -1,0 +1,628 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Qoʻshiladigan Week Aqua chirogʻini tanlang. Avval WEEK AQUA telefon ilovasini yoping.",
+        "data": {
+          "address": "Chiroq"
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "{name} qoʻshilsinmi? Avval WEEK AQUA telefon ilovasini yoping."
+      },
+      "reconfigure": {
+        "title": "Chiroqning Bluetooth manzili",
+        "description": "{name} {address} manzilidagi chiroqdan foydalanadi. Chiroqni (yoki uning platasini) almashtirgandan keyin yangisini shu yerda tanlang: obyektlar, andozalar, jadval, moslashtirish va avtomatlashtirishlar oʻzgarmaydi. Avval WEEK AQUA telefon ilovasini yoping.",
+        "data": {
+          "address": "Chiroq"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Bu chiroq allaqachon sozlangan.",
+      "reconfigure_successful": "Tayyor: integratsiya endi tanlangan chiroqdan foydalanadi.",
+      "no_devices_found": "Week Aqua chiroqlari topilmadi. Chiroqqa elektr berilganini va telefon ilovasi yopiqligini tekshiring."
+    }
+  },
+  "entity": {
+    "number": {
+      "fan": {
+        "name": "5. Ventilyator"
+      },
+      "channel_red": {
+        "name": "1. R"
+      },
+      "channel_green": {
+        "name": "2. G"
+      },
+      "channel_blue": {
+        "name": "3. B"
+      },
+      "channel_uv": {
+        "name": "4. UV"
+      }
+    },
+    "button": {
+      "sync_clock": {
+        "name": "Soatni sinxronlash"
+      },
+      "simple_schedule": {
+        "name": "Oddiy jadvalni tiklash"
+      },
+      "advanced_schedule": {
+        "name": "Kengaytirilgan jadvalni tiklash"
+      },
+      "resend": {
+        "name": "Joriy holatni qayta yuborish"
+      },
+      "back_to_schedule": {
+        "name": "Jadvalga qaytish"
+      },
+      "water_changed": {
+        "name": "Suv almashtirildi"
+      }
+    },
+    "select": {
+      "preset": {
+        "name": "Andoza"
+      }
+    },
+    "switch": {
+      "schedule": {
+        "name": "Jadval"
+      },
+      "acclimation": {
+        "name": "Moslashtirish"
+      },
+      "maintenance_mode": {
+        "name": "Texnik xizmat rejimi"
+      },
+      "photo_mode": {
+        "name": "Foto rejimi"
+      },
+      "feeding_mode": {
+        "name": "Oziqlantirish"
+      }
+    },
+    "sensor": {
+      "next_step": {
+        "name": "Keyingi qadam"
+      },
+      "current_step": {
+        "name": "Joriy qadam"
+      },
+      "schedule_steps": {
+        "name": "Barcha qadamlar"
+      },
+      "power": {
+        "name": "Quvvat"
+      },
+      "acclimation": {
+        "name": "Moslashtirish"
+      },
+      "last_command": {
+        "name": "Oxirgi buyruq"
+      },
+      "co2_schedule": {
+        "name": "CO₂ jadvali"
+      },
+      "step_channels": {
+        "name": "Qadam kanallari"
+      },
+      "light_plan": {
+        "name": "Yorugʻlik rejasi"
+      },
+      "light_today": {
+        "name": "Bugungi yorugʻlik"
+      },
+      "fade": {
+        "name": "Silliq oʻtish"
+      },
+      "last_water_change": {
+        "name": "Oxirgi suv almashtirish"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Ulanish"
+      },
+      "co2_ready": {
+        "name": "CO₂ tayyor"
+      },
+      "water_too_hot": {
+        "name": "Suv juda issiq"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Week Aqua sozlamalari",
+        "menu_options": {
+          "presets": "Andozalar",
+          "schedule": "Jadval",
+          "acclimation": "Moslashtirish (akvariumni asta-sekin moslashtirish)",
+          "co2": "CO₂ (blokirovka va boshqaruv)",
+          "modes": "Texnik xizmat, foto va oziqlantirish rejimlari",
+          "tank": "Akvarium parvarishi (harorat, suv almashtirish)",
+          "alerts": "Ogohlantirishlar (telefoningizga)",
+          "light_settings": "Chiroq sozlamalari (silliq oʻtishlar, quvvat cheklovi, boshqaruv)"
+        }
+      },
+      "add_preset": {
+        "title": "Andoza qoʻshish",
+        "description": "Qiymatlar chiroq hozir koʻrsatayotgan holatdan boshlanadi (umumiy quvvat {power} %). {headroom}\n\nMaslahat: quvvatni jonli kuzatish uchun Quvvat sensorini kuzatgan holda qurilma sahifasidagi slayderlar bilan chiroqni sozlang, keyin shu yerga qayting. Andoza ventilyatorni oʻzgartirmasligi kerak boʻlsa, Ventilyator maydonini boʻsh qoldiring.",
+        "data": {
+          "name": "Nomi",
+          "red": "1. R",
+          "green": "2. G",
+          "blue": "3. B",
+          "uv": "4. UV",
+          "fan": "5. Ventilyator"
+        }
+      },
+      "remove_preset": {
+        "title": "Andozalarni oʻchirib tashlash",
+        "data": {
+          "remove": "Oʻchiriladigan andozalar"
+        },
+        "description": "Oʻchirilgan andozadan foydalanadigan jadval qadamlari oʻtkazib yuboriladi (jurnalda ogohlantirish bilan)."
+      },
+      "add_schedule": {
+        "title": "Jadval qadamini qoʻshish yoki yangilash",
+        "description": "Yoqish qadamlari oʻz vaqtida asta yonishni boshlaydi. Oʻchirish qadamlari oʻz vaqtida toʻliq oʻchgan boʻladi: ularning silliq oʻtishi oldinroq boshlanadi (masalan, 60 min silliq oʻtishli 21:00 dagi Oʻchirish 20:00 da xiralasha boshlaydi). Mavjud vaqtga (yoki oʻsha quyosh chiqishi/botishi va siljishga) qadam saqlansa, u almashtiriladi. {general}\n\nJoriy jadval:\n{steps}",
+        "data": {
+          "time": "Vaqt",
+          "target": "Andoza",
+          "brightness": "Yorqinlik",
+          "fade": "Silliq oʻtish davomiyligi",
+          "days": "Kunlar",
+          "curve": "Silliq oʻtish egri chizigʻi",
+          "smoothness": "Silliq oʻtish mayinligi",
+          "when": "Qachon",
+          "offset": "Quyosh chiqishi/botishidan siljish"
+        },
+        "data_description": {
+          "brightness": "Oʻchirish uchun hisobga olinmaydi.",
+          "fade": "Yoqish: qadam vaqtidan boshlab tong qancha davom etadi. Oʻchirish: shom qadam vaqtidan qancha oldin boshlanadi. 0 = darhol oʻtish.",
+          "curve": "Faqat qadamda silliq oʻtish boʻlsa ishlatiladi.",
+          "smoothness": "Faqat qadamda silliq oʻtish boʻlsa ishlatiladi.",
+          "when": "Belgilangan vaqt yoki joylashuvingizdagi quyosh chiqishi yoki botishiga nisbatan (har kuni qayta hisoblanadi).",
+          "offset": "Quyosh chiqishi/botishidan oldin (−) yoki keyin (+) daqiqalar. Faqat quyoshga bogʻliq qadamlar uchun ishlatiladi.",
+          "time": "Faqat belgilangan vaqtdagi qadamlar uchun ishlatiladi."
+        }
+      },
+      "remove_schedule": {
+        "title": "Jadval qadamlarini oʻchirib tashlash",
+        "data": {
+          "remove": "Oʻchiriladigan qadamlar"
+        }
+      },
+      "display": {
+        "title": "Slayder yoki raqam kiritish",
+        "description": "1. R – 5. Ventilyator boshqaruvlari qurilma sahifasida qanday koʻrinishi.",
+        "data": {
+          "input_mode": "Kiritish usuli"
+        }
+      },
+      "fade": {
+        "title": "Silliq oʻtish mayinligi va egri chizigʻi",
+        "description": "Mayinlik silliq oʻtish paytida chiroq qanchalik tez-tez yangi daraja olishini belgilaydi: Mayin har bir daraja uchun buyruq yuboradi (eng silliq, eng koʻp buyruq); Oʻrtacha (standart) va dagʻalroq sozlamalar kamroq, biroz kattaroq qadamlar yuboradi. Tabiiy egri chiziq tong va shomni koʻzga bir tekis koʻrsatadi.",
+        "data": {
+          "fade_interval": "Mayinlik",
+          "fade_curve": "Egri chiziq"
+        }
+      },
+      "power": {
+        "title": "Quvvat cheklovi",
+        "description": "Ilova chiroqning umumiy quvvatini hech qachon 100 % dan oshirmaydi (toʻliq quvvatda R 39 %, G 41 %, B 53 %, UV 11 % hisoblanadi). Barcha kanallar 100 % da boʻlsa, chiroq 144 % isteʼmol qiladi, bu esa LEDlar va quvvat blokini qizdirib yuborishi mumkin. Cheklov yoqilganda 100 % dan yuqori har qanday qiymat mutanosib ravishda kamaytiriladi (ranglar oʻsha, biroz xiraroq), alohida kanal slayderlari esa ilovadagi kabi undan oshadigan oʻzgarishlarni rad etadi.\n\nBuni faqat chirogʻingiz bunga bardosh berishini bilsangiz oʻchiring.",
+        "data": {
+          "power_limit": "Umumiy quvvatni 100 % yoki undan past saqlash (tavsiya etiladi)"
+        }
+      },
+      "edit_preset": {
+        "title": "Andozani tahrirlash",
+        "description": "Andozani va uni qanday tahrirlashni tanlang. Quvvatni jonli kuzatish uchun uni chiroqqa yuklang, Quvvat sensorini kuzatgan holda qurilma sahifasidagi slayderlar bilan sozlang, keyin qaytib, Chiroq hozir koʻrsatayotganini unga saqlash ni tanlang.\n\n{light_now}",
+        "data": {
+          "preset": "Andoza",
+          "how": "Qanday"
+        }
+      },
+      "edit_preset_values": {
+        "title": "{name} ni tahrirlash",
+        "description": "Hozir: {current}\nFoydalanadi: {used_by}\n{headroom}\n\nNomini oʻzgartirish uchun nomni tahrirlang (jadval qadamlari ham ergashadi). Andoza ventilyatorni oʻzgartirmasligi kerak boʻlsa, Ventilyator maydonini boʻsh qoldiring.",
+        "data": {
+          "name": "Nomi",
+          "red": "1. R",
+          "green": "2. G",
+          "blue": "3. B",
+          "uv": "4. UV",
+          "fan": "5. Ventilyator",
+          "apply": "Hozir chiroqda koʻrsatish"
+        },
+        "data_description": {
+          "apply": "Yuborganingizda yangi qiymatlarni chiroqqa joʻnatadi."
+        }
+      },
+      "acclimation": {
+        "title": "Moslashtirish",
+        "description": "Yangi akvarium, yangi oʻsimliklar yoki yangi baliqlar uchun: jadval pastroq yorqinlik va qisqaroq yorugʻlik davridan boshlanadi va bosqichma-bosqich odatdagi jadvalingizgacha koʻtariladi. U hech qachon odatdagi jadvalingizdan oshmaydi va oʻz-oʻzidan tugaydi. Har bir pogʻonada bildirishnoma olasiz; Moslashtirish kaliti uni pauza qiladi.\n\nHozir: {status}\nUshbu sozlamalar bilan: {plan}\n{plan_lines}{off_note}",
+        "data": {
+          "start_brightness": "Boshlangʻich yorqinlik",
+          "brightness_step": "Yorqinlik qadami",
+          "interval_days": "Pogʻona har",
+          "shorten": "Boshida yorugʻlik davri qisqaroq",
+          "shorten_step": "Yorugʻlik davri qadami",
+          "action": "Nima qilish kerak",
+          "uv_holdback": "UV ni cheklash",
+          "shift_days": "Surish (kun)"
+        },
+        "data_description": {
+          "start_brightness": "Jadvalingiz yorqinligidan (100 % = odatdagi).",
+          "shorten": "Boshida Oʻchirish qadamlari shuncha oldinroq ishlaydi (0 = odatdagi yorugʻlik davrini saqlash).",
+          "shorten_step": "Har bir pogʻonada yorugʻlik davri qanchaga uzayadi.",
+          "uv_holdback": "UV pastroqdan boshlanib, keyin yetib oladi: u yorqinlikning kvadratiga amal qiladi (60 % → UV 36 %, 80 % → UV 64 %) va qolganlari bilan birga odatdagi holatga yetadi.",
+          "shift_days": "\"Dasturni surish\" amali bilan: + oldinga oʻtkazadi (tezroq), − orqaga qaytaradi (sekinroq). Hech qachon 1-kundan oldin emas; oxiridan oʻtsa, odatdagi jadvalingizda tugaydi.",
+          "interval_days": "Dastur ishlayotganda buni oʻzgartirish joriy pogʻonani saqlaydi; faqat bundan keyingi pogʻonalar uzayadi yoki qisqaradi."
+        }
+      },
+      "power_over": {
+        "title": "Quvvat cheklovidan yuqori",
+        "description": "Bu qiymatlar jami {power} % umumiy quvvatni tashkil qiladi ({asked}), lekin chiroq 100 % bilan cheklangan.\n\nKamaytirilgan: {scaled} = {scaled_power} %, oʻsha rang, biroz xiraroq.",
+        "menu_options": {
+          "power_scale": "Barcha kanallarni 100 % gacha kamaytirish",
+          "power_back": "Orqaga qaytib, qiymatlarni oʻzgartirish"
+        }
+      },
+      "co2": {
+        "title": "CO₂",
+        "description": "**Blokirovka**: oʻsimliklarga CO₂ siz toʻliq yorugʻlik bermaslik. Yoqish qadami ishlaganda CO₂ obyekti tayyorlanish vaqti davomida yoniq boʻlmagan boʻlsa yoki chiroq yoniq paytda oʻchsa, CO₂ tayyor boʻlguncha chiroq zaxira yorqinlikda ushlab turiladi. U faqat rozetka yoniqligini tekshiradi, suvda qancha CO₂ borligini emas.\n\nHozir: {status}\n\n**CO₂ boshqaruvi** (ixtiyoriy): CO₂ rozetkasini chiroq jadvali boʻyicha boshqarish: kunning birinchi Yoqish qadamidan oldin yoqiladi, oxirgi Oʻchirish qadamidan oldin oʻchiriladi, hech qachon eng koʻp vaqtdan uzoq emas. Har daqiqada, agar CO₂ shu oynadan tashqarida yoniq boʻlsa (tunda, jadval oʻchiq boʻlganda yoki qoʻlda yoqilganda), u oʻchiriladi.\n\n⚠️ Yorugʻliksiz yoniq qolgan CO₂ baliqlarni nobud qilishi mumkin, Home Assistant esa rozetkani faqat oʻzi ishlayotganda boshqara oladi. Avval rozetkaning oʻzida zaxira himoya oʻrnating: rozetka ilovasida (masalan, eWeLink) CO₂ oʻchish vaqtidan biroz keyin faqat oʻchiradigan jadval yoki avtomatik oʻchirish. Home Assistant qayta ishga tushganda CO₂ oʻchirilmaydi.\n\nCO₂ boshqaruvi hozir: {control_status}",
+        "data": {
+          "enabled": "CO₂ blokirovkasidan foydalanish",
+          "entity_id": "CO₂ rozetkasi yoki kaliti",
+          "lead": "CO₂ tayyorlanish vaqti",
+          "fallback": "Zaxira yorqinlik",
+          "control": "CO₂ ni chiroq jadvali bilan boshqarish",
+          "on_before": "CO₂ birinchi Yoqish qadamidan oldin yoqiladi",
+          "off_before": "CO₂ oxirgi Oʻchirish qadamidan oldin oʻchiriladi",
+          "max_hours": "Kuniga eng koʻp CO₂ vaqti",
+          "siesta": "Siyesta paytida CO₂",
+          "siesta_on_before": "Siyesta tugashidan oldin CO₂ qayta yoqiladi",
+          "backstop": "Rozetkaning zaxira himoya sifatida oʻz oʻchirish jadvali yoki avtomatik oʻchirishi bor"
+        },
+        "data_description": {
+          "lead": "Chiroq toʻliq yorqinlikka chiqishidan oldin CO₂ qancha vaqt yoniq boʻlishi kerak.",
+          "fallback": "CO₂ tayyor boʻlmaganda qadam yorqinligining ulushi (0 = chiroqni oʻchiq qoldirish).",
+          "off_before": "Chiroq toʻliq oʻchadigan vaqtdan oldin. Chiroq xiralashayotganda oʻsimliklar kam CO₂ ishlatadi.",
+          "backstop": "CO₂ boshqaruvi uchun majburiy.",
+          "siesta": "Siyesta — oʻsha kuni keyin Yoqish qadami keladigan Oʻchirish qadami. Qorongʻida oʻsimliklar CO₂ ishlatmaydi, shuning uchun berilishda davom etayotgan CO₂ toʻplanib, baliqlarga zarar yetkazishi mumkin.",
+          "siesta_on_before": "Siyestadan keyin chiroq qayta yonishidan oldin. CO₂ faqat pauza qilingan edi, shuning uchun siyestadan keyin blokirovka toʻliq tayyorlanish vaqti oʻrniga shuncha kutadi."
+        }
+      },
+      "alerts": {
+        "title": "Ogohlantirishlar",
+        "description": "Muhim ogohlantirishlar bu yerga ham yuboriladi, masalan, telefoningizga: chiroq bilan bogʻlanib boʻlmayapti yoki u Bluetooth orqali koʻrinmayapti, texnik xizmat rejimidan keyin filtr yoki CO₂ hali ham oʻchiq, CO₂ boshqaruvi CO₂ ni oʻchirishga majbur boʻldi yoki rozetka javob bermadi. Ular har doim Home Assistant da ham koʻrinadi.",
+        "data": {
+          "notify": "Ogohlantirishlarni yuborish",
+          "held_reminder": "Filtr/CO₂ oʻchiq turganda qayta eslatish"
+        },
+        "data_description": {
+          "notify": "Bildirishnoma amali, masalan, notify.mobile_app_iphone (telefondagi Home Assistant ilovasi).",
+          "held_reminder": "Jadvalga qaytish tugmasini bosmaguningizcha har shuncha daqiqada. 0 = faqat bir marta eslatish."
+        }
+      },
+      "modes": {
+        "title": "Texnik xizmat, foto va oziqlantirish rejimlari",
+        "description": "Texnik xizmat rejimi yoki Foto rejimi kaliti yoqilganda, u jadval qadamlarini oʻtkazib yuborib, oʻz yorugʻligini shuncha vaqt koʻrsatadi, keyin oʻz-oʻzidan jadvalga qaytadi: texnik xizmat rejimi bir daqiqa ichida silliq qaytadi, foto rejimi darhol qaytadi.\n\nHar bir rejim filtr va CO₂ ni ham oʻchirishi mumkin. Rejim qoʻlda (yoki Jadvalga qaytish bilan) oʻchirilganda va foto rejimi har safar tugaganda, filtr qayta yoqiladi, CO₂ ham, agar u ish vaqti ichida boʻlsa. Texnik xizmat rejimi oʻz-oʻzidan tugaganda, ular Jadvalga qaytish tugmasini bosmaguningizcha oʻchiq qoladi; sizga bildirishnoma keladi.{co2_note}",
+        "data": {
+          "filter_entity": "Filtr kaliti",
+          "maintenance_preset": "Texnik xizmat andozasi",
+          "maintenance_ramp": "Texnik xizmat: silliq oʻtish",
+          "maintenance_minutes": "Texnik xizmat davomiyligi",
+          "maintenance_filter_off": "Texnik xizmat: filtrni oʻchirish",
+          "maintenance_co2_off": "Texnik xizmat: CO₂ ni oʻchirish",
+          "photo_preset": "Foto yorugʻligi",
+          "photo_red": "Foto: 1. R",
+          "photo_green": "Foto: 2. G",
+          "photo_blue": "Foto: 3. B",
+          "photo_uv": "Foto: 4. UV",
+          "photo_ramp": "Foto: silliq oʻtish",
+          "photo_minutes": "Foto davomiyligi",
+          "photo_filter_off": "Foto: filtrni oʻchirish",
+          "photo_co2_off": "Foto: CO₂ ni oʻchirish",
+          "feeding_preset": "Oziqlantirish yorugʻligi",
+          "feeding_ramp": "Oziqlantirish: silliq oʻtish",
+          "feeding_minutes": "Oziqlantirish davomiyligi",
+          "feeding_filter_off": "Oziqlantirish: filtrni oʻchirish",
+          "feeding_co2_off": "Oziqlantirish: CO₂ ni oʻchirish"
+        },
+        "data_description": {
+          "filter_entity": "Filtrning aqlli rozetkasi yoki kaliti. Quyidagi filtr belgilari uchun kerak.",
+          "maintenance_ramp": "Texnik xizmat rejimi boshlanganda texnik xizmat yorugʻligiga silliq oʻtish soniyalari (0 = darhol). Keyin jadvalga qaytish bir daqiqa ichida silliq boʻladi.",
+          "photo_preset": "Andoza yoki toʻrtta slayderdan foydalanish uchun \"Quyidagi oʻz darajalari\". 100 % quvvatdan yuqori boʻlsa, darajalar kamaytiriladi.",
+          "photo_ramp": "Foto rejimi boshlanganda foto yorugʻligiga silliq oʻtish soniyalari (0 = darhol). Keyin jadvalga qaytish har doim darhol boʻladi.",
+          "feeding_preset": "\"Chiroqni boricha qoldirish\" yoki baliqlarni yaxshiroq koʻrish uchun andoza. Oziqlantirish tugaganda (oʻz-oʻzidan ham), filtr qayta yoqiladi va chiroq jadvalga qaytadi."
+        }
+      },
+      "tank": {
+        "title": "Akvarium parvarishi",
+        "description": "**Juda issiq**: suv harorati chegaradan oshganda chiroq pastroq yorqinlikda ushlab turiladi (u issiqlik qoʻshadi) va harorat yana ikkinchi qiymatdan pastga tushmaguncha sizga xabar beriladi. Chiroqni faqat pasaytiradi; nomaʼlum sensor hech narsani oʻzgartirmaydi. Hozir: {now}.\n\n**Suv almashtirish**: har biridan keyin **Suv almashtirildi** tugmasini bosing; quyidagi kunlar oʻtgach, har kuni ertalab soat 10:00 da eslatiladi.",
+        "data": {
+          "temp_entity": "Suv harorati sensori",
+          "temp_max": "Shundan yuqorida chiroqni xiralashtirish",
+          "temp_back": "Shundan pastda odatdagi holatga qaytish",
+          "temp_dim": "Juda issiq paytdagi yorqinlik",
+          "water_change_days": "Suv almashtirish haqida eslatish muddati"
+        },
+        "data_description": {
+          "temp_entity": "Harorat himoyasini oʻchirish uchun boʻsh qoldiring.",
+          "temp_dim": "Jadval yorqinligining ulushi (0 = chiroq oʻchiq).",
+          "water_change_days": "0 = eslatmalarsiz."
+        }
+      },
+      "presets": {
+        "title": "Andozalar",
+        "description": "Oʻz andozalaringiz Andoza tanlash roʻyxatining yuqorisida va chiroq effektlari sifatida koʻrinadi.",
+        "menu_options": {
+          "add_preset": "Andoza qoʻshish",
+          "edit_preset": "Andozani tahrirlash",
+          "remove_preset": "Andozalarni oʻchirib tashlash"
+        }
+      },
+      "schedule": {
+        "title": "Jadval",
+        "description": "Joriy jadval:\n{steps}",
+        "menu_options": {
+          "add_schedule": "Qadam qoʻshish yoki yangilash",
+          "remove_schedule": "Qadamlarni oʻchirib tashlash"
+        }
+      },
+      "light_settings": {
+        "title": "Chiroq sozlamalari",
+        "menu_options": {
+          "fade": "Silliq oʻtish mayinligi va egri chizigʻi",
+          "power": "Quvvat cheklovi",
+          "display": "Slayder yoki raqam kiritish"
+        }
+      }
+    },
+    "error": {
+      "name_empty": "Nom kiriting.",
+      "name_builtin": "Bu nom ilova andozalaridan birida ishlatilgan. Boshqasini tanlang.",
+      "no_days": "Kamida bitta kunni tanlang.",
+      "name_exists": "Bu nomli andozangiz allaqachon bor. Uni oʻzgartirish uchun Andozani tahrirlash dan foydalaning.",
+      "cannot_apply": "Andozani koʻrsatish uchun chiroq bilan bogʻlanib boʻlmadi (telefon ilovasi ulanganmi?). Faqat saqlash uchun Hozir chiroqda koʻrsatish belgisini olib tashlang.",
+      "step_zero": "Qadam 0 boʻlsa, dastur hech qachon odatdagi jadvalingizga yetmaydi.",
+      "nothing_to_do": "Boshlangʻich yorqinlik 100 % va yorugʻlik davri qisqartirilmagan, shuning uchun qiladigan ish yoʻq.",
+      "fade_before_midnight": "Bu Oʻchirish qadamining silliq oʻtishi yarim tundan oldin boshlanishi kerak boʻlardi. Kechroq vaqt yoki qisqaroq silliq oʻtishdan foydalaning.",
+      "co2_entity_missing": "CO₂ ni yoqib-oʻchiradigan obyektni tanlang.",
+      "co2_not_switchable": "CO₂ boshqaruvi uchun sensor emas, yoqib-oʻchirsa boʻladigan obyekt (kalit, chiroq yoki mantiqiy kiritish) kerak.",
+      "co2_backstop_required": "Avval rozetkaning oʻzida oʻchirish jadvali yoki avtomatik oʻchirishni sozlang, keyin bu belgini qoʻying.",
+      "temp_back_high": "Xiralashtirish harorati dan past boʻlishi kerak."
+    },
+    "abort": {
+      "loaded": "{name} endi chiroqda. Uni qurilma sahifasidagi slayderlar bilan sozlang (Quvvat sensori jami quvvatni jonli koʻrsatadi), keyin Sozlash → Andozalar → Andozani tahrirlash → {name} → Chiroq hozir koʻrsatayotganini unga saqlash ni oching.",
+      "cannot_apply": "Chiroq bilan bogʻlanib boʻlmadi (telefon ilovasi ulanganmi?). Hech narsa oʻzgartirilmadi.",
+      "light_off": "Chiroq oʻchiq, shuning uchun saqlaydigan narsa yoʻq. Avval uni yoqing yoki andozani yuklang."
+    }
+  },
+  "issues": {
+    "light_not_seen": {
+      "title": "{name} Bluetooth orqali koʻrinmayapti",
+      "description": "Home Assistant {since} dan beri {name} dan hech narsa olmadi. Ehtimol, unga elektr berilmayapti yoki u Raspberry Pi ning Bluetooth doirasidan tashqarida; bu WEEK AQUA telefon ilovasi ulangan qolganda ham sodir boʻladi (chiroq bitta ulanishni qabul qiladi). Bu vaqtda jadval chiroqqa yetib bora olmaydi.\n\nChiroq yana koʻrinishi bilan bu xabar oʻz-oʻzidan yoʻqoladi."
+    },
+    "light_unreachable": {
+      "title": "{name} bilan bogʻlanib boʻlmayapti",
+      "description": "{name} ga buyruqlar {since} dan beri bajarilmayapti. Jadval qayta urinishda davom etadi, lekin chiroq unga amal qilmayotgan boʻlishi mumkin.\n\nChiroqqa elektr berilganini, WEEK AQUA telefon ilovasi ulanmaganini (chiroq bitta ulanishni qabul qiladi) va Raspberry Pi ning Bluetooth doirasida ekanini tekshiring.\n\nOxirgi xato: {error}\n\nBuyruq yetib borishi bilan bu xabar oʻz-oʻzidan yoʻqoladi."
+    }
+  },
+  "services": {
+    "acclimation_shift": {
+      "name": "Moslashtirishni surish",
+      "description": "Ishlayotgan moslashtirish dasturini integratsiyani qayta yuklamasdan kunlar boʻyicha oldinga (+) yoki orqaga (−) suradi. Hech qachon 1-kundan oldin emas; oxiridan oʻtkazilsa, odatdagi jadvalda tugaydi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "days": {
+          "name": "Kunlar",
+          "description": "Suriladigan kunlar: musbat = oldinga (yorqinroq, uzoqroq), manfiy = orqaga."
+        }
+      }
+    },
+    "acclimation_pause": {
+      "name": "Moslashtirishni pauza qilish",
+      "description": "Ishlayotgan moslashtirish dasturini davom ettirilmaguncha joriy pogʻonada ushlab turadi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        }
+      }
+    },
+    "acclimation_resume": {
+      "name": "Moslashtirishni davom ettirish",
+      "description": "Pauza qilingan moslashtirish dasturini davom ettiradi. Pauzadagi kunlar hisoblanmaydi, shuning uchun keyingi sanalar ham suriladi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        }
+      }
+    },
+    "set_schedule_step": {
+      "name": "Jadval qadamini belgilash",
+      "description": "Belgilangan vaqtda jadval qadamini qoʻshadi yoki mavjudini oʻzgartiradi. Sozlash → Jadval da saqlash kabi darhol kuchga kiradi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "time": {
+          "name": "Vaqt",
+          "description": "Yoqish qadamlari shu vaqtda asta yonishni boshlaydi; Oʻchirish qadamlari shu vaqtda toʻliq oʻchgan boʻladi."
+        },
+        "target": {
+          "name": "Andoza yoki oʻchirish",
+          "description": "Andoza nomi yoki \"off\"."
+        },
+        "brightness": {
+          "name": "Yorqinlik",
+          "description": "Andoza yorqinligining ulushi (Yoqish qadamlari)."
+        },
+        "fade": {
+          "name": "Silliq oʻtish",
+          "description": "Silliq oʻtish daqiqalari (tong yoki shom)."
+        },
+        "days": {
+          "name": "Kunlar",
+          "description": "Hafta kunlari. Koʻrsatilmasa: tahrirlanayotgan qadamning kunlari yoki har kuni."
+        },
+        "replace": {
+          "name": "Almashtiriladigan qadam",
+          "description": "Vaqti oʻzgarayotgan boʻlsa, oʻzgartirilayotgan qadam: uning eski vaqti (masalan, 14:00) yoki masalan, sunset-30."
+        }
+      }
+    },
+    "remove_schedule_step": {
+      "name": "Jadval qadamini oʻchirib tashlash",
+      "description": "Jadval qadamini oʻchirib tashlaydi. Darhol kuchga kiradi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "step": {
+          "name": "Qadam",
+          "description": "Uning vaqti, masalan, 14:00 yoki quyoshga bogʻliq qadam uchun masalan, sunset-30."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "which_light": {
+      "message": "Qaysi Week Aqua chirogʻi ekanini tanlang (bittadan koʻp yoki hech biri yuklanmagan)."
+    },
+    "unknown_device": {
+      "message": "{device_id} qurilmasi Week Aqua chirogʻi emas."
+    },
+    "not_loaded": {
+      "message": "{entry_id} Week Aqua chirogʻi yuklanmagan."
+    },
+    "acclimation_not_running": {
+      "message": "Hech qanday moslashtirish dasturi ishlamayapti. Uni Moslashtirish kaliti bilan yoki Sozlash → Moslashtirish boʻlimida boshlang."
+    },
+    "unknown_preset": {
+      "message": "{preset} nomli andoza yoʻq."
+    },
+    "unknown_step": {
+      "message": "{step} jadval qadami yoʻq."
+    },
+    "no_days": {
+      "message": "Kamida bitta kunni tanlang."
+    },
+    "fade_before_midnight": {
+      "message": "Bu Oʻchirish qadamining silliq oʻtishi yarim tundan oldin boshlanishi kerak boʻlardi. Kechroq vaqt yoki qisqaroq silliq oʻtishdan foydalaning."
+    }
+  },
+  "selector": {
+    "step_when": {
+      "options": {
+        "time": "Belgilangan vaqtda",
+        "sunrise": "Quyosh chiqishiga nisbatan",
+        "sunset": "Quyosh botishiga nisbatan"
+      }
+    },
+    "step_curve": {
+      "options": {
+        "default": "Umumiy sozlamadan foydalanish",
+        "perceptual": "Tabiiy (koʻz yorqinlikni qanday koʻrishiga mos)",
+        "linear": "Chiziqli (LED quvvatida teng qadamlar)"
+      }
+    },
+    "step_smoothness": {
+      "options": {
+        "default": "Umumiy sozlamadan foydalanish",
+        "fine": "Mayin (har bir daraja)",
+        "medium": "Oʻrtacha (koʻpi bilan har 10 s da)",
+        "coarse": "Dagʻal (koʻpi bilan har 30 s da)",
+        "very_coarse": "Juda dagʻal (koʻpi bilan har daqiqada)"
+      }
+    },
+    "step_days": {
+      "options": {
+        "0": "Du",
+        "1": "Se",
+        "2": "Ch",
+        "3": "Pa",
+        "4": "Ju",
+        "5": "Sh",
+        "6": "Ya"
+      }
+    },
+    "co2_siesta": {
+      "options": {
+        "off": "Siyesta paytida CO₂ ni oʻchirish (tavsiya etiladi)",
+        "keep": "Siyesta paytida CO₂ ni yoniq qoldirish"
+      }
+    },
+    "acclimation_action": {
+      "options": {
+        "save": "Faqat sozlamalarni saqlash",
+        "start": "Hozir boshidan boshlash (yoki qayta boshlash)",
+        "back": "Bir pogʻona orqaga qaytish (masalan, suvoʻtlar paydo boʻldi) va u yerda toʻliq interval qolish",
+        "stop": "Toʻxtatish: hozir odatdagi jadvalga qaytish",
+        "shift": "Dasturni surish: quyidagi kunlar soniga (+ oldinga, − orqaga)"
+      }
+    },
+    "fade_smoothness": {
+      "options": {
+        "fine": "Mayin (har bir daraja)",
+        "medium": "Oʻrtacha (koʻpi bilan har 10 s da)",
+        "coarse": "Dagʻal (koʻpi bilan har 30 s da)",
+        "very_coarse": "Juda dagʻal (koʻpi bilan har daqiqada)"
+      }
+    },
+    "fade_curve": {
+      "options": {
+        "perceptual": "Tabiiy (koʻz yorqinlikni qanday koʻrishiga mos)",
+        "linear": "Chiziqli (LED quvvatida teng qadamlar)"
+      }
+    },
+    "input_mode": {
+      "options": {
+        "slider": "Slayder",
+        "box": "Raqam kiritish"
+      }
+    },
+    "edit_how": {
+      "options": {
+        "form": "Qiymatlarni shu yerda tahrirlash",
+        "load": "Qurilma sahifasida jonli sozlash uchun uni chiroqqa yuklash",
+        "save_light": "Chiroq hozir koʻrsatayotganini unga saqlash"
+      }
+    }
+  }
+}

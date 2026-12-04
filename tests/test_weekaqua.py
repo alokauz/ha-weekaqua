@@ -2758,3 +2758,24 @@ async def test_schedule_step_actions(hass, client):
     assert [s["time"] for s in entry.options["schedule"]] == ["15:30"]
     assert entry.runtime_data is device
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+def test_translation_files_complete():
+    """Every translations/*.json has the same keys and {placeholders} as en.json, and no angle brackets."""
+    import json, pathlib, re
+
+    folder = pathlib.Path(__file__).parent.parent / "custom_components" / "weekaqua" / "translations"
+
+    def walk(d, prefix=""):
+        for k, v in d.items():
+            yield from walk(v, f"{prefix}{k}.") if isinstance(v, dict) else [(f"{prefix}{k}", v)]
+
+    en = dict(walk(json.loads((folder / "en.json").read_text(encoding="utf-8"))))
+    files = sorted(folder.glob("*.json"))
+    assert {f.stem for f in files} >= {"en", "ru"}
+    for path in files:
+        other = dict(walk(json.loads(path.read_text(encoding="utf-8"))))
+        assert set(other) == set(en), f"{path.name}: {sorted(set(other) ^ set(en))[:10]}"
+        for key, text in en.items():
+            assert set(re.findall(r"{\w+}", text)) == set(re.findall(r"{\w+}", other[key])), f"{path.name} {key}"
+            assert "<" not in other[key] and ">" not in other[key], f"{path.name} {key}"

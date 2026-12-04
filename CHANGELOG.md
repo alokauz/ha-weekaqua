@@ -2,6 +2,10 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b6
+
+- **German and Uzbek** (Latin script): menus, forms, entity names, actions, notifications, everything the integration writes itself and the Week Aqua panel follow Home Assistant's language. Corrections from native speakers are welcome (GitHub issues or pull requests).
+
 ## 0.13.0b5
 
 - **Edit the schedule on the panel**: **Edit schedule** (under the day's timeline) lists the steps with Edit and Remove (asks once more before removing), and adds or changes steps at a fixed time: time, preset or Off, brightness and fade. Changes take effect at once. Sun-based steps and weekdays stay under Configure → Schedule (they're kept when you edit).
