@@ -151,6 +151,12 @@
     },
     "equipment_serviced": {
       "service": "mdi:wrench-check-outline"
+    },
+    "set_livestock": {
+      "service": "mdi:fish"
+    },
+    "remove_livestock": {
+      "service": "mdi:fish-off"
     }
   }
 }

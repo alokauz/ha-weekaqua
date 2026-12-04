@@ -2834,6 +2834,55 @@ async def test_tank_details_and_equipment(hass, client, freezer, hass_storage):
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_livestock_and_co2_details(hass, client):
+    import voluptuous as vol
+    from homeassistant.exceptions import ServiceValidationError
+
+    entry = _tank_entry(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    tank = "sensor.b3_0_l600pro_71_tank"
+
+    async def call(service, **data):
+        await hass.services.async_call(DOMAIN, service, data, blocking=True)
+        await hass.async_block_till_done()
+        return hass.states.get(tank).attributes
+
+    # CO₂ system: canister size and diffuser; lily pipe as a kind
+    a = await call("set_equipment", name="CO2", kind="co2", canister_size=2.5, canister_unit="l", diffuser="inline")
+    co2 = a["equipment"][0]
+    assert (co2["canister_size"], co2["canister_unit"], co2["diffuser"]) == (2.5, "l", "inline")
+    a = await call("set_equipment", id=co2["id"], diffuser="", canister_size=0)
+    assert "diffuser" not in a["equipment"][0] and "canister_size" not in a["equipment"][0]
+    a = await call("set_equipment", name="Outflow", kind="lily_pipe")
+    assert a["equipment"][1]["kind"] == "lily_pipe"
+    with pytest.raises(vol.Invalid):
+        await call("set_equipment", id=co2["id"], diffuser="bubbles")
+
+    # Livestock
+    with pytest.raises(ServiceValidationError):
+        await call("set_livestock", kind="fish", count=3)              # needs a name
+    a = await call("set_livestock", name="Neon tetra", kind="fish", count=12, added="2025-04-02", notes="school")
+    neon = a["livestock"][0]
+    assert (neon["name"], neon["kind"], neon["count"], neon["added"], neon["notes"]) == ("Neon tetra", "fish", 12, "2025-04-02", "school")
+    a = await call("set_livestock", id=neon["id"], count=15, notes="")
+    assert a["livestock"][0]["count"] == 15 and "notes" not in a["livestock"][0]
+    await call("set_livestock", name="Nerite", kind="snail")
+    with pytest.raises(ServiceValidationError):
+        await call("set_livestock", id=neon["id"], name=" ")           # can't clear the name
+    with pytest.raises(ServiceValidationError):
+        await call("set_livestock", id="nope", count=1)
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert [l["name"] for l in hass.states.get(tank).attributes["livestock"]] == ["Neon tetra", "Nerite"]
+    a = await call("remove_livestock", id=neon["id"])
+    assert [l["name"] for l in a["livestock"]] == ["Nerite"]
+    with pytest.raises(ServiceValidationError):
+        await call("remove_livestock", id=neon["id"])
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_tank_form(hass, client):
     entry = await setup(hass)
     flow = await hass.config_entries.options.async_init(entry.entry_id)

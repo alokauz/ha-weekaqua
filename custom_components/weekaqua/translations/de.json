@@ -644,6 +644,18 @@
         "every_days": {
           "name": "Wartung alle",
           "description": "Tage zwischen Wartungen (z. B. Filterreinigung); wenn fällig, kommt jeden Morgen eine Erinnerung. 0 = keine Erinnerung."
+        },
+        "canister_size": {
+          "name": "CO₂-Flaschengröße",
+          "description": "Für eine CO₂-Anlage: die Größe der Flasche (kg CO₂ oder Liter)."
+        },
+        "canister_unit": {
+          "name": "Einheit der Flasche",
+          "description": "kg oder Liter."
+        },
+        "diffuser": {
+          "name": "CO₂-Diffusor",
+          "description": "Für eine CO₂-Anlage: wie das CO₂ ins Wasser gelangt."
         }
       }
     },
@@ -684,6 +696,62 @@
         "date": {
           "name": "Datum",
           "description": "Der Tag der Wartung. Leer lassen für heute."
+        }
+      }
+    },
+    "set_livestock": {
+      "name": "Besatz festlegen",
+      "description": "Fügt der Liste des Aquariums Besatz (Fische, Garnelen, Schnecken…) hinzu oder ändert die angegebenen Felder eines Eintrags (mit seiner ID). Ein leerer Wert oder 0 löscht ein Feld.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Der zu ändernde Eintrag (aus dem Attribut livestock des Sensors Aquarium). Leer lassen, um einen neuen hinzuzufügen."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Art oder Name, z. B. Neonsalmler. Für einen neuen Eintrag erforderlich."
+        },
+        "kind": {
+          "name": "Art",
+          "description": "Fische, Garnelen, Schnecken oder Sonstiges."
+        },
+        "count": {
+          "name": "Anzahl",
+          "description": "Wie viele."
+        },
+        "added": {
+          "name": "Eingesetzt am",
+          "description": "Wann sie ins Aquarium kamen."
+        },
+        "notes": {
+          "name": "Notizen",
+          "description": "Alles andere."
+        }
+      }
+    },
+    "remove_livestock": {
+      "name": "Besatz entfernen",
+      "description": "Entfernt einen Eintrag aus der Besatzliste des Aquariums.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Der zu entfernende Eintrag."
         }
       }
     }
@@ -730,6 +798,12 @@
     },
     "service_date": {
       "message": "Für {date} kann keine Wartung erfasst werden: Wähle heute oder ein früheres Datum."
+    },
+    "unknown_livestock": {
+      "message": "Es gibt keinen Besatz-Eintrag mit der ID {id}."
+    },
+    "livestock_name_required": {
+      "message": "Gib dem Besatz einen Namen."
     }
   },
   "selector": {
@@ -817,7 +891,29 @@
         "light": "Beleuchtung",
         "pump": "Pumpe",
         "air": "Luftpumpe",
+        "lily_pipe": "Lily Pipe",
         "sensor": "Sensor",
+        "other": "Sonstiges"
+      }
+    },
+    "co2_diffuser": {
+      "options": {
+        "inline": "Inline-Diffusor",
+        "reactor": "Reaktor",
+        "in_tank": "Diffusor im Becken"
+      }
+    },
+    "canister_unit": {
+      "options": {
+        "kg": "kg",
+        "l": "Liter"
+      }
+    },
+    "livestock_kind": {
+      "options": {
+        "fish": "Fische",
+        "shrimp": "Garnelen",
+        "snail": "Schnecken",
         "other": "Sonstiges"
       }
     }

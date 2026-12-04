@@ -22,7 +22,14 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_SCHEDULE, DOMAIN
 from .device import WeekAquaDevice
 from .schedule import ALL_DAYS, OFF_TARGET, step_key
-from .tank import EQUIPMENT_KINDS, EQUIPMENT_MAX
+from .tank import (
+    CANISTER_UNITS,
+    CO2_DIFFUSERS,
+    EQUIPMENT_KINDS,
+    EQUIPMENT_MAX,
+    LIVESTOCK_KINDS,
+    LIVESTOCK_MAX,
+)
 from .texts import t
 
 SERVICE_ACCLIMATION_SHIFT = "acclimation_shift"
@@ -36,6 +43,8 @@ SERVICE_SET_TANK_INFO = "set_tank_info"
 SERVICE_SET_EQUIPMENT = "set_equipment"
 SERVICE_REMOVE_EQUIPMENT = "remove_equipment"
 SERVICE_EQUIPMENT_SERVICED = "equipment_serviced"
+SERVICE_SET_LIVESTOCK = "set_livestock"
+SERVICE_REMOVE_LIVESTOCK = "remove_livestock"
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_DEVICE_ID = "device_id"
@@ -88,6 +97,19 @@ SET_EQUIPMENT_SCHEMA = vol.Schema({
     vol.Optional("installed"): OPTIONAL_DATE,
     vol.Optional("entity"): vol.Any(None, "", cv.entity_id),
     vol.Optional("every_days"): vol.All(vol.Coerce(int), vol.Range(min=0, max=730)),
+    # CO₂ systems
+    vol.Optional("canister_size"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)),
+    vol.Optional("canister_unit"): vol.In(CANISTER_UNITS),
+    vol.Optional("diffuser"): vol.Any("", vol.In(CO2_DIFFUSERS)),
+})
+SET_LIVESTOCK_SCHEMA = vol.Schema({
+    **TARGET,
+    vol.Optional("id"): cv.string,  # the entry to change; none = add new
+    vol.Optional("name"): vol.All(cv.string, vol.Length(max=100)),
+    vol.Optional("kind"): vol.In(LIVESTOCK_KINDS),
+    vol.Optional("count"): vol.All(vol.Coerce(int), vol.Range(min=0, max=10000)),
+    vol.Optional("added"): OPTIONAL_DATE,
+    vol.Optional("notes"): vol.All(cv.string, vol.Length(max=500)),
 })
 EQUIPMENT_ID_SCHEMA = vol.Schema({**TARGET, vol.Required("id"): cv.string})
 SERVICED_SCHEMA = vol.Schema({**TARGET, vol.Required("id"): cv.string, vol.Optional("date"): cv.date})
@@ -234,6 +256,24 @@ def async_setup_services(hass: HomeAssistant) -> None:
         if not await _device(hass, call).tank.async_equipment_serviced(call.data["id"], day):
             raise _error("unknown_equipment", id=call.data["id"])
 
+    async def set_livestock(call: ServiceCall) -> None:
+        tank = _device(hass, call).tank
+        item_id = call.data.get("id")
+        if item_id and tank.find_livestock(item_id) is None:
+            raise _error("unknown_livestock", id=item_id)
+        if (not item_id or "name" in call.data) and not str(call.data.get("name") or "").strip():
+            raise _error("livestock_name_required")
+        if not item_id and len(tank.livestock) >= LIVESTOCK_MAX:
+            raise _error("equipment_full", max=str(LIVESTOCK_MAX))
+        values = {k: v for k, v in call.data.items() if k not in TARGET and k != "id"}
+        await tank.async_set_livestock(item_id, values)
+
+    async def remove_livestock(call: ServiceCall) -> None:
+        if not await _device(hass, call).tank.async_remove_livestock(call.data["id"]):
+            raise _error("unknown_livestock", id=call.data["id"])
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_LIVESTOCK, set_livestock, schema=SET_LIVESTOCK_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_REMOVE_LIVESTOCK, remove_livestock, schema=EQUIPMENT_ID_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_SET_TANK_INFO, set_tank_info, schema=TANK_INFO_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_SET_EQUIPMENT, set_equipment, schema=SET_EQUIPMENT_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_REMOVE_EQUIPMENT, remove_equipment, schema=EQUIPMENT_ID_SCHEMA)

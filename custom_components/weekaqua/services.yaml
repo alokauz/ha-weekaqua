@@ -224,6 +224,7 @@ set_equipment:
             - light
             - pump
             - air
+            - lily_pipe
             - sensor
             - other
     model:
@@ -242,6 +243,28 @@ set_equipment:
           max: 730
           unit_of_measurement: days
           mode: box
+    canister_size:
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.1
+          mode: box
+    canister_unit:
+      selector:
+        select:
+          translation_key: canister_unit
+          options:
+            - kg
+            - l
+    diffuser:
+      selector:
+        select:
+          translation_key: co2_diffuser
+          options:
+            - inline
+            - reactor
+            - in_tank
 
 remove_equipment:
   fields:
@@ -275,3 +298,57 @@ equipment_serviced:
     date:
       selector:
         date:
+
+set_livestock:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    id:
+      selector:
+        text:
+    name:
+      example: Neon tetra
+      selector:
+        text:
+    kind:
+      selector:
+        select:
+          translation_key: livestock_kind
+          options:
+            - fish
+            - shrimp
+            - snail
+            - other
+    count:
+      selector:
+        number:
+          min: 0
+          max: 10000
+          mode: box
+    added:
+      selector:
+        date:
+    notes:
+      selector:
+        text:
+
+remove_livestock:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    id:
+      required: true
+      selector:
+        text:

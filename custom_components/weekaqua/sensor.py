@@ -685,7 +685,7 @@ class WeekAquaTank(WeekAquaEntity, SensorEntity):
     _attr_native_unit_of_measurement = UnitOfVolume.LITERS
     _attr_suggested_display_precision = 0
     _unrecorded_attributes = frozenset({
-        "length", "width", "height", "setup_date", "age_days", "substrate", "notes", "equipment", "linked",
+        "length", "width", "height", "setup_date", "age_days", "substrate", "notes", "equipment", "livestock", "linked",
     })
 
     def __init__(self, device) -> None:
@@ -714,6 +714,7 @@ class WeekAquaTank(WeekAquaEntity, SensorEntity):
             "substrate": info.get("substrate"),
             "notes": info.get("notes"),
             "equipment": [tank.equipment_state(item) for item in tank.equipment],
+            "livestock": list(tank.livestock),
             # Entities set elsewhere in Configure (filter, CO₂ plug, water temperature), shown with the equipment
             "linked": {
                 "filter": getattr(device, "filter_entity", None),

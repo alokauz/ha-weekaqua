@@ -2,6 +2,13 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b9
+
+- **Livestock** in Tank & equipment: fish, shrimp, snails and others with count, date added and notes (**Add livestock**, Edit, Remove). New actions **`weekaqua.set_livestock`** and **`weekaqua.remove_livestock`**; the Tank sensor has a `livestock` attribute.
+- **CO₂ system details**: canister size (kg or litres) and diffuser type (inline, reactor, in-tank) for equipment of the kind CO₂ system.
+- New equipment kind **Lily pipe**.
+- Dates in Tank & equipment (setup date, install dates, date added) are shown as dd.mm.yyyy.
+
 ## 0.13.0b8
 
 - **Tank & equipment** on the Week Aqua panel: the tank's volume, size, setup date (its age), substrate and notes, and a list of equipment (filter, heater, CO₂ system, pump…) with model and install date. **Edit tank details** and **Add equipment** fill them in; each item has Edit and Remove.

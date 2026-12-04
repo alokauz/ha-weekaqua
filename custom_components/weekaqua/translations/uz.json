@@ -644,6 +644,18 @@
         "every_days": {
           "name": "Xizmat har",
           "description": "Xizmatlar orasidagi kunlar (masalan, filtrni tozalash); vaqti kelganda har kuni ertalab eslatma keladi. 0 = eslatmasiz."
+        },
+        "canister_size": {
+          "name": "CO₂ ballon hajmi",
+          "description": "CO₂ tizimi uchun: ballon hajmi (kg CO₂ yoki litr)."
+        },
+        "canister_unit": {
+          "name": "Ballon birligi",
+          "description": "kg yoki litr."
+        },
+        "diffuser": {
+          "name": "CO₂ diffuzori",
+          "description": "CO₂ tizimi uchun: CO₂ suvga qanday tushadi."
         }
       }
     },
@@ -684,6 +696,62 @@
         "date": {
           "name": "Sana",
           "description": "Xizmat kuni. Bugun uchun boʻsh qoldiring."
+        }
+      }
+    },
+    "set_livestock": {
+      "name": "Akvarium aholisini belgilash",
+      "description": "Akvarium roʻyxatiga aholi (baliqlar, krevetkalar, shilliqqurtlar…) qoʻshadi yoki yozuvning berilgan maydonlarini (ID orqali) oʻzgartiradi. Boʻsh qiymat yoki 0 maydonni tozalaydi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Oʻzgartiriladigan yozuv (Akvarium sensorining livestock atributidan). Yangisini qoʻshish uchun boʻsh qoldiring."
+        },
+        "name": {
+          "name": "Nomi",
+          "description": "Tur yoki nomi, masalan neon. Yangi yozuv uchun majburiy."
+        },
+        "kind": {
+          "name": "Turi",
+          "description": "Baliqlar, krevetkalar, shilliqqurtlar yoki boshqa."
+        },
+        "count": {
+          "name": "Soni",
+          "description": "Nechta."
+        },
+        "added": {
+          "name": "Qoʻshilgan sana",
+          "description": "Ular akvariumga qachon qoʻyilgan."
+        },
+        "notes": {
+          "name": "Eslatmalar",
+          "description": "Boshqa hamma narsa."
+        }
+      }
+    },
+    "remove_livestock": {
+      "name": "Akvarium aholisini oʻchirish",
+      "description": "Yozuvni akvarium aholisi roʻyxatidan oʻchiradi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Oʻchiriladigan yozuv."
         }
       }
     }
@@ -730,6 +798,12 @@
     },
     "service_date": {
       "message": "{date} uchun xizmatni qayd etib boʻlmaydi: bugun yoki oldingi sanani tanlang."
+    },
+    "unknown_livestock": {
+      "message": "{id} ID li aholi yozuvi yoʻq."
+    },
+    "livestock_name_required": {
+      "message": "Akvarium aholisiga nom bering."
     }
   },
   "selector": {
@@ -817,7 +891,29 @@
         "light": "Chiroq",
         "pump": "Nasos",
         "air": "Kompressor",
+        "lily_pipe": "Lily pipe (shisha naycha)",
         "sensor": "Sensor",
+        "other": "Boshqa"
+      }
+    },
+    "co2_diffuser": {
+      "options": {
+        "inline": "Quvurdagi diffuzor",
+        "reactor": "Reaktor",
+        "in_tank": "Akvarium ichidagi diffuzor"
+      }
+    },
+    "canister_unit": {
+      "options": {
+        "kg": "kg",
+        "l": "litr"
+      }
+    },
+    "livestock_kind": {
+      "options": {
+        "fish": "Baliqlar",
+        "shrimp": "Krevetkalar",
+        "snail": "Shilliqqurtlar",
         "other": "Boshqa"
       }
     }

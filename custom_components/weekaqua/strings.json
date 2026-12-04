@@ -644,6 +644,18 @@
         "every_days": {
           "name": "Service every",
           "description": "Days between services (e.g. cleaning the filter); a reminder comes every morning when due. 0 = no reminder."
+        },
+        "canister_size": {
+          "name": "CO₂ canister size",
+          "description": "For a CO₂ system: the canister's size (kg of CO₂ or litres)."
+        },
+        "canister_unit": {
+          "name": "Canister unit",
+          "description": "kg or litres."
+        },
+        "diffuser": {
+          "name": "CO₂ diffuser",
+          "description": "For a CO₂ system: how the CO₂ gets into the water."
         }
       }
     },
@@ -684,6 +696,62 @@
         "date": {
           "name": "Date",
           "description": "The day of the service. Leave empty for today."
+        }
+      }
+    },
+    "set_livestock": {
+      "name": "Set livestock",
+      "description": "Adds livestock (fish, shrimp, snails…) to the tank's list, or changes the given fields of an entry (with its ID). An empty value or 0 clears a field.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "id": {
+          "name": "ID",
+          "description": "The entry to change (from the Tank sensor's livestock attribute). Leave empty to add a new one."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Species or common name, e.g. Neon tetra. Required for a new entry."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "Fish, shrimp, snails or other."
+        },
+        "count": {
+          "name": "Count",
+          "description": "How many."
+        },
+        "added": {
+          "name": "Added on",
+          "description": "When they were added to the tank."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Anything else."
+        }
+      }
+    },
+    "remove_livestock": {
+      "name": "Remove livestock",
+      "description": "Removes an entry from the tank's livestock list.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "id": {
+          "name": "ID",
+          "description": "The entry to remove."
         }
       }
     }
@@ -730,6 +798,12 @@
     },
     "service_date": {
       "message": "A service can't be recorded for {date}: choose today or an earlier date."
+    },
+    "unknown_livestock": {
+      "message": "There's no livestock entry with the ID {id}."
+    },
+    "livestock_name_required": {
+      "message": "Give the livestock a name."
     }
   },
   "selector": {
@@ -817,7 +891,29 @@
         "light": "Light",
         "pump": "Pump",
         "air": "Air pump",
+        "lily_pipe": "Lily pipe",
         "sensor": "Sensor",
+        "other": "Other"
+      }
+    },
+    "co2_diffuser": {
+      "options": {
+        "inline": "Inline diffuser",
+        "reactor": "Reactor",
+        "in_tank": "In-tank diffuser"
+      }
+    },
+    "canister_unit": {
+      "options": {
+        "kg": "kg",
+        "l": "litres"
+      }
+    },
+    "livestock_kind": {
+      "options": {
+        "fish": "Fish",
+        "shrimp": "Shrimp",
+        "snail": "Snails",
         "other": "Other"
       }
     }

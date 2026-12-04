@@ -19,7 +19,10 @@ actions): the tank's volume, size, setup date, substrate and notes, and a list
 of equipment, each with a kind, model, install date, an optional linked entity
 (its live state is shown on the panel) and an optional service interval
 (`every_days`): once it has passed since the last service (or the install date),
-a reminder comes every morning until it's marked serviced.
+a reminder comes every morning until it's marked serviced. CO₂ systems may have
+a canister size (`canister_size` + `canister_unit` kg/l) and a diffuser type.
+Livestock (fish, shrimp, snails…) is a list too: name, kind, count, date added,
+notes (`set_livestock` / `remove_livestock`).
 """
 
 from __future__ import annotations
@@ -52,10 +55,16 @@ REMINDER_HOUR = 10
 HISTORY_KEEP = 500  # water changes kept (years of weekly changes)
 HISTORY_SHOWN = 10  # in the sensor's history attribute
 AVERAGE_OVER = 10  # average interval over the last this many changes
-EQUIPMENT_KINDS = ("filter", "heater", "co2", "light", "pump", "air", "sensor", "other")
+EQUIPMENT_KINDS = ("filter", "heater", "co2", "light", "pump", "air", "lily_pipe", "sensor", "other")
 EQUIPMENT_MAX = 50
+CO2_DIFFUSERS = ("inline", "reactor", "in_tank")
+CANISTER_UNITS = ("kg", "l")
+LIVESTOCK_KINDS = ("fish", "shrimp", "snail", "other")
+LIVESTOCK_MAX = 100
 INFO_FIELDS = ("volume", "length", "width", "height", "setup_date", "substrate", "notes")
-EQUIPMENT_FIELDS = ("name", "kind", "model", "installed", "entity", "every_days", "serviced")
+EQUIPMENT_FIELDS = ("name", "kind", "model", "installed", "entity", "every_days", "serviced",
+                    "canister_size", "canister_unit", "diffuser")
+LIVESTOCK_FIELDS = ("name", "kind", "count", "added", "notes")
 
 
 class Tank:
@@ -72,6 +81,7 @@ class Tank:
         self.water_changes: list[tuple[date, int | None]] = []  # (day, percent), oldest first, one per day
         self.info: dict[str, Any] = {}  # INFO_FIELDS; dates as ISO strings, only the ones that are set
         self.equipment: list[dict[str, Any]] = []  # each: id + EQUIPMENT_FIELDS that are set
+        self.livestock: list[dict[str, Any]] = []  # each: id + LIVESTOCK_FIELDS that are set
         self._store: Store = Store(hass, 1, f"weekaqua.tank.{device.unique_base}")
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], None]] = []
@@ -92,6 +102,7 @@ class Tank:
         self.hot = bool(data.get("hot"))
         self.info = {k: v for k, v in (data.get("info") or {}).items() if k in INFO_FIELDS and v not in (None, "")}
         self.equipment = [item for item in data.get("equipment") or [] if item.get("id") and item.get("name")]
+        self.livestock = [item for item in data.get("livestock") or [] if item.get("id") and item.get("name")]
 
     @callback
     def start(self) -> None:
@@ -126,6 +137,7 @@ class Tank:
             "hot": self.hot,
             "info": self.info,
             "equipment": self.equipment,
+            "livestock": self.livestock,
         })
 
     # ---- temperature ----------------------------------------------------------
@@ -271,17 +283,36 @@ class Tank:
     def find_equipment(self, item_id: str) -> dict[str, Any] | None:
         return next((item for item in self.equipment if item["id"] == item_id), None)
 
+    def find_livestock(self, item_id: str) -> dict[str, Any] | None:
+        return next((item for item in self.livestock if item["id"] == item_id), None)
+
     async def async_set_equipment(self, item_id: str | None, values: dict[str, Any]) -> str:
         """Add equipment (no id) or change the given fields of one; an empty value clears a field.
 
         Returns the id. The caller checks that the id exists and that new equipment has a name.
         """
-        item = self.find_equipment(item_id) if item_id else None
+        return await self._set_item(self.equipment, EQUIPMENT_FIELDS, item_id, values)
+
+    async def async_set_livestock(self, item_id: str | None, values: dict[str, Any]) -> str:
+        """Add livestock (no id) or change the given fields of an entry, like equipment."""
+        return await self._set_item(self.livestock, LIVESTOCK_FIELDS, item_id, values)
+
+    async def async_remove_livestock(self, item_id: str) -> bool:
+        if self.find_livestock(item_id) is None:
+            return False
+        self.livestock = [item for item in self.livestock if item["id"] != item_id]
+        await self._save()
+        self._notify()
+        return True
+
+    async def _set_item(self, items: list[dict[str, Any]], fields: tuple[str, ...], item_id: str | None,
+                        values: dict[str, Any]) -> str:
+        item = next((i for i in items if i["id"] == item_id), None) if item_id else None
         if item is None:
             item = {"id": uuid.uuid4().hex[:8]}
-            self.equipment.append(item)
+            items.append(item)
         for key, value in values.items():
-            if key not in EQUIPMENT_FIELDS:
+            if key not in fields:
                 continue
             if isinstance(value, date):
                 value = value.isoformat()
