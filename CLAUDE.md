@@ -44,7 +44,7 @@ Installed by users through HACS from this repository. Owner: Flint.
 | `acclimation.py` | Acclimation program: ramps brightness and light period up to the normal schedule, then finishes; progress in a `Store`, notifications |
 | `co2.py` | CO₂ interlock: watches the CO₂ plug entity, ready after the lead time, fallback factor; treats a plug already on at HA start as ready |
 | `co2_control.py` | Optional CO₂ control: plug on before the first On step, off before the last Off step, daily maximum, per-minute watchdog switching it off outside the window |
-| `tank.py` | Tank care: water temperature safety (a brightness factor while too hot, with hysteresis) and water change reminders and history (`water_changes` = (date, percent) list in a Store, one per day; stats in the Last water change sensor's attributes; record/remove actions in services.py; reminder every morning when due) |
+| `tank.py` | Tank care: water temperature safety (a brightness factor while too hot, with hysteresis) and water change reminders and history (`water_changes` = (date, percent) list in a Store, one per day; stats in the Last water change sensor's attributes; record/remove actions in services.py; reminder every morning when due); tank details (`info`) and equipment list (`equipment`, ids, optional linked entity and service interval with morning reminders) in the same Store, shown by the Tank sensor and the panel's Tank & equipment section |
 | `lightplan.py` | Simulates the day minute by minute (fades, curves, acclimation, UV hold-back, power limit) for the Light plan sensor; full-power hours = integral of total power |
 | `binary_sensor.py` | Connection, CO₂ ready |
 | `diagnostics.py` | Download diagnostics |
@@ -53,7 +53,7 @@ Installed by users through HACS from this repository. Owner: Flint.
 | `select.py` | Preset picker (own presets first, most recently used on top) |
 | `button.py` | Sync clock, resume the light's own simple/advanced schedule |
 | `switch.py` | Schedule on/off |
-| `sensor.py` | Power, Next step, Current step, All steps |
+| `sensor.py` | Power, Next step, Current step, All steps, Last water change, Tank |
 | `config_flow.py` | Bluetooth discovery + the **Configure** menu (options flow) |
 | `strings.json` + `translations/en.json` | UI texts — **keep both identical** |
 | `texts.py` | Texts the integration writes itself (sensor values, plans, notifications, errors) in every language, chosen from `hass.config.language` at setup; use `t("key", ...)`, `day_name()`, `format_date()`. Tests check all languages have the same keys and placeholders. Log messages stay English |

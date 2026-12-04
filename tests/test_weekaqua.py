@@ -2757,6 +2757,83 @@ async def test_water_change_history(hass, client, freezer, hass_storage):
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_tank_details_and_equipment(hass, client, freezer, hass_storage):
+    from datetime import datetime
+    from homeassistant.exceptions import ServiceValidationError
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    freezer.move_to(datetime(2026, 12, 4, 18, 0, 0, tzinfo=tz))
+    hass.states.async_set("switch.fluval", "on")
+    entry = _tank_entry(hass, alerts={"notify": "notify.mobile_app_test_phone"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    tank = "sensor.b3_0_l600pro_71_tank"
+    st = hass.states.get(tank)
+    assert st.state == "unknown" and st.attributes["equipment"] == []
+    assert st.attributes["linked"] == {"filter": None, "co2": None, "temperature": "sensor.water"}
+
+    async def call(service, **data):
+        await hass.services.async_call(DOMAIN, service, data, blocking=True)
+        await hass.async_block_till_done()
+        return hass.states.get(tank)
+
+    st = await call("set_tank_info", volume=120, length=100, width=40, height=45, setup_date="2025-12-04",
+                    substrate=" Aqua soil ", notes="Plants")
+    assert st.state == "120.0" and st.attributes["unit_of_measurement"] == "L"
+    a = st.attributes
+    assert (a["length"], a["width"], a["height"]) == (100.0, 40.0, 45.0)
+    assert a["setup_date"] == "2025-12-04" and a["age_days"] == 365 and a["substrate"] == "Aqua soil"
+    # Only the fields given change; empty / 0 clears one
+    st = await call("set_tank_info", substrate="", height=0)
+    assert st.attributes["substrate"] is None and st.attributes["height"] is None and st.attributes["notes"] == "Plants"
+
+    with pytest.raises(ServiceValidationError):
+        await call("set_equipment", kind="filter")                      # new equipment needs a name
+    await call("set_equipment", name="Fluval 307", kind="filter", model="307", installed="2026-10-01",
+               entity="switch.fluval", every_days=30)
+    await call("set_equipment", name="Heater", kind="heater")
+    eq = hass.states.get(tank).attributes["equipment"]
+    assert [e["name"] for e in eq] == ["Fluval 307", "Heater"]
+    fluval = eq[0]
+    assert fluval["entity"] == "switch.fluval" and fluval["every_days"] == 30
+    assert fluval["days_since_service"] == 64 and fluval["next_service"] == "2026-10-31" and fluval["service_due"] is True
+    assert eq[1]["service_due"] is False and eq[1]["next_service"] is None
+    with pytest.raises(ServiceValidationError):
+        await call("set_equipment", id="nope", name="x")
+    # Change one field of an existing item; clear another
+    st = await call("set_equipment", id=eq[1]["id"], model="Eheim 100", entity="")
+    assert st.attributes["equipment"][1]["model"] == "Eheim 100" and st.attributes["equipment"][1]["name"] == "Heater"
+
+    async def morning(day):
+        freezer.move_to(datetime(2026, 12, day, 10, 0, 0, tzinfo=tz)); async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    await morning(5)                                                    # filter overdue: reminder
+    service = [c for c in phone if "Fluval 307" in c.data["message"]]
+    assert len(service) == 1 and service[0].data["data"]["tag"] == f"weekaqua_service_{fluval['id']}_{ADDR}"
+    await call("equipment_serviced", id=fluval["id"])
+    eq = hass.states.get(tank).attributes["equipment"]
+    assert eq[0]["serviced"] == "2026-12-05" and eq[0]["service_due"] is False and eq[0]["next_service"] == "2027-01-04"
+    await morning(6)
+    assert len([c for c in phone if "Fluval 307" in c.data["message"]]) == 1
+    with pytest.raises(ServiceValidationError):
+        await call("equipment_serviced", id=fluval["id"], date="2026-12-31")   # not in the future
+
+    # Kept across a reload
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    st = hass.states.get(tank)
+    assert st.state == "120.0" and [e["name"] for e in st.attributes["equipment"]] == ["Fluval 307", "Heater"]
+    await call("remove_equipment", id=fluval["id"])
+    assert [e["name"] for e in hass.states.get(tank).attributes["equipment"]] == ["Heater"]
+    with pytest.raises(ServiceValidationError):
+        await call("remove_equipment", id=fluval["id"])
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_tank_form(hass, client):
     entry = await setup(hass)
     flow = await hass.config_entries.options.async_init(entry.entry_id)

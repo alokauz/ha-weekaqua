@@ -143,3 +143,135 @@ remove_water_change:
       required: true
       selector:
         date:
+
+set_tank_info:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    volume:
+      selector:
+        number:
+          min: 0
+          max: 100000
+          unit_of_measurement: L
+          mode: box
+    length:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 0.1
+          unit_of_measurement: cm
+          mode: box
+    width:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 0.1
+          unit_of_measurement: cm
+          mode: box
+    height:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 0.1
+          unit_of_measurement: cm
+          mode: box
+    setup_date:
+      selector:
+        date:
+    substrate:
+      selector:
+        text:
+    notes:
+      selector:
+        text:
+          multiline: true
+
+set_equipment:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    id:
+      selector:
+        text:
+    name:
+      example: Fluval 307
+      selector:
+        text:
+    kind:
+      selector:
+        select:
+          translation_key: equipment_kind
+          options:
+            - filter
+            - heater
+            - co2
+            - light
+            - pump
+            - air
+            - sensor
+            - other
+    model:
+      selector:
+        text:
+    installed:
+      selector:
+        date:
+    entity:
+      selector:
+        entity:
+    every_days:
+      selector:
+        number:
+          min: 0
+          max: 730
+          unit_of_measurement: days
+          mode: box
+
+remove_equipment:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    id:
+      required: true
+      selector:
+        text:
+
+equipment_serviced:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    id:
+      required: true
+      selector:
+        text:
+    date:
+      selector:
+        date:

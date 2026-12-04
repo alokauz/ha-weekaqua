@@ -10,7 +10,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, EntityCategory
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfVolume
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -53,6 +53,7 @@ async def async_setup_entry(
             WeekAquaLightToday(device),
             WeekAquaFade(device),
             WeekAquaLastWaterChange(device),
+            WeekAquaTank(device),
         ]
     )
 
@@ -673,4 +674,50 @@ class WeekAquaLastWaterChange(WeekAquaEntity, SensorEntity):
             "next_due": nxt.isoformat() if nxt else None,
             "due": tank.water_change_due(),
             **tank.water_change_stats(),
+        }
+
+
+class WeekAquaTank(WeekAquaEntity, SensorEntity):
+    """The tank's volume, with its details, equipment and the entities linked to it (for the panel)."""
+
+    _attr_translation_key = "tank"
+    _attr_device_class = SensorDeviceClass.VOLUME_STORAGE
+    _attr_native_unit_of_measurement = UnitOfVolume.LITERS
+    _attr_suggested_display_precision = 0
+    _unrecorded_attributes = frozenset({
+        "length", "width", "height", "setup_date", "age_days", "substrate", "notes", "equipment", "linked",
+    })
+
+    def __init__(self, device) -> None:
+        super().__init__(device, "tank")
+        self._tank = device.tank
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._tank.add_listener(self.async_write_ha_state))
+
+    @property
+    def native_value(self):
+        return self._tank.info.get("volume")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        tank = self._tank
+        info = tank.info
+        device = self._device
+        return {
+            "length": info.get("length"),
+            "width": info.get("width"),
+            "height": info.get("height"),
+            "setup_date": info.get("setup_date"),
+            "age_days": tank.tank_age_days(),
+            "substrate": info.get("substrate"),
+            "notes": info.get("notes"),
+            "equipment": [tank.equipment_state(item) for item in tank.equipment],
+            # Entities set elsewhere in Configure (filter, CO₂ plug, water temperature), shown with the equipment
+            "linked": {
+                "filter": getattr(device, "filter_entity", None),
+                "co2": device.co2.entity_id if device.co2.enabled else None,
+                "temperature": tank.temp_entity,
+            },
         }

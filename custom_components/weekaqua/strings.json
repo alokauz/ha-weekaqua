@@ -121,6 +121,9 @@
       },
       "last_water_change": {
         "name": "Last water change"
+      },
+      "tank": {
+        "name": "Tank"
       }
     },
     "binary_sensor": {
@@ -559,6 +562,130 @@
           "description": "The day of the recorded water change to remove."
         }
       }
+    },
+    "set_tank_info": {
+      "name": "Set tank details",
+      "description": "Changes the tank's details shown on the Week Aqua panel. Only the fields you give change; an empty value or 0 clears one.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "volume": {
+          "name": "Volume",
+          "description": "Water volume in litres. Water changes are also shown in litres."
+        },
+        "length": {
+          "name": "Length",
+          "description": "In cm."
+        },
+        "width": {
+          "name": "Width",
+          "description": "In cm."
+        },
+        "height": {
+          "name": "Height",
+          "description": "In cm."
+        },
+        "setup_date": {
+          "name": "Set up on",
+          "description": "When the tank was set up (shows its age)."
+        },
+        "substrate": {
+          "name": "Substrate",
+          "description": "E.g. aqua soil, sand."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Anything else: plants, fish, fertiliser."
+        }
+      }
+    },
+    "set_equipment": {
+      "name": "Set equipment",
+      "description": "Adds equipment to the tank's list, or changes the given fields of one (with its ID). An empty value or 0 clears a field.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "id": {
+          "name": "ID",
+          "description": "The equipment to change (from the Tank sensor's equipment attribute). Leave empty to add new equipment."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Required for new equipment."
+        },
+        "kind": {
+          "name": "Kind",
+          "description": "What it is (sets its icon)."
+        },
+        "model": {
+          "name": "Model",
+          "description": "Make and model."
+        },
+        "installed": {
+          "name": "Installed on",
+          "description": "When it was installed."
+        },
+        "entity": {
+          "name": "Linked entity",
+          "description": "Its switch or sensor in Home Assistant: the panel shows its live state."
+        },
+        "every_days": {
+          "name": "Service every",
+          "description": "Days between services (e.g. cleaning the filter); a reminder comes every morning when due. 0 = no reminder."
+        }
+      }
+    },
+    "remove_equipment": {
+      "name": "Remove equipment",
+      "description": "Removes equipment from the tank's list.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "id": {
+          "name": "ID",
+          "description": "The equipment to remove."
+        }
+      }
+    },
+    "equipment_serviced": {
+      "name": "Equipment serviced",
+      "description": "Records a service (e.g. filter cleaned) for the reminder.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "id": {
+          "name": "ID",
+          "description": "The equipment that was serviced."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The day of the service. Leave empty for today."
+        }
+      }
     }
   },
   "exceptions": {
@@ -591,6 +718,18 @@
     },
     "unknown_water_change": {
       "message": "There's no water change recorded on {date}."
+    },
+    "unknown_equipment": {
+      "message": "There's no equipment with the ID {id}."
+    },
+    "equipment_name_required": {
+      "message": "Give the equipment a name."
+    },
+    "equipment_full": {
+      "message": "The list already has {max} items."
+    },
+    "service_date": {
+      "message": "A service can't be recorded for {date}: choose today or an earlier date."
     }
   },
   "selector": {
@@ -668,6 +807,18 @@
         "form": "Edit the values here",
         "load": "Load it onto the light, to adjust it live on the device page",
         "save_light": "Save what the light shows now into it"
+      }
+    },
+    "equipment_kind": {
+      "options": {
+        "filter": "Filter",
+        "heater": "Heater",
+        "co2": "CO₂ system",
+        "light": "Light",
+        "pump": "Pump",
+        "air": "Air pump",
+        "sensor": "Sensor",
+        "other": "Other"
       }
     }
   }

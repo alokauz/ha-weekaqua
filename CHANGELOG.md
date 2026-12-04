@@ -2,6 +2,14 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0b8
+
+- **Tank & equipment** on the Week Aqua panel: the tank's volume, size, setup date (its age), substrate and notes, and a list of equipment (filter, heater, CO₂ system, pump…) with model and install date. **Edit tank details** and **Add equipment** fill them in; each item has Edit and Remove.
+- **Live status**: equipment linked to an entity shows its current state (on/off, temperature…); the filter, CO₂ plug and water temperature sensor set in Configure are shown too.
+- **Service reminders**: give equipment a service interval (e.g. clean the filter every 30 days) and press **Serviced** after each service. When it's due, the panel says so and a reminder comes every morning at 10:00 (and to your phone with Configure → Alerts).
+- With the tank's volume set, water changes also show litres.
+- New **Tank** sensor (the volume, with the details and equipment as attributes) and actions **`weekaqua.set_tank_info`**, **`weekaqua.set_equipment`**, **`weekaqua.remove_equipment`**, **`weekaqua.equipment_serviced`**.
+
 ## 0.13.0b7
 
 - **Water change history**: every water change is kept, with how much water was changed (%, optional). On the panel, **Record water change** asks for the date (today, or an earlier day to fill in past changes) and the amount (the last one used is filled in); **Recent water changes** lists them with Remove. The panel and **Last water change** show the average interval, the amount of the last change and how much was changed in the last 30 days (attributes `history`, `last_percent`, `average_interval`, `average_percent`, `count_30_days`, `percent_30_days`, `total`).

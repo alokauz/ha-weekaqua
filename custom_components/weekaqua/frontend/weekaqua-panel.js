@@ -41,7 +41,7 @@ const I18N = {
     co2_ready: "CO₂ ready", co2_off: "CO₂ off", co2_warming: "CO₂ warming up", co2_unavailable: "CO₂ plug unavailable",
     too_hot: "The water is {t} °C: the light is held at {dim} % until it's below {back} °C.",
     water_change: "Water change", water_never: "not recorded yet", water_days: "{n} days ago", water_today: "today",
-    water_due: "due", water_record: "Record water change", water_date: "Date", water_amount: "Amount (%)", water_avg: "every {n} days on average", water_30_pct: "{p}% changed in the last 30 days", water_30_count: "{n} in the last 30 days", water_history: "Recent water changes",
+    water_due: "due", water_record: "Record water change", water_date: "Date", water_amount: "Amount (%)", water_avg: "every {n} days on average", water_30_pct: "{p}% changed in the last 30 days", water_30_count: "{n} in the last 30 days", water_history: "Recent water changes", tank_title: "Tank & equipment", tank_volume: "Volume (L)", tank_size: "Size", tank_length: "Length (cm)", tank_width: "Width (cm)", tank_height: "Height (cm)", tank_setup: "Set up on", tank_substrate: "Substrate", tank_notes: "Notes", tank_edit: "Edit tank details", tank_empty: "Add the tank's volume, size and setup date, and its equipment.", age_days: "{n} days", age_months: "{n} mo", age_years: "{y} y {m} mo", equipment: "Equipment", eq_add: "Add equipment", eq_name: "Name", eq_kind: "Kind", eq_model: "Model", eq_installed: "Installed on", eq_entity: "Linked entity (shows its live state)", eq_every: "Service every (days, 0 = no reminder)", eq_serviced: "Serviced", eq_due: "service due", eq_ago: "serviced {n} days ago", eq_today: "serviced today", eq_installed_on: "installed {date}", live_status: "Live status", litres: "{n} L", kind_filter: "Filter", kind_heater: "Heater", kind_co2: "CO₂ system", kind_light: "Light", kind_pump: "Pump", kind_air: "Air pump", kind_sensor: "Sensor", kind_other: "Other", linked_filter: "Filter", linked_co2: "CO₂", linked_temperature: "Water",
     edit_schedule: "Edit schedule", add_step: "Add a step", save: "Save", cancel: "Cancel", edit: "Edit",
     remove: "Remove", sure: "Sure?", off_step: "Off", time: "Time", light: "Light", fade_min: "Fade (min)",
     every_day: "every day", sun_note: "Sun-based steps and days are changed under Configure → Schedule.",
@@ -84,7 +84,7 @@ const I18N = {
     co2_ready: "CO₂ готов", co2_off: "CO₂ выключен", co2_warming: "CO₂ набирается", co2_unavailable: "Розетка CO₂ недоступна",
     too_hot: "Вода {t} °C: свет удерживается на {dim} %, пока она не опустится ниже {back} °C.",
     water_change: "Подмена воды", water_never: "ещё не отмечена", water_days: "{n} дн. назад", water_today: "сегодня",
-    water_due: "пора", water_record: "Отметить подмену воды", water_date: "Дата", water_amount: "Объём (%)", water_avg: "в среднем раз в {n} дн.", water_30_pct: "{p}% заменено за последние 30 дней", water_30_count: "{n} за последние 30 дней", water_history: "Последние подмены воды",
+    water_due: "пора", water_record: "Отметить подмену воды", water_date: "Дата", water_amount: "Объём (%)", water_avg: "в среднем раз в {n} дн.", water_30_pct: "{p}% заменено за последние 30 дней", water_30_count: "{n} за последние 30 дней", water_history: "Последние подмены воды", tank_title: "Аквариум и оборудование", tank_volume: "Объём (л)", tank_size: "Размер", tank_length: "Длина (см)", tank_width: "Ширина (см)", tank_height: "Высота (см)", tank_setup: "Запущен", tank_substrate: "Грунт", tank_notes: "Заметки", tank_edit: "Изменить данные аквариума", tank_empty: "Добавьте объём, размер и дату запуска аквариума, а также его оборудование.", age_days: "{n} дн.", age_months: "{n} мес.", age_years: "{y} г. {m} мес.", equipment: "Оборудование", eq_add: "Добавить оборудование", eq_name: "Название", eq_kind: "Тип", eq_model: "Модель", eq_installed: "Установлено", eq_entity: "Связанный объект (показывает текущее состояние)", eq_every: "Обслуживание каждые (дней, 0 = без напоминаний)", eq_serviced: "Обслужено", eq_due: "пора обслужить", eq_ago: "обслужено {n} дн. назад", eq_today: "обслужено сегодня", eq_installed_on: "установлено {date}", live_status: "Текущее состояние", litres: "{n} л", kind_filter: "Фильтр", kind_heater: "Нагреватель", kind_co2: "Система CO₂", kind_light: "Светильник", kind_pump: "Помпа", kind_air: "Компрессор", kind_sensor: "Датчик", kind_other: "Другое", linked_filter: "Фильтр", linked_co2: "CO₂", linked_temperature: "Вода",
     edit_schedule: "Изменить расписание", add_step: "Добавить шаг", save: "Сохранить", cancel: "Отмена", edit: "Изменить",
     remove: "Удалить", sure: "Точно?", off_step: "Выкл", time: "Время", light: "Свет", fade_min: "Переход (мин)",
     every_day: "каждый день", sun_note: "Шаги по солнцу и дни меняются в «Настроить» → «Расписание».",
@@ -93,8 +93,8 @@ const I18N = {
     not_found: "Светильник Week Aqua не найден. Интеграция настроена?",
     timeline_label: "Расписание на день", siesta: "сиеста",
   },
-  de: { brand: "AQUARIENBELEUCHTUNG", connected: "Verbunden", disconnected: "Verbindung nicht verfügbar", unavailable: "Nicht verfügbar", fading: "Überblendung", light_on: "Licht an", lights_off: "Licht aus", output: "{v}% Leistung", turn_on: "Licht einschalten", turn_off: "Licht ausschalten", offline_warning: "Die Lampe ist nicht verbunden. Die Bedienelemente sind nicht verfügbar; Zeitplanangaben sind möglicherweise veraltet.", up_next: "Als Nächstes", schedule_paused: "Zeitplan pausiert", no_step: "Kein geplanter Schritt vorhanden", step_channels: "Kanäle des Schritts", scheduled_spectrum: "Geplantes Spektrum", brightness: "Helligkeit", output_short: "Leistung", step_unavailable: "Kanaldaten des Schritts sind nicht verfügbar.", schedule: "Zeitplan", photo: "Foto", maintenance: "Wartung", feeding: "Füttern", active: "Aktiv", off: "Aus", stops_co2: "Aus stoppt auch CO₂", resume_schedule: "Zeitplan fortsetzen", acclimation_day: "Eingewöhnung · Tag {day} · Stufe {stage} von {stages}", next_change: "Nächste Änderung {date}", fph_title: "Volllaststunden · Eingewöhnung", planned_now: "h / Tag aktuell geplant", day_stage: "Tag {day} · {stage} · Ende {finish}", paused: "Pausiert", running: "Läuft", stage: "Stufe {n}", current: "AKTUELL", stage_tip: "Stufe {n}: {h} Volllaststunden/Tag · {what}", current_plan: "aktueller Plan", estimate: "Schätzung", today_accumulated: "Heute erreicht", fph_note: "Türkis = der Plan der Integration für heute. Andere Stufen (≈) sind Schätzungen aus Helligkeit und Beleuchtungsdauer der jeweiligen Stufe, ausgerichtet an der heutigen Kurve.<br>1 Volllaststunde = 1 Stunde bei 100 % Leistung oder 2 Stunden bei 50 %. Das ist relative Leistung, nicht PAR/DLI. Die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", todays_light: "Licht heute", accumulated: "{a} h erreicht · {p} h bisher geplant", comparison_unavailable: "Vergleich nicht verfügbar", plan_unavailable: "Lichtplan nicht verfügbar", now: "Jetzt", full_day_plan: "Plan für den ganzen Tag {h} h · {from}–{until}", plan_note: "Relative Volllaststunden, kein gemessenes PAR/DLI. Prognose der Integration; die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", current_label: "Aktuell", next_label: "Nächster", in_time: "{h} h {m} min", adjust: "Eingewöhnung anpassen", finish: "Ende {date}", pause_acc: "Eingewöhnung pausieren", resume_acc: "Eingewöhnung fortsetzen", days_to_move: "Tage verschieben", advance: "{n} Tage vor", go_back: "{n} Tage zurück", finish_or_today: "Ende {date}, oder heute, wenn sie damit abgeschlossen ist", finish_stops: "Ende {date} · hält bei Tag 1", move_note: "Verschiebt deinen aktuellen Tag und das Enddatum gemeinsam. Die Helligkeit folgt den eingestellten Stufen. Pausieren hält die aktuelle Stufe und zählt keine Tage weiter.", moved_forward: "Eingewöhnung um {n} Tag(e) vorgezogen.", moved_back: "Eingewöhnung um {n} Tag(e) zurückgesetzt.", choose_days: "Wähle 1–60 ganze Tage.", back_to_schedule: "Zurück zum Zeitplan", troubleshooting: "Verbindung & Fehlerbehebung", last_delivered: "Letzter zugestellter Schreibvorgang: {t}", latest_attempt: "Letzter Versuch: {r} · Fehler {f} · Wiederholungen {x}", delivered_note: "Zugestellt heißt, das Schreiben über Bluetooth hat geklappt; die Lampe kann nicht bestätigen, dass sie es übernommen hat.", resend: "Zustand erneut senden", sync: "Uhr synchronisieren", co2_ready: "CO₂ bereit", co2_off: "CO₂ aus", co2_warming: "CO₂ läuft an", co2_unavailable: "CO₂-Steckdose nicht verfügbar", too_hot: "Das Wasser hat {t} °C: Die Lampe wird auf {dim} % gehalten, bis es unter {back} °C liegt.", water_change: "Wasserwechsel", water_never: "noch nicht erfasst", water_days: "vor {n} Tagen", water_today: "heute", water_due: "fällig", water_record: "Wasserwechsel erfassen", water_date: "Datum", water_amount: "Menge (%)", water_avg: "im Schnitt alle {n} Tage", water_30_pct: "{p}% in den letzten 30 Tagen gewechselt", water_30_count: "{n} in den letzten 30 Tagen", water_history: "Letzte Wasserwechsel", edit_schedule: "Zeitplan bearbeiten", add_step: "Schritt hinzufügen", save: "Speichern", cancel: "Abbrechen", edit: "Bearbeiten", remove: "Entfernen", sure: "Sicher?", off_step: "Aus", time: "Uhrzeit", light: "Licht", fade_min: "Überblendung (min)", every_day: "jeden Tag", sun_note: "Sonnenbasierte Schritte und Tage änderst du unter Konfigurieren → Zeitplan.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektrum & manuelle Steuerung", choose_preset: "Preset wählen…", fan: "Lüfter", manual_note: "Manuelle Änderungen gelten bis zum nächsten Schritt des Zeitplans. Mit Zurück zum Zeitplan kehrst du sofort zu ihm zurück.", not_found: "Keine Week Aqua Lampe gefunden. Ist die Integration eingerichtet?", timeline_label: "Tageszeitplan", siesta: "Siesta" },
-  uz: { brand: "AKVARIUM YORITISHI", connected: "Ulangan", disconnected: "Ulanish mavjud emas", unavailable: "Mavjud emas", fading: "Silliq oʻtish", light_on: "Chiroq yoniq", lights_off: "Chiroq oʻchiq", output: "{v}% quvvat", turn_on: "Chiroqni yoqish", turn_off: "Chiroqni oʻchirish", offline_warning: "Chiroq ulanmagan. Boshqaruv mavjud emas; jadval maʼlumotlari eskirgan boʻlishi mumkin.", up_next: "Keyingisi", schedule_paused: "Jadval pauzada", no_step: "Rejalashtirilgan qadam yoʻq", step_channels: "Qadam kanallari", scheduled_spectrum: "Rejalashtirilgan spektr", brightness: "Yorqinlik", output_short: "Quvvat", step_unavailable: "Qadam kanallari maʼlumotlari mavjud emas.", schedule: "Jadval", photo: "Foto", maintenance: "Texnik xizmat", feeding: "Oziqlantirish", active: "Faol", off: "Oʻchiq", stops_co2: "Oʻchirish CO₂ ni ham toʻxtatadi", resume_schedule: "Jadvalni davom ettirish", acclimation_day: "Moslashtirish · {day}-kun · {stage}/{stages}-pogʻona", next_change: "Keyingi oʻzgarish: {date}", fph_title: "Toʻliq quvvat soatlari · moslashtirish", planned_now: "h / kun hozir rejalashtirilgan", day_stage: "{day}-kun · {stage} · Tugash: {finish}", paused: "Pauzada", running: "Ishlamoqda", stage: "{n}-pogʻona", current: "JORIY", stage_tip: "{n}-pogʻona: kuniga {h} toʻliq quvvat soati · {what}", current_plan: "joriy reja", estimate: "taxmin", today_accumulated: "Bugun toʻplangan", fph_note: "Feruza rang = integratsiyaning bugungi rejasi. Boshqa pogʻonalar (≈) har bir pogʻonaning yorqinligi va yorugʻlik davridan bugungi egri chiziqqa tayanib hisoblangan taxminlar.<br>1 toʻliq quvvat soati = 100% quvvatda 1 soat yoki 50% da 2 soat. Bu nisbiy quvvat, PAR/DLI emas. CO₂ zaxira rejimi hisobga olinmagan.", todays_light: "Bugungi yorugʻlik", accumulated: "{a} h toʻplandi · hozirgacha {p} h rejalashtirilgan", comparison_unavailable: "Taqqoslash mavjud emas", plan_unavailable: "Yorugʻlik rejasi mavjud emas", now: "Hozir", full_day_plan: "Kunlik reja {h} h · {from}–{until}", plan_note: "Nisbiy toʻliq quvvat soatlari, oʻlchangan PAR/DLI emas. Prognozni integratsiya beradi; CO₂ zaxira rejimi hisobga olinmagan.", current_label: "Joriy", next_label: "Keyingi", in_time: "{h} h {m} min", adjust: "Moslashtirishni sozlash", finish: "Tugash: {date}", pause_acc: "Moslashtirishni pauza qilish", resume_acc: "Moslashtirishni davom ettirish", days_to_move: "Surish uchun kunlar", advance: "{n} kun oldinga", go_back: "{n} kun orqaga", finish_or_today: "Tugash: {date} yoki agar shu bilan yakunlansa, bugun", finish_stops: "Tugash: {date} · 1-kunda toʻxtaydi", move_note: "Joriy kun va tugash sanasini birga suradi. Yorqinlik sozlangan pogʻonalarga amal qiladi. Pauza joriy darajani saqlaydi va kunlarni sanashni toʻxtatadi.", moved_forward: "Moslashtirish {n} kun oldinga surildi.", moved_back: "Moslashtirish {n} kun orqaga surildi.", choose_days: "1–60 butun kun tanlang.", back_to_schedule: "Jadvalga qaytish", troubleshooting: "Ulanish va muammolarni bartaraf etish", last_delivered: "Oxirgi yetkazilgan yozish: {t}", latest_attempt: "Oxirgi urinish: {r} · Xatolar {f} · Qayta urinishlar {x}", delivered_note: "Yetkazildi — Bluetooth orqali yozish muvaffaqiyatli boʻldi degani; chiroq uni qoʻllaganini tasdiqlay olmaydi.", resend: "Holatni qayta yuborish", sync: "Soatni sinxronlash", co2_ready: "CO₂ tayyor", co2_off: "CO₂ oʻchiq", co2_warming: "CO₂ tayyorlanmoqda", co2_unavailable: "CO₂ rozetkasi mavjud emas", too_hot: "Suv harorati {t} °C: u {back} °C dan pastga tushmaguncha chiroq {dim} % da ushlab turiladi.", water_change: "Suv almashtirish", water_never: "hali qayd etilmagan", water_days: "{n} kun oldin", water_today: "bugun", water_due: "vaqti keldi", water_record: "Suv almashtirishni qayd etish", water_date: "Sana", water_amount: "Hajm (%)", water_avg: "oʻrtacha har {n} kunda", water_30_pct: "soʻnggi 30 kunda {p}% almashtirildi", water_30_count: "soʻnggi 30 kunda {n} marta", water_history: "Soʻnggi suv almashtirishlar", edit_schedule: "Jadvalni tahrirlash", add_step: "Qadam qoʻshish", save: "Saqlash", cancel: "Bekor qilish", edit: "Tahrirlash", remove: "Oʻchirib tashlash", sure: "Ishonchingiz komilmi?", off_step: "Oʻchirish", time: "Vaqt", light: "Yorugʻlik", fade_min: "Silliq oʻtish (min)", every_day: "har kuni", sun_note: "Quyoshga bogʻliq qadamlar va kunlar Sozlash → Jadval boʻlimida oʻzgartiriladi.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektr va qoʻlda boshqarish", choose_preset: "Andozani tanlang…", fan: "Ventilyator", manual_note: "Qoʻlda qilingan oʻzgarishlar jadvalning keyingi qadamigacha amal qiladi. Hozir jadvalga qaytish uchun Jadvalga qaytish tugmasidan foydalaning.", not_found: "Week Aqua chirogʻi topilmadi. Integratsiya sozlanganmi?", timeline_label: "Kunlik jadval", siesta: "siyesta" }
+  de: { brand: "AQUARIENBELEUCHTUNG", connected: "Verbunden", disconnected: "Verbindung nicht verfügbar", unavailable: "Nicht verfügbar", fading: "Überblendung", light_on: "Licht an", lights_off: "Licht aus", output: "{v}% Leistung", turn_on: "Licht einschalten", turn_off: "Licht ausschalten", offline_warning: "Die Lampe ist nicht verbunden. Die Bedienelemente sind nicht verfügbar; Zeitplanangaben sind möglicherweise veraltet.", up_next: "Als Nächstes", schedule_paused: "Zeitplan pausiert", no_step: "Kein geplanter Schritt vorhanden", step_channels: "Kanäle des Schritts", scheduled_spectrum: "Geplantes Spektrum", brightness: "Helligkeit", output_short: "Leistung", step_unavailable: "Kanaldaten des Schritts sind nicht verfügbar.", schedule: "Zeitplan", photo: "Foto", maintenance: "Wartung", feeding: "Füttern", active: "Aktiv", off: "Aus", stops_co2: "Aus stoppt auch CO₂", resume_schedule: "Zeitplan fortsetzen", acclimation_day: "Eingewöhnung · Tag {day} · Stufe {stage} von {stages}", next_change: "Nächste Änderung {date}", fph_title: "Volllaststunden · Eingewöhnung", planned_now: "h / Tag aktuell geplant", day_stage: "Tag {day} · {stage} · Ende {finish}", paused: "Pausiert", running: "Läuft", stage: "Stufe {n}", current: "AKTUELL", stage_tip: "Stufe {n}: {h} Volllaststunden/Tag · {what}", current_plan: "aktueller Plan", estimate: "Schätzung", today_accumulated: "Heute erreicht", fph_note: "Türkis = der Plan der Integration für heute. Andere Stufen (≈) sind Schätzungen aus Helligkeit und Beleuchtungsdauer der jeweiligen Stufe, ausgerichtet an der heutigen Kurve.<br>1 Volllaststunde = 1 Stunde bei 100 % Leistung oder 2 Stunden bei 50 %. Das ist relative Leistung, nicht PAR/DLI. Die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", todays_light: "Licht heute", accumulated: "{a} h erreicht · {p} h bisher geplant", comparison_unavailable: "Vergleich nicht verfügbar", plan_unavailable: "Lichtplan nicht verfügbar", now: "Jetzt", full_day_plan: "Plan für den ganzen Tag {h} h · {from}–{until}", plan_note: "Relative Volllaststunden, kein gemessenes PAR/DLI. Prognose der Integration; die CO₂-Ersatzhelligkeit ist nicht berücksichtigt.", current_label: "Aktuell", next_label: "Nächster", in_time: "{h} h {m} min", adjust: "Eingewöhnung anpassen", finish: "Ende {date}", pause_acc: "Eingewöhnung pausieren", resume_acc: "Eingewöhnung fortsetzen", days_to_move: "Tage verschieben", advance: "{n} Tage vor", go_back: "{n} Tage zurück", finish_or_today: "Ende {date}, oder heute, wenn sie damit abgeschlossen ist", finish_stops: "Ende {date} · hält bei Tag 1", move_note: "Verschiebt deinen aktuellen Tag und das Enddatum gemeinsam. Die Helligkeit folgt den eingestellten Stufen. Pausieren hält die aktuelle Stufe und zählt keine Tage weiter.", moved_forward: "Eingewöhnung um {n} Tag(e) vorgezogen.", moved_back: "Eingewöhnung um {n} Tag(e) zurückgesetzt.", choose_days: "Wähle 1–60 ganze Tage.", back_to_schedule: "Zurück zum Zeitplan", troubleshooting: "Verbindung & Fehlerbehebung", last_delivered: "Letzter zugestellter Schreibvorgang: {t}", latest_attempt: "Letzter Versuch: {r} · Fehler {f} · Wiederholungen {x}", delivered_note: "Zugestellt heißt, das Schreiben über Bluetooth hat geklappt; die Lampe kann nicht bestätigen, dass sie es übernommen hat.", resend: "Zustand erneut senden", sync: "Uhr synchronisieren", co2_ready: "CO₂ bereit", co2_off: "CO₂ aus", co2_warming: "CO₂ läuft an", co2_unavailable: "CO₂-Steckdose nicht verfügbar", too_hot: "Das Wasser hat {t} °C: Die Lampe wird auf {dim} % gehalten, bis es unter {back} °C liegt.", water_change: "Wasserwechsel", water_never: "noch nicht erfasst", water_days: "vor {n} Tagen", water_today: "heute", water_due: "fällig", water_record: "Wasserwechsel erfassen", water_date: "Datum", water_amount: "Menge (%)", water_avg: "im Schnitt alle {n} Tage", water_30_pct: "{p}% in den letzten 30 Tagen gewechselt", water_30_count: "{n} in den letzten 30 Tagen", water_history: "Letzte Wasserwechsel", tank_title: "Aquarium & Technik", tank_volume: "Volumen (L)", tank_size: "Größe", tank_length: "Länge (cm)", tank_width: "Breite (cm)", tank_height: "Höhe (cm)", tank_setup: "Eingerichtet am", tank_substrate: "Bodengrund", tank_notes: "Notizen", tank_edit: "Aquariumdaten bearbeiten", tank_empty: "Trage Volumen, Größe und Einrichtungsdatum des Aquariums sowie seine Technik ein.", age_days: "{n} Tage", age_months: "{n} Mon.", age_years: "{y} J. {m} Mon.", equipment: "Technik", eq_add: "Technik hinzufügen", eq_name: "Name", eq_kind: "Art", eq_model: "Modell", eq_installed: "Installiert am", eq_entity: "Verknüpfte Entität (zeigt ihren aktuellen Zustand)", eq_every: "Wartung alle (Tage, 0 = keine Erinnerung)", eq_serviced: "Gewartet", eq_due: "Wartung fällig", eq_ago: "vor {n} Tagen gewartet", eq_today: "heute gewartet", eq_installed_on: "installiert {date}", live_status: "Aktueller Zustand", litres: "{n} L", kind_filter: "Filter", kind_heater: "Heizer", kind_co2: "CO₂-Anlage", kind_light: "Beleuchtung", kind_pump: "Pumpe", kind_air: "Luftpumpe", kind_sensor: "Sensor", kind_other: "Sonstiges", linked_filter: "Filter", linked_co2: "CO₂", linked_temperature: "Wasser", edit_schedule: "Zeitplan bearbeiten", add_step: "Schritt hinzufügen", save: "Speichern", cancel: "Abbrechen", edit: "Bearbeiten", remove: "Entfernen", sure: "Sicher?", off_step: "Aus", time: "Uhrzeit", light: "Licht", fade_min: "Überblendung (min)", every_day: "jeden Tag", sun_note: "Sonnenbasierte Schritte und Tage änderst du unter Konfigurieren → Zeitplan.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektrum & manuelle Steuerung", choose_preset: "Preset wählen…", fan: "Lüfter", manual_note: "Manuelle Änderungen gelten bis zum nächsten Schritt des Zeitplans. Mit Zurück zum Zeitplan kehrst du sofort zu ihm zurück.", not_found: "Keine Week Aqua Lampe gefunden. Ist die Integration eingerichtet?", timeline_label: "Tageszeitplan", siesta: "Siesta" },
+  uz: { brand: "AKVARIUM YORITISHI", connected: "Ulangan", disconnected: "Ulanish mavjud emas", unavailable: "Mavjud emas", fading: "Silliq oʻtish", light_on: "Chiroq yoniq", lights_off: "Chiroq oʻchiq", output: "{v}% quvvat", turn_on: "Chiroqni yoqish", turn_off: "Chiroqni oʻchirish", offline_warning: "Chiroq ulanmagan. Boshqaruv mavjud emas; jadval maʼlumotlari eskirgan boʻlishi mumkin.", up_next: "Keyingisi", schedule_paused: "Jadval pauzada", no_step: "Rejalashtirilgan qadam yoʻq", step_channels: "Qadam kanallari", scheduled_spectrum: "Rejalashtirilgan spektr", brightness: "Yorqinlik", output_short: "Quvvat", step_unavailable: "Qadam kanallari maʼlumotlari mavjud emas.", schedule: "Jadval", photo: "Foto", maintenance: "Texnik xizmat", feeding: "Oziqlantirish", active: "Faol", off: "Oʻchiq", stops_co2: "Oʻchirish CO₂ ni ham toʻxtatadi", resume_schedule: "Jadvalni davom ettirish", acclimation_day: "Moslashtirish · {day}-kun · {stage}/{stages}-pogʻona", next_change: "Keyingi oʻzgarish: {date}", fph_title: "Toʻliq quvvat soatlari · moslashtirish", planned_now: "h / kun hozir rejalashtirilgan", day_stage: "{day}-kun · {stage} · Tugash: {finish}", paused: "Pauzada", running: "Ishlamoqda", stage: "{n}-pogʻona", current: "JORIY", stage_tip: "{n}-pogʻona: kuniga {h} toʻliq quvvat soati · {what}", current_plan: "joriy reja", estimate: "taxmin", today_accumulated: "Bugun toʻplangan", fph_note: "Feruza rang = integratsiyaning bugungi rejasi. Boshqa pogʻonalar (≈) har bir pogʻonaning yorqinligi va yorugʻlik davridan bugungi egri chiziqqa tayanib hisoblangan taxminlar.<br>1 toʻliq quvvat soati = 100% quvvatda 1 soat yoki 50% da 2 soat. Bu nisbiy quvvat, PAR/DLI emas. CO₂ zaxira rejimi hisobga olinmagan.", todays_light: "Bugungi yorugʻlik", accumulated: "{a} h toʻplandi · hozirgacha {p} h rejalashtirilgan", comparison_unavailable: "Taqqoslash mavjud emas", plan_unavailable: "Yorugʻlik rejasi mavjud emas", now: "Hozir", full_day_plan: "Kunlik reja {h} h · {from}–{until}", plan_note: "Nisbiy toʻliq quvvat soatlari, oʻlchangan PAR/DLI emas. Prognozni integratsiya beradi; CO₂ zaxira rejimi hisobga olinmagan.", current_label: "Joriy", next_label: "Keyingi", in_time: "{h} h {m} min", adjust: "Moslashtirishni sozlash", finish: "Tugash: {date}", pause_acc: "Moslashtirishni pauza qilish", resume_acc: "Moslashtirishni davom ettirish", days_to_move: "Surish uchun kunlar", advance: "{n} kun oldinga", go_back: "{n} kun orqaga", finish_or_today: "Tugash: {date} yoki agar shu bilan yakunlansa, bugun", finish_stops: "Tugash: {date} · 1-kunda toʻxtaydi", move_note: "Joriy kun va tugash sanasini birga suradi. Yorqinlik sozlangan pogʻonalarga amal qiladi. Pauza joriy darajani saqlaydi va kunlarni sanashni toʻxtatadi.", moved_forward: "Moslashtirish {n} kun oldinga surildi.", moved_back: "Moslashtirish {n} kun orqaga surildi.", choose_days: "1–60 butun kun tanlang.", back_to_schedule: "Jadvalga qaytish", troubleshooting: "Ulanish va muammolarni bartaraf etish", last_delivered: "Oxirgi yetkazilgan yozish: {t}", latest_attempt: "Oxirgi urinish: {r} · Xatolar {f} · Qayta urinishlar {x}", delivered_note: "Yetkazildi — Bluetooth orqali yozish muvaffaqiyatli boʻldi degani; chiroq uni qoʻllaganini tasdiqlay olmaydi.", resend: "Holatni qayta yuborish", sync: "Soatni sinxronlash", co2_ready: "CO₂ tayyor", co2_off: "CO₂ oʻchiq", co2_warming: "CO₂ tayyorlanmoqda", co2_unavailable: "CO₂ rozetkasi mavjud emas", too_hot: "Suv harorati {t} °C: u {back} °C dan pastga tushmaguncha chiroq {dim} % da ushlab turiladi.", water_change: "Suv almashtirish", water_never: "hali qayd etilmagan", water_days: "{n} kun oldin", water_today: "bugun", water_due: "vaqti keldi", water_record: "Suv almashtirishni qayd etish", water_date: "Sana", water_amount: "Hajm (%)", water_avg: "oʻrtacha har {n} kunda", water_30_pct: "soʻnggi 30 kunda {p}% almashtirildi", water_30_count: "soʻnggi 30 kunda {n} marta", water_history: "Soʻnggi suv almashtirishlar", tank_title: "Akvarium va jihozlar", tank_volume: "Hajm (L)", tank_size: "Oʻlcham", tank_length: "Uzunlik (sm)", tank_width: "Kenglik (sm)", tank_height: "Balandlik (sm)", tank_setup: "Ishga tushirilgan", tank_substrate: "Grunt", tank_notes: "Eslatmalar", tank_edit: "Akvarium maʼlumotlarini tahrirlash", tank_empty: "Akvariumning hajmi, oʻlchami, ishga tushirilgan sanasi va jihozlarini qoʻshing.", age_days: "{n} kun", age_months: "{n} oy", age_years: "{y} yil {m} oy", equipment: "Jihozlar", eq_add: "Jihoz qoʻshish", eq_name: "Nomi", eq_kind: "Turi", eq_model: "Model", eq_installed: "Oʻrnatilgan sana", eq_entity: "Bogʻlangan obyekt (joriy holatini koʻrsatadi)", eq_every: "Xizmat har (kun, 0 = eslatmasiz)", eq_serviced: "Xizmat koʻrsatildi", eq_due: "xizmat vaqti keldi", eq_ago: "{n} kun oldin xizmat koʻrsatilgan", eq_today: "bugun xizmat koʻrsatilgan", eq_installed_on: "{date} da oʻrnatilgan", live_status: "Joriy holat", litres: "{n} L", kind_filter: "Filtr", kind_heater: "Isitgich", kind_co2: "CO₂ tizimi", kind_light: "Chiroq", kind_pump: "Nasos", kind_air: "Kompressor", kind_sensor: "Sensor", kind_other: "Boshqa", linked_filter: "Filtr", linked_co2: "CO₂", linked_temperature: "Suv", edit_schedule: "Jadvalni tahrirlash", add_step: "Qadam qoʻshish", save: "Saqlash", cancel: "Bekor qilish", edit: "Tahrirlash", remove: "Oʻchirib tashlash", sure: "Ishonchingiz komilmi?", off_step: "Oʻchirish", time: "Vaqt", light: "Yorugʻlik", fade_min: "Silliq oʻtish (min)", every_day: "har kuni", sun_note: "Quyoshga bogʻliq qadamlar va kunlar Sozlash → Jadval boʻlimida oʻzgartiriladi.", co2_schedule: "CO₂ {s}", spectrum_controls: "Spektr va qoʻlda boshqarish", choose_preset: "Andozani tanlang…", fan: "Ventilyator", manual_note: "Qoʻlda qilingan oʻzgarishlar jadvalning keyingi qadamigacha amal qiladi. Hozir jadvalga qaytish uchun Jadvalga qaytish tugmasidan foydalaning.", not_found: "Week Aqua chirogʻi topilmadi. Integratsiya sozlanganmi?", timeline_label: "Kunlik jadval", siesta: "siyesta" }
 };
 
 // [domain, translation key] of everything the card uses
@@ -109,11 +109,11 @@ const KEYS = {
   red: ["number", "channel_red"], green: ["number", "channel_green"], blue: ["number", "channel_blue"], uv: ["number", "channel_uv"],
   fan: ["number", "fan"], preset: ["select", "preset"],
   back_to_schedule: ["button", "back_to_schedule"], resend: ["button", "resend"], sync_clock: ["button", "sync_clock"],
-  water_too_hot: ["binary_sensor", "water_too_hot"], last_water_change: ["sensor", "last_water_change"],
+  water_too_hot: ["binary_sensor", "water_too_hot"], last_water_change: ["sensor", "last_water_change"], tank: ["sensor", "tank"],
   water_changed: ["button", "water_changed"],
 };
 
-const STYLE = ':host{display:block}*{box-sizing:border-box}ha-card{overflow:hidden;border-radius:20px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);box-shadow:var(--ha-card-box-shadow);border:1px solid var(--divider-color)}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled,input:disabled,select:disabled{cursor:default;opacity:.45}button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #55c6b2;outline-offset:3px}ha-icon{--mdc-icon-size:21px;display:inline-flex}.hero{padding:23px 23px 20px;background:linear-gradient(125deg,rgba(38,166,154,.15),rgba(57,116,157,.04));border-bottom:1px solid var(--divider-color)}.top,.line,.channel-label{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--secondary-text-color)}h2{margin:8px 0 7px;font-size:25px;letter-spacing:-.7px;font-weight:650}.subtitle,.muted{font-size:12px;color:var(--secondary-text-color);line-height:1.55}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#62bba2;margin-right:5px}.dot.offline{background:#ed9b63}.power{width:48px;height:48px;border-radius:50%;border:1px solid var(--divider-color);background:var(--card-background-color)}.power.active{background:#237d70;color:white;border-color:transparent}.hero-state{display:flex;align-items:center;gap:8px}.pill{font-size:11px;font-weight:600;padding:5px 9px;border-radius:7px;background:rgba(38,166,154,.12);color:var(--primary-text-color)}.body{padding:20px 23px}.section-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:var(--secondary-text-color)}.next{margin:7px 0 17px;font-size:14px;font-weight:600;line-height:1.5}.next time{color:#319f8b;font-variant-numeric:tabular-nums;margin-right:8px}.timeline{display:grid;gap:5px;margin:0 0 20px}.event{min-width:0;border-top:3px solid #67bcb0;padding-top:10px}.event.co2{border-color:#849cc8}.event.end{border-color:#869096}.event.siesta{border-color:#b9a36a}.event b{display:block;font-size:13px;font-variant-numeric:tabular-nums}.event span{display:block;font-size:11px;line-height:1.5;color:var(--secondary-text-color);margin-top:4px}.step-spectrum{margin:0 0 20px;padding:14px;border:1px solid var(--divider-color);border-radius:12px}.step-name{font-size:13px;font-weight:600;margin:8px 0 14px}.step-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.step-track{height:5px;border-radius:4px;background:var(--divider-color);margin-top:8px;overflow:hidden}.step-track div{height:100%;border-radius:4px;background:var(--channel)}.step-meta{font-size:11px;color:var(--secondary-text-color);line-height:1.6;margin-top:13px}.step-note{font-size:10px;color:var(--secondary-text-color);line-height:1.5;margin-top:5px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.control{border:1px solid var(--divider-color);border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px;font-size:12px;text-align:left}.control.active{background:rgba(38,166,154,.10);border-color:rgba(38,166,154,.38)}.control small{font-size:10px;color:var(--secondary-text-color);display:block;margin-top:3px}.notice{margin-top:15px;border-radius:11px;padding:11px 12px;background:rgba(111,167,99,.09);font-size:12px;line-height:1.6}.notice strong{font-weight:600}.stats{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:15px;font-size:11px;color:var(--secondary-text-color)}.stats span{display:flex;gap:5px;align-items:center}.stats ha-icon{--mdc-icon-size:15px}.expand{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--divider-color);background:transparent;padding:15px 23px;font-size:12px;text-align:left}.spectrum{padding:3px 23px 22px}.channel{margin-top:16px}.channel-label{font-size:12px}.channel-label span{border-left:3px solid var(--channel);padding-left:8px}.channel-label b{font-size:11px;font-weight:600;color:var(--secondary-text-color)}input[type=range]{width:100%;accent-color:var(--channel,#48ae9c);height:26px;margin:5px 0 0;cursor:pointer}select{width:100%;padding:11px;border:1px solid var(--divider-color);border-radius:9px;background:var(--card-background-color);color:var(--primary-text-color);margin-top:14px}.resume{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:15px;width:100%;padding:11px;background:#237d70;color:white;border:0;border-radius:10px;font-size:12px}.error{margin-top:12px;color:var(--error-color);font-size:12px}.warning{font-size:12px;line-height:1.6;padding:11px;border-radius:9px;background:rgba(224,153,65,.12);margin-bottom:15px}.brightness{margin:15px 0 0}.footer-note{font-size:11px;line-height:1.55;color:var(--secondary-text-color);margin-top:14px}.days{width:75px;margin:10px;padding:8px;background:var(--card-background-color);color:inherit;border:1px solid var(--divider-color);border-radius:7px}@media(max-width:360px){.hero,.body{padding:18px}.spectrum{padding:3px 18px 18px}.control{padding:10px}.event b{font-size:12px}.event span{font-size:10px}}';
+const STYLE = ':host{display:block}*{box-sizing:border-box}ha-card{overflow:hidden;border-radius:20px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);box-shadow:var(--ha-card-box-shadow);border:1px solid var(--divider-color)}button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled,input:disabled,select:disabled{cursor:default;opacity:.45}button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #55c6b2;outline-offset:3px}ha-icon{--mdc-icon-size:21px;display:inline-flex}.hero{padding:23px 23px 20px;background:linear-gradient(125deg,rgba(38,166,154,.15),rgba(57,116,157,.04));border-bottom:1px solid var(--divider-color)}.top,.line,.channel-label{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--secondary-text-color)}h2{margin:8px 0 7px;font-size:25px;letter-spacing:-.7px;font-weight:650}.subtitle,.muted{font-size:12px;color:var(--secondary-text-color);line-height:1.55}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#62bba2;margin-right:5px}.dot.offline{background:#ed9b63}.power{width:48px;height:48px;border-radius:50%;border:1px solid var(--divider-color);background:var(--card-background-color)}.power.active{background:#237d70;color:white;border-color:transparent}.hero-state{display:flex;align-items:center;gap:8px}.pill{font-size:11px;font-weight:600;padding:5px 9px;border-radius:7px;background:rgba(38,166,154,.12);color:var(--primary-text-color)}.body{padding:20px 23px}.section-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:var(--secondary-text-color)}.next{margin:7px 0 17px;font-size:14px;font-weight:600;line-height:1.5}.next time{color:#319f8b;font-variant-numeric:tabular-nums;margin-right:8px}.timeline{display:grid;gap:5px;margin:0 0 20px}.event{min-width:0;border-top:3px solid #67bcb0;padding-top:10px}.event.co2{border-color:#849cc8}.event.end{border-color:#869096}.event.siesta{border-color:#b9a36a}.event b{display:block;font-size:13px;font-variant-numeric:tabular-nums}.event span{display:block;font-size:11px;line-height:1.5;color:var(--secondary-text-color);margin-top:4px}.step-spectrum{margin:0 0 20px;padding:14px;border:1px solid var(--divider-color);border-radius:12px}.step-name{font-size:13px;font-weight:600;margin:8px 0 14px}.step-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.step-track{height:5px;border-radius:4px;background:var(--divider-color);margin-top:8px;overflow:hidden}.step-track div{height:100%;border-radius:4px;background:var(--channel)}.step-meta{font-size:11px;color:var(--secondary-text-color);line-height:1.6;margin-top:13px}.step-note{font-size:10px;color:var(--secondary-text-color);line-height:1.5;margin-top:5px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.control{border:1px solid var(--divider-color);border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px;font-size:12px;text-align:left}.control.active{background:rgba(38,166,154,.10);border-color:rgba(38,166,154,.38)}.control small{font-size:10px;color:var(--secondary-text-color);display:block;margin-top:3px}.notice{margin-top:15px;border-radius:11px;padding:11px 12px;background:rgba(111,167,99,.09);font-size:12px;line-height:1.6}.notice strong{font-weight:600}.stats{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:15px;font-size:11px;color:var(--secondary-text-color)}.stats span{display:flex;gap:5px;align-items:center}.stats ha-icon{--mdc-icon-size:15px}.expand{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--divider-color);background:transparent;padding:15px 23px;font-size:12px;text-align:left}.spectrum{padding:3px 23px 22px}.channel{margin-top:16px}.channel-label{font-size:12px}.channel-label span{border-left:3px solid var(--channel);padding-left:8px}.channel-label b{font-size:11px;font-weight:600;color:var(--secondary-text-color)}input[type=range]{width:100%;accent-color:var(--channel,#48ae9c);height:26px;margin:5px 0 0;cursor:pointer}select{width:100%;padding:11px;border:1px solid var(--divider-color);border-radius:9px;background:var(--card-background-color);color:var(--primary-text-color);margin-top:14px}.resume{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:15px;width:100%;padding:11px;background:#237d70;color:white;border:0;border-radius:10px;font-size:12px}.error{margin-top:12px;color:var(--error-color);font-size:12px}.warning{font-size:12px;line-height:1.6;padding:11px;border-radius:9px;background:rgba(224,153,65,.12);margin-bottom:15px}.brightness{margin:15px 0 0}.footer-note{font-size:11px;line-height:1.55;color:var(--secondary-text-color);margin-top:14px}.days{width:75px;margin:10px;padding:8px;background:var(--card-background-color);color:inherit;border:1px solid var(--divider-color);border-radius:7px}@media(max-width:360px){.hero,.body{padding:18px}.spectrum{padding:3px 18px 18px}.control{padding:10px}.event b{font-size:12px}.event span{font-size:10px}}';
 
 const COLORS = { red: "#ed6f7d", green: "#66cfa0", blue: "#78aaff", uv: "#b995ef", power: "#d5ac64" };
 
@@ -132,6 +132,10 @@ class WeekAquaPanel extends HTMLElement {
     this._waterForm = null;
     this._waterOpen = false;
     this._confirmWater = null;
+    this._tankOpen = false;
+    this._tankForm = null;
+    this._eqForm = null;
+    this._confirmEq = null;
     this._ids = {};
     this._seen = {};
     this.shadowRoot.addEventListener("click", (e) => this._click(e));
@@ -151,14 +155,14 @@ class WeekAquaPanel extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (hass.entities !== this._entitiesRef) this._resolve();
-    // Only redraw when one of our entities (or the CO₂ plug, or the language) changed
-    const ids = [...Object.values(this._ids), this._co2Plug()].filter(Boolean);
+    // Only redraw when one of our entities (or the CO₂ plug, linked equipment, or the language) changed
+    const ids = [...Object.values(this._ids), this._co2Plug(), ...this._live().map((l) => l.entity)].filter(Boolean);
     const lang = hass.locale?.language || hass.language;
     const changed = lang !== this._lang || ids.some((id) => hass.states[id] !== this._seen[id]);
     if (!changed) return;
     this._lang = lang;
     for (const id of ids) this._seen[id] = hass.states[id];
-    if (!this.shadowRoot.activeElement?.matches("input,select")) this._render();
+    if (!this.shadowRoot.activeElement?.matches("input,select,textarea")) this._render();
   }
 
   connectedCallback() {
@@ -281,6 +285,20 @@ class WeekAquaPanel extends HTMLElement {
     if (a === "water-open") { this._waterForm = this._waterForm ? null : this._newWaterForm(); this._render(); return; }
     if (a === "water-cancel") { this._waterForm = null; this._render(); return; }
     if (a === "water-save") return this._saveWater();
+    if (a === "tank-toggle") { this._tankOpen = !this._tankOpen; this._tankForm = null; this._eqForm = null; this._render(); return; }
+    if (a === "tank-edit") { this._tankForm = this._tankForm ? null : this._newTankForm(); this._eqForm = null; this._render(); return; }
+    if (a === "tank-cancel") { this._tankForm = null; this._render(); return; }
+    if (a === "tank-save") return this._saveTank();
+    if (a === "eq-add") { this._eqForm = this._eqForm ? null : { kind: "filter", every_days: "0" }; this._tankForm = null; this._render(); return; }
+    if (a === "eq-edit") { this._eqForm = this._eqFormFor(b.dataset.id); this._tankForm = null; this._render(); return; }
+    if (a === "eq-cancel") { this._eqForm = null; this._render(); return; }
+    if (a === "eq-save") return this._saveEquipment();
+    if (a === "eq-serviced") return this._call("weekaqua", "equipment_serviced", { device_id: this._device, id: b.dataset.id });
+    if (a === "eq-remove") {
+      if (this._confirmEq !== b.dataset.id) { this._confirmEq = b.dataset.id; this._render(); return; }
+      this._confirmEq = null;
+      return this._call("weekaqua", "remove_equipment", { device_id: this._device, id: b.dataset.id });
+    }
     if (a === "water-history") { this._waterOpen = !this._waterOpen; this._render(); return; }
     if (a === "water-remove") {
       if (this._confirmWater !== b.dataset.date) { this._confirmWater = b.dataset.date; this._render(); return; }
@@ -310,6 +328,8 @@ class WeekAquaPanel extends HTMLElement {
     if (el.hasAttribute("data-days")) { this._days = el.value; this._render(); return; }
     if (el.dataset.form && this._form) { this._form[el.dataset.form] = el.value; return; }
     if (el.dataset.wform && this._waterForm) { this._waterForm[el.dataset.wform] = el.value; return; }
+    if (el.dataset.tform && this._tankForm) { this._tankForm[el.dataset.tform] = el.value; return; }
+    if (el.dataset.eform && this._eqForm) { this._eqForm[el.dataset.eform] = el.value; return; }
     if (el.dataset.number) this._callEntity("number", "set_value", el.dataset.number, { value: Number(el.value) });
     if (el.dataset.brightness) this._callEntity("light", "turn_on", "light", { brightness_pct: Number(el.value) });
     if (el.dataset.preset && el.value) this._callEntity("select", "select_option", "preset", { option: el.value });
@@ -487,7 +507,7 @@ class WeekAquaPanel extends HTMLElement {
     if (a.percent_30_days) stats.push(this._t("water_30_pct", { p: a.percent_30_days }));
     else if (a.count_30_days) stats.push(this._t("water_30_count", { n: a.count_30_days }));
     let html = '<div class="notice"><div class="line"><strong>' + this._icon("water-sync") + " " + E(this._t("water_change")) + "</strong>" +
-      "<span>" + E(when) + (a.last_percent != null && days != null ? " · " + E(a.last_percent) + "%" : "") + (a.due ? " · " + E(this._t("water_due")) : "") + "</span></div>" +
+      "<span>" + E(when) + (a.last_percent != null && days != null ? " · " + E(a.last_percent) + "%" + E(this._litres(a.last_percent)) : "") + (a.due ? " · " + E(this._t("water_due")) : "") + "</span></div>" +
       (stats.length ? '<div class="muted">' + E(stats.join(" · ")) + "</div>" : "");
     const f = this._waterForm;
     if (f) {
@@ -509,12 +529,165 @@ class WeekAquaPanel extends HTMLElement {
         html += history.map((h) => {
           const sure = this._confirmWater === h.date;
           return '<div class="line" style="padding:6px 0;border-bottom:1px solid var(--divider-color)"><span>' + E(this._day(h.date)) +
-            (h.percent != null ? " · " + E(h.percent) + "%" : "") + '</span><button class="control" style="display:inline-flex;padding:6px 10px" data-action="water-remove" data-date="' +
+            (h.percent != null ? " · " + E(h.percent) + "%" + E(this._litres(h.percent)) : "") + '</span><button class="control" style="display:inline-flex;padding:6px 10px" data-action="water-remove" data-date="' +
             E(h.date) + '" ' + busy + ">" + E(this._t(sure ? "sure" : "remove")) + "</button></div>";
         }).join("");
       }
     }
     return html + "</div>";
+  }
+
+  _litres(percent) {
+    const volume = Number(this._state("tank"));
+    if (!Number.isFinite(volume) || volume <= 0 || percent == null) return "";
+    return " (" + this._t("litres", { n: Math.round(volume * Number(percent) / 100) }) + ")";
+  }
+
+  _age(days) {
+    if (days == null) return "";
+    if (days < 61) return this._t("age_days", { n: days });
+    const months = Math.floor(days / 30.44);
+    return months < 12 ? this._t("age_months", { n: months }) : this._t("age_years", { y: Math.floor(months / 12), m: months % 12 });
+  }
+
+  // Equipment with a linked entity, plus the filter / CO₂ plug / water sensor set in Configure (unless listed already)
+  _live() {
+    const a = this._attr("tank");
+    const eq = Array.isArray(a.equipment) ? a.equipment : [];
+    const live = eq.filter((e) => e.entity).map((e) => ({ entity: e.entity, name: e.name, kind: e.kind || "other" }));
+    const linked = a.linked || {};
+    for (const [key, kind] of [["filter", "filter"], ["co2", "co2"], ["temperature", "sensor"]]) {
+      if (linked[key] && !live.some((l) => l.entity === linked[key])) live.push({ entity: linked[key], name: this._t("linked_" + key), kind });
+    }
+    return live;
+  }
+
+  _liveValue(id) {
+    const st = this._hass.states[id];
+    if (!st) return "—";
+    try {
+      if (typeof this._hass.formatEntityState === "function") return this._hass.formatEntityState(st);
+    } catch (e) { /* fall back below */ }
+    const unit = st.attributes?.unit_of_measurement;
+    return st.state + (unit ? " " + unit : "");
+  }
+
+  _kindIcon(kind) {
+    return { filter: "air-filter", heater: "heating-coil", co2: "molecule-co2", light: "lightbulb-outline", pump: "pump",
+      air: "chart-bubble", sensor: "thermometer", other: "cog-outline" }[kind] || "cog-outline";
+  }
+
+  _newTankForm() {
+    const a = this._attr("tank");
+    const v = (x) => (x == null ? "" : String(x));
+    return { volume: v(this._valid("tank") ? this._state("tank") : ""), length: v(a.length), width: v(a.width), height: v(a.height),
+      setup_date: v(a.setup_date), substrate: v(a.substrate), notes: v(a.notes) };
+  }
+
+  async _saveTank() {
+    const f = this._tankForm;
+    if (!f) return;
+    const n = (x) => { const v = Number(String(x ?? "").replace(",", ".")); return Number.isFinite(v) && v > 0 ? v : 0; };
+    const data = { device_id: this._device, volume: n(f.volume), length: n(f.length), width: n(f.width), height: n(f.height),
+      setup_date: f.setup_date || "", substrate: f.substrate || "", notes: f.notes || "" };
+    if (await this._call("weekaqua", "set_tank_info", data)) { this._tankForm = null; this._render(); }
+  }
+
+  _eqFormFor(id) {
+    const eq = (this._attr("tank").equipment || []).find((e) => e.id === id);
+    if (!eq) return null;
+    const v = (x) => (x == null ? "" : String(x));
+    return { id, name: v(eq.name), kind: eq.kind || "other", model: v(eq.model), installed: v(eq.installed), entity: v(eq.entity),
+      every_days: v(eq.every_days || 0) };
+  }
+
+  async _saveEquipment() {
+    const f = this._eqForm;
+    if (!f || !String(f.name || "").trim()) return;
+    const every = Math.max(0, Math.round(Number(f.every_days) || 0));
+    const data = { device_id: this._device, name: f.name.trim(), kind: f.kind || "other", model: f.model || "",
+      installed: f.installed || "", entity: String(f.entity || "").trim(), every_days: every };
+    if (f.id) data.id = f.id;
+    if (await this._call("weekaqua", "set_equipment", data)) { this._eqForm = null; this._render(); }
+  }
+
+  _tankHtml(busy) {
+    if (!this._entity("tank")) return "";
+    const E = (v) => this._esc(v);
+    const a = this._attr("tank");
+    const eq = Array.isArray(a.equipment) ? a.equipment : [];
+    const volume = this._valid("tank") ? this._t("litres", { n: Math.round(Number(this._state("tank"))) }) : "";
+    const summary = [volume, this._age(a.age_days)].filter(Boolean).join(" · ");
+    const live = this._live();
+    const due = eq.filter((e) => e.service_due);
+    let html = '<div class="step-spectrum" style="margin-top:18px"><button class="expand" style="border-top:0;padding:0" data-action="tank-toggle" aria-expanded="' + this._tankOpen + '"><span>' +
+      this._icon("fishbowl-outline") + " " + E(this._t("tank_title")) + '</span><span class="subtitle">' + E(summary) + " " + this._icon(this._tankOpen ? "chevron-up" : "chevron-down") + "</span></button>";
+    if (live.length) {
+      html += '<div class="stats" style="margin-top:12px">' + live.map((l) => "<span>" + this._icon(this._kindIcon(l.kind)) + E(l.name) + ": <b>" + E(this._liveValue(l.entity)) + "</b></span>").join("") + "</div>";
+    }
+    if (due.length) {
+      html += '<div class="warning" style="margin:12px 0 0">' + this._icon("wrench-clock") + " " + E(due.map((e) => e.name).join(", ")) + ": " + E(this._t("eq_due")) + "</div>";
+    }
+    if (!this._tankOpen) return html + "</div>";
+
+    const input = 'style="width:100%;margin-top:4px;padding:8px;background:var(--card-background-color);color:inherit;border:1px solid var(--divider-color);border-radius:7px"';
+    const field = (label, inner) => '<label style="display:block;margin-top:10px;font-size:12px">' + E(label) + inner + "</label>";
+    const row = (label, value) => value ? '<div class="line" style="padding:4px 0"><span class="muted">' + E(label) + "</span><span>" + E(value) + "</span></div>" : "";
+    const size = [a.length, a.width, a.height].every((x) => x) ? a.length + " × " + a.width + " × " + a.height + " cm" : "";
+    const details = row(this._t("tank_volume"), volume) + row(this._t("tank_size"), size) +
+      row(this._t("tank_setup"), a.setup_date ? this._day(a.setup_date) + " (" + this._age(a.age_days) + ")" : "") +
+      row(this._t("tank_substrate"), a.substrate) + (a.notes ? '<div class="muted" style="white-space:pre-wrap;margin-top:6px">' + E(a.notes) + "</div>" : "");
+    html += '<div style="margin-top:12px">' + (details || '<div class="muted">' + E(this._t("tank_empty")) + "</div>");
+    if (this._tankForm) {
+      const f = this._tankForm;
+      const num = (key, label, step) => field(label, '<input type="number" min="0" step="' + step + '" data-tform="' + key + '" value="' + E(f[key]) + '" ' + input + ">");
+      html += '<div class="notice">' + num("volume", this._t("tank_volume"), "1") +
+        '<div class="controls" style="grid-template-columns:repeat(3,1fr)">' + num("length", this._t("tank_length"), "0.1") + num("width", this._t("tank_width"), "0.1") + num("height", this._t("tank_height"), "0.1") + "</div>" +
+        field(this._t("tank_setup"), '<input type="date" data-tform="setup_date" value="' + E(f.setup_date) + '" ' + input + ">") +
+        field(this._t("tank_substrate"), '<input type="text" maxlength="200" data-tform="substrate" value="' + E(f.substrate) + '" ' + input + ">") +
+        field(this._t("tank_notes"), '<textarea rows="3" maxlength="1000" data-tform="notes" ' + input + ">" + E(f.notes) + "</textarea>") +
+        '<div class="controls" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="control" data-action="tank-save" ' + busy + ">" + E(this._t("save")) +
+        '</button><button class="control" data-action="tank-cancel">' + E(this._t("cancel")) + "</button></div></div>";
+    } else {
+      html += '<button class="control" style="display:inline-flex;margin-top:10px;padding:8px 12px" data-action="tank-edit" ' + busy + ">" + this._icon("pencil-outline") + E(this._t("tank_edit")) + "</button>";
+    }
+
+    html += '<div class="section-label" style="margin-top:18px">' + E(this._t("equipment")) + "</div>";
+    html += eq.map((e) => {
+      const sure = this._confirmEq === e.id;
+      const bits = [];
+      if (e.model) bits.push(e.model);
+      if (e.installed) bits.push(this._t("eq_installed_on", { date: this._day(e.installed) }));
+      if (e.serviced) bits.push(e.days_since_service === 0 ? this._t("eq_today") : this._t("eq_ago", { n: e.days_since_service }));
+      if (e.service_due) bits.push(this._t("eq_due"));
+      const small = 'class="control" style="display:inline-flex;padding:6px 10px"';
+      return '<div style="padding:8px 0;border-bottom:1px solid var(--divider-color)"><div class="line"><span>' + this._icon(this._kindIcon(e.kind)) + " <b>" + E(e.name) + "</b>" +
+        (e.entity ? " · " + E(this._liveValue(e.entity)) : "") + "</span><span>" +
+        (e.every_days ? "<button " + small + ' data-action="eq-serviced" data-id="' + E(e.id) + '" ' + busy + ">" + E(this._t("eq_serviced")) + "</button> " : "") +
+        "<button " + small + ' data-action="eq-edit" data-id="' + E(e.id) + '" ' + busy + ">" + E(this._t("edit")) + "</button> " +
+        "<button " + small + ' data-action="eq-remove" data-id="' + E(e.id) + '" ' + busy + ">" + E(this._t(sure ? "sure" : "remove")) + "</button></span></div>" +
+        (bits.length ? '<div class="muted">' + E(bits.join(" · ")) + "</div>" : "") + "</div>";
+    }).join("");
+    if (this._eqForm) {
+      const f = this._eqForm;
+      const kinds = ["filter", "heater", "co2", "light", "pump", "air", "sensor", "other"]
+        .map((k) => '<option value="' + k + '"' + (k === f.kind ? " selected" : "") + ">" + E(this._t("kind_" + k)) + "</option>").join("");
+      const options = Object.keys(this._hass.states).filter((id) => /^(switch|sensor|binary_sensor|climate|water_heater|fan|light|input_boolean|number)\./.test(id)).sort()
+        .map((id) => '<option value="' + E(id) + '">' + E(this._hass.states[id].attributes?.friendly_name || id) + "</option>").join("");
+      html += '<div class="notice">' +
+        field(this._t("eq_name"), '<input type="text" maxlength="100" data-eform="name" value="' + E(f.name || "") + '" ' + input + ">") +
+        '<div class="controls" style="grid-template-columns:1fr 1fr">' +
+        field(this._t("eq_kind"), '<select data-eform="kind" style="margin-top:4px;padding:8px">' + kinds + "</select>") +
+        field(this._t("eq_model"), '<input type="text" maxlength="100" data-eform="model" value="' + E(f.model || "") + '" ' + input + ">") +
+        field(this._t("eq_installed"), '<input type="date" data-eform="installed" value="' + E(f.installed || "") + '" ' + input + ">") +
+        field(this._t("eq_every"), '<input type="number" min="0" max="730" step="1" data-eform="every_days" value="' + E(f.every_days ?? "0") + '" ' + input + ">") + "</div>" +
+        field(this._t("eq_entity"), '<input type="text" list="weekaqua-entities" data-eform="entity" value="' + E(f.entity || "") + '" ' + input + '><datalist id="weekaqua-entities">' + options + "</datalist>") +
+        '<div class="controls" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="control" data-action="eq-save" ' + busy + ">" + E(this._t("save")) +
+        '</button><button class="control" data-action="eq-cancel">' + E(this._t("cancel")) + "</button></div></div>";
+    } else {
+      html += '<button class="resume" data-action="eq-add" ' + busy + ">" + this._icon("plus") + E(this._t("eq_add")) + "</button>";
+    }
+    return html + "</div></div>";
   }
 
   _steps() {
@@ -656,7 +829,7 @@ class WeekAquaPanel extends HTMLElement {
       this._acclimationChartHtml() + this._todayHtml() +
       '<div class="muted"><b>' + E(this._t("current_label")) + ":</b> " + E(this._state("current_step")) + "<br><b>" + E(this._t("next_label")) + ":</b> " +
       (Number.isFinite(t) ? E(this._t("in_time", { h: Math.floor(mins / 60), m: mins % 60 })) : "—") + (this._valid("fade") ? " · " + E(this._state("fade")) : "") + "</div>" +
-      this._adjustHtml(busy) + this._waterHtml(busy) +
+      this._adjustHtml(busy) + this._waterHtml(busy) + this._tankHtml(busy) +
       '<button class="resume" data-action="back-schedule" ' + busy + ">" + E(this._t("back_to_schedule")) + "</button>" +
       this._diagnosticsHtml(busy) +
       (this._notice ? '<div class="muted" role="status">' + E(this._notice) + "</div>" : "") +

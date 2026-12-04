@@ -121,6 +121,9 @@
       },
       "last_water_change": {
         "name": "Letzter Wasserwechsel"
+      },
+      "tank": {
+        "name": "Aquarium"
       }
     },
     "binary_sensor": {
@@ -559,6 +562,130 @@
           "description": "Der Tag des erfassten Wasserwechsels, der entfernt werden soll."
         }
       }
+    },
+    "set_tank_info": {
+      "name": "Aquariumdaten festlegen",
+      "description": "Ändert die Daten des Aquariums im Week Aqua Panel. Nur die angegebenen Felder ändern sich; ein leerer Wert oder 0 löscht ein Feld.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "volume": {
+          "name": "Volumen",
+          "description": "Wasservolumen in Litern. Wasserwechsel werden auch in Litern angezeigt."
+        },
+        "length": {
+          "name": "Länge",
+          "description": "In cm."
+        },
+        "width": {
+          "name": "Breite",
+          "description": "In cm."
+        },
+        "height": {
+          "name": "Höhe",
+          "description": "In cm."
+        },
+        "setup_date": {
+          "name": "Eingerichtet am",
+          "description": "Wann das Aquarium eingerichtet wurde (zeigt sein Alter)."
+        },
+        "substrate": {
+          "name": "Bodengrund",
+          "description": "Z. B. Aquasoil, Sand."
+        },
+        "notes": {
+          "name": "Notizen",
+          "description": "Alles andere: Pflanzen, Fische, Dünger."
+        }
+      }
+    },
+    "set_equipment": {
+      "name": "Technik festlegen",
+      "description": "Fügt der Liste des Aquariums Technik hinzu oder ändert die angegebenen Felder eines Geräts (mit seiner ID). Ein leerer Wert oder 0 löscht ein Feld.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Das zu ändernde Gerät (aus dem Attribut equipment des Sensors Aquarium). Leer lassen, um ein neues hinzuzufügen."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Für neue Geräte erforderlich."
+        },
+        "kind": {
+          "name": "Art",
+          "description": "Was es ist (bestimmt das Symbol)."
+        },
+        "model": {
+          "name": "Modell",
+          "description": "Hersteller und Modell."
+        },
+        "installed": {
+          "name": "Installiert am",
+          "description": "Wann es installiert wurde."
+        },
+        "entity": {
+          "name": "Verknüpfte Entität",
+          "description": "Sein Schalter oder Sensor in Home Assistant: Das Panel zeigt seinen aktuellen Zustand."
+        },
+        "every_days": {
+          "name": "Wartung alle",
+          "description": "Tage zwischen Wartungen (z. B. Filterreinigung); wenn fällig, kommt jeden Morgen eine Erinnerung. 0 = keine Erinnerung."
+        }
+      }
+    },
+    "remove_equipment": {
+      "name": "Technik entfernen",
+      "description": "Entfernt ein Gerät aus der Liste des Aquariums.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Das zu entfernende Gerät."
+        }
+      }
+    },
+    "equipment_serviced": {
+      "name": "Technik gewartet",
+      "description": "Erfasst eine Wartung (z. B. Filter gereinigt) für die Erinnerung.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Das gewartete Gerät."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Der Tag der Wartung. Leer lassen für heute."
+        }
+      }
     }
   },
   "exceptions": {
@@ -591,6 +718,18 @@
     },
     "unknown_water_change": {
       "message": "Am {date} ist kein Wasserwechsel erfasst."
+    },
+    "unknown_equipment": {
+      "message": "Es gibt kein Gerät mit der ID {id}."
+    },
+    "equipment_name_required": {
+      "message": "Gib dem Gerät einen Namen."
+    },
+    "equipment_full": {
+      "message": "Die Liste hat bereits {max} Einträge."
+    },
+    "service_date": {
+      "message": "Für {date} kann keine Wartung erfasst werden: Wähle heute oder ein früheres Datum."
     }
   },
   "selector": {
@@ -668,6 +807,18 @@
         "form": "Werte hier bearbeiten",
         "load": "Auf die Lampe laden, um es live auf der Geräteseite anzupassen",
         "save_light": "Aktuelle Anzeige der Lampe darin speichern"
+      }
+    },
+    "equipment_kind": {
+      "options": {
+        "filter": "Filter",
+        "heater": "Heizer",
+        "co2": "CO₂-Anlage",
+        "light": "Beleuchtung",
+        "pump": "Pumpe",
+        "air": "Luftpumpe",
+        "sensor": "Sensor",
+        "other": "Sonstiges"
       }
     }
   }

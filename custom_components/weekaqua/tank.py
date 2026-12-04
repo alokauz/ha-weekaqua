@@ -12,6 +12,14 @@ the amount (recording a day again changes its amount); `remove_water_change`
 takes one back. Once `water_change_days` have passed since the latest, a
 reminder comes every morning until the next water change is recorded (0 days =
 no reminders).
+
+Tank details and equipment (same Store, edited on the panel or with the
+`set_tank_info` / `set_equipment` / `remove_equipment` / `equipment_serviced`
+actions): the tank's volume, size, setup date, substrate and notes, and a list
+of equipment, each with a kind, model, install date, an optional linked entity
+(its live state is shown on the panel) and an optional service interval
+(`every_days`): once it has passed since the last service (or the install date),
+a reminder comes every morning until it's marked serviced.
 """
 
 from __future__ import annotations
@@ -19,6 +27,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date
 import logging
+import uuid
 from typing import Any
 
 from homeassistant.components import persistent_notification
@@ -43,6 +52,10 @@ REMINDER_HOUR = 10
 HISTORY_KEEP = 500  # water changes kept (years of weekly changes)
 HISTORY_SHOWN = 10  # in the sensor's history attribute
 AVERAGE_OVER = 10  # average interval over the last this many changes
+EQUIPMENT_KINDS = ("filter", "heater", "co2", "light", "pump", "air", "sensor", "other")
+EQUIPMENT_MAX = 50
+INFO_FIELDS = ("volume", "length", "width", "height", "setup_date", "substrate", "notes")
+EQUIPMENT_FIELDS = ("name", "kind", "model", "installed", "entity", "every_days", "serviced")
 
 
 class Tank:
@@ -57,6 +70,8 @@ class Tank:
         self.water_change_days = int(s["water_change_days"])
         self.hot = False
         self.water_changes: list[tuple[date, int | None]] = []  # (day, percent), oldest first, one per day
+        self.info: dict[str, Any] = {}  # INFO_FIELDS; dates as ISO strings, only the ones that are set
+        self.equipment: list[dict[str, Any]] = []  # each: id + EQUIPMENT_FIELDS that are set
         self._store: Store = Store(hass, 1, f"weekaqua.tank.{device.unique_base}")
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], None]] = []
@@ -75,6 +90,8 @@ class Tank:
             changes[date.fromisoformat(item["date"])] = item.get("percent")
         self.water_changes = sorted(changes.items())[-HISTORY_KEEP:]
         self.hot = bool(data.get("hot"))
+        self.info = {k: v for k, v in (data.get("info") or {}).items() if k in INFO_FIELDS and v not in (None, "")}
+        self.equipment = [item for item in data.get("equipment") or [] if item.get("id") and item.get("name")]
 
     @callback
     def start(self) -> None:
@@ -107,6 +124,8 @@ class Tank:
             "last_water_change": self.last_water_change.isoformat() if self.last_water_change else None,
             "water_changes": [{"date": d.isoformat(), "percent": p} for d, p in self.water_changes],
             "hot": self.hot,
+            "info": self.info,
+            "equipment": self.equipment,
         })
 
     # ---- temperature ----------------------------------------------------------
@@ -231,9 +250,97 @@ class Tank:
         self._notify()
         return True
 
+    # ---- tank details and equipment ---------------------------------------------------------
+
+    async def async_set_info(self, values: dict[str, Any]) -> None:
+        """Change the given tank details; an empty value (None, "", 0) clears one."""
+        for key, value in values.items():
+            if key not in INFO_FIELDS:
+                continue
+            if isinstance(value, date):
+                value = value.isoformat()
+            if isinstance(value, str):
+                value = value.strip()
+            if value in (None, "", 0):
+                self.info.pop(key, None)
+            else:
+                self.info[key] = value
+        await self._save()
+        self._notify()
+
+    def find_equipment(self, item_id: str) -> dict[str, Any] | None:
+        return next((item for item in self.equipment if item["id"] == item_id), None)
+
+    async def async_set_equipment(self, item_id: str | None, values: dict[str, Any]) -> str:
+        """Add equipment (no id) or change the given fields of one; an empty value clears a field.
+
+        Returns the id. The caller checks that the id exists and that new equipment has a name.
+        """
+        item = self.find_equipment(item_id) if item_id else None
+        if item is None:
+            item = {"id": uuid.uuid4().hex[:8]}
+            self.equipment.append(item)
+        for key, value in values.items():
+            if key not in EQUIPMENT_FIELDS:
+                continue
+            if isinstance(value, date):
+                value = value.isoformat()
+            if isinstance(value, str):
+                value = value.strip()
+            if value in (None, "", 0) and key != "name":
+                item.pop(key, None)
+            elif value not in (None, ""):
+                item[key] = value
+        await self._save()
+        self._notify()
+        return item["id"]
+
+    async def async_remove_equipment(self, item_id: str) -> bool:
+        if self.find_equipment(item_id) is None:
+            return False
+        self.equipment = [item for item in self.equipment if item["id"] != item_id]
+        await self._save()
+        self._notify()
+        return True
+
+    async def async_equipment_serviced(self, item_id: str, day: date | None = None) -> bool:
+        item = self.find_equipment(item_id)
+        if item is None:
+            return False
+        item["serviced"] = (day or dt_util.now().date()).isoformat()
+        await self._save()
+        persistent_notification.async_dismiss(self.hass, f"weekaqua_service_{self.device.unique_base}_{item_id}")
+        _LOGGER.info("%s serviced on %s", item["name"], item["serviced"])
+        self._notify()
+        return True
+
+    def equipment_state(self, item: dict[str, Any]) -> dict[str, Any]:
+        """The item with when it's next due and whether it's due now."""
+        today = dt_util.now().date()
+        since = item.get("serviced") or item.get("installed")
+        days = (today - date.fromisoformat(since)).days if since else None
+        every = int(item.get("every_days") or 0)
+        nxt = date.fromordinal(date.fromisoformat(since).toordinal() + every) if since and every else None
+        return {**item, "days_since_service": days, "next_service": nxt.isoformat() if nxt else None,
+                "service_due": bool(nxt and nxt <= today)}
+
+    def tank_age_days(self) -> int | None:
+        setup = self.info.get("setup_date")
+        return (dt_util.now().date() - date.fromisoformat(setup)).days if setup else None
+
     @callback
     def _morning(self, _now) -> None:
         self._notify()  # days since the last change went up
+        for item in self.equipment:
+            state = self.equipment_state(item)
+            if state["service_due"]:
+                message = t("service_due_msg", name=item["name"], days=state["days_since_service"],
+                            last=format_date(date.fromisoformat(item.get("serviced") or item["installed"])))
+                persistent_notification.async_create(
+                    self.hass, message, title=t("service_due_title"),
+                    notification_id=f"weekaqua_service_{self.device.unique_base}_{item['id']}",
+                )
+                self.device.alert(f"service_{item['id']}", t("service_due_title"), message)
         if not self.water_change_due():
             return
         message = t("water_due_msg", days=self.days_since_water_change(), last=format_date(self.last_water_change))

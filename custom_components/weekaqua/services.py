@@ -3,7 +3,8 @@
 The acclimation actions work on the running program directly (its progress
 lives in a Store). The schedule actions save the schedule like Configure →
 Schedule does; it takes effect without a reload. The water change actions add
-or take back a date in the tank's history (a Store).
+or take back a date in the tank's history (a Store); the tank and equipment
+actions change the tank's details and equipment list (same Store).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from .const import CONF_SCHEDULE, DOMAIN
 from .device import WeekAquaDevice
 from .schedule import ALL_DAYS, OFF_TARGET, step_key
+from .tank import EQUIPMENT_KINDS, EQUIPMENT_MAX
 from .texts import t
 
 SERVICE_ACCLIMATION_SHIFT = "acclimation_shift"
@@ -30,6 +32,10 @@ SERVICE_SET_STEP = "set_schedule_step"
 SERVICE_REMOVE_STEP = "remove_schedule_step"
 SERVICE_RECORD_WATER = "record_water_change"
 SERVICE_REMOVE_WATER = "remove_water_change"
+SERVICE_SET_TANK_INFO = "set_tank_info"
+SERVICE_SET_EQUIPMENT = "set_equipment"
+SERVICE_REMOVE_EQUIPMENT = "remove_equipment"
+SERVICE_EQUIPMENT_SERVICED = "equipment_serviced"
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_DEVICE_ID = "device_id"
@@ -61,6 +67,30 @@ RECORD_WATER_SCHEMA = vol.Schema({
 })
 REMOVE_WATER_SCHEMA = vol.Schema({**TARGET, vol.Required("date"): cv.date})
 EARLIEST_WATER_CHANGE = date(2000, 1, 1)
+OPTIONAL_DATE = vol.Any(None, "", cv.date)  # empty clears it
+SIZE = vol.All(vol.Coerce(float), vol.Range(min=0, max=1000))
+TANK_INFO_SCHEMA = vol.Schema({
+    **TARGET,
+    vol.Optional("volume"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100000)),
+    vol.Optional("length"): SIZE,
+    vol.Optional("width"): SIZE,
+    vol.Optional("height"): SIZE,
+    vol.Optional("setup_date"): OPTIONAL_DATE,
+    vol.Optional("substrate"): vol.All(cv.string, vol.Length(max=200)),
+    vol.Optional("notes"): vol.All(cv.string, vol.Length(max=1000)),
+})
+SET_EQUIPMENT_SCHEMA = vol.Schema({
+    **TARGET,
+    vol.Optional("id"): cv.string,  # the equipment to change; none = add new
+    vol.Optional("name"): vol.All(cv.string, vol.Length(max=100)),
+    vol.Optional("kind"): vol.In(EQUIPMENT_KINDS),
+    vol.Optional("model"): vol.All(cv.string, vol.Length(max=100)),
+    vol.Optional("installed"): OPTIONAL_DATE,
+    vol.Optional("entity"): vol.Any(None, "", cv.entity_id),
+    vol.Optional("every_days"): vol.All(vol.Coerce(int), vol.Range(min=0, max=730)),
+})
+EQUIPMENT_ID_SCHEMA = vol.Schema({**TARGET, vol.Required("id"): cv.string})
+SERVICED_SCHEMA = vol.Schema({**TARGET, vol.Required("id"): cv.string, vol.Optional("date"): cv.date})
 
 
 def _error(key: str, **placeholders: str) -> ServiceValidationError:
@@ -174,3 +204,37 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(DOMAIN, SERVICE_RECORD_WATER, record_water, schema=RECORD_WATER_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_REMOVE_WATER, remove_water, schema=REMOVE_WATER_SCHEMA)
+
+    async def set_tank_info(call: ServiceCall) -> None:
+        values = {k: v for k, v in call.data.items() if k not in TARGET}
+        await _device(hass, call).tank.async_set_info(values)
+
+    async def set_equipment(call: ServiceCall) -> None:
+        tank = _device(hass, call).tank
+        item_id = call.data.get("id")
+        if item_id and tank.find_equipment(item_id) is None:
+            raise _error("unknown_equipment", id=item_id)
+        if not item_id and not str(call.data.get("name") or "").strip():
+            raise _error("equipment_name_required")
+        if not item_id and len(tank.equipment) >= EQUIPMENT_MAX:
+            raise _error("equipment_full", max=str(EQUIPMENT_MAX))
+        if item_id and "name" in call.data and not str(call.data["name"]).strip():
+            raise _error("equipment_name_required")
+        values = {k: v for k, v in call.data.items() if k not in TARGET and k != "id"}
+        await tank.async_set_equipment(item_id, values)
+
+    async def remove_equipment(call: ServiceCall) -> None:
+        if not await _device(hass, call).tank.async_remove_equipment(call.data["id"]):
+            raise _error("unknown_equipment", id=call.data["id"])
+
+    async def equipment_serviced(call: ServiceCall) -> None:
+        day = call.data.get("date") or dt_util.now().date()
+        if day > dt_util.now().date() or day < EARLIEST_WATER_CHANGE:
+            raise _error("service_date", date=day.isoformat())
+        if not await _device(hass, call).tank.async_equipment_serviced(call.data["id"], day):
+            raise _error("unknown_equipment", id=call.data["id"])
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_TANK_INFO, set_tank_info, schema=TANK_INFO_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_SET_EQUIPMENT, set_equipment, schema=SET_EQUIPMENT_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_REMOVE_EQUIPMENT, remove_equipment, schema=EQUIPMENT_ID_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_EQUIPMENT_SERVICED, equipment_serviced, schema=SERVICED_SCHEMA)

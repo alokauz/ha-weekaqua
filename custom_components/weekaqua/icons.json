@@ -89,6 +89,9 @@
       },
       "last_water_change": {
         "default": "mdi:water-sync"
+      },
+      "tank": {
+        "default": "mdi:fishbowl-outline"
       }
     },
     "switch": {
@@ -136,6 +139,18 @@
     },
     "remove_schedule_step": {
       "service": "mdi:calendar-remove"
+    },
+    "set_tank_info": {
+      "service": "mdi:fishbowl-outline"
+    },
+    "set_equipment": {
+      "service": "mdi:tools"
+    },
+    "remove_equipment": {
+      "service": "mdi:delete-outline"
+    },
+    "equipment_serviced": {
+      "service": "mdi:wrench-check-outline"
     }
   }
 }

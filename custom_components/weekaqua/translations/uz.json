@@ -121,6 +121,9 @@
       },
       "last_water_change": {
         "name": "Oxirgi suv almashtirish"
+      },
+      "tank": {
+        "name": "Akvarium"
       }
     },
     "binary_sensor": {
@@ -559,6 +562,130 @@
           "description": "Oʻchiriladigan qayd etilgan suv almashtirish kuni."
         }
       }
+    },
+    "set_tank_info": {
+      "name": "Akvarium maʼlumotlarini belgilash",
+      "description": "Week Aqua panelidagi akvarium maʼlumotlarini oʻzgartiradi. Faqat berilgan maydonlar oʻzgaradi; boʻsh qiymat yoki 0 maydonni tozalaydi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "volume": {
+          "name": "Hajm",
+          "description": "Suv hajmi litrda. Suv almashtirishlar ham litrda koʻrsatiladi."
+        },
+        "length": {
+          "name": "Uzunlik",
+          "description": "sm da."
+        },
+        "width": {
+          "name": "Kenglik",
+          "description": "sm da."
+        },
+        "height": {
+          "name": "Balandlik",
+          "description": "sm da."
+        },
+        "setup_date": {
+          "name": "Ishga tushirilgan sana",
+          "description": "Akvarium qachon ishga tushirilgan (uning yoshini koʻrsatadi)."
+        },
+        "substrate": {
+          "name": "Grunt",
+          "description": "Masalan, ozuqali grunt, qum."
+        },
+        "notes": {
+          "name": "Eslatmalar",
+          "description": "Boshqa hamma narsa: oʻsimliklar, baliqlar, oʻgʻitlar."
+        }
+      }
+    },
+    "set_equipment": {
+      "name": "Jihozni belgilash",
+      "description": "Akvarium roʻyxatiga jihoz qoʻshadi yoki birining berilgan maydonlarini (ID orqali) oʻzgartiradi. Boʻsh qiymat yoki 0 maydonni tozalaydi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Oʻzgartiriladigan jihoz (Akvarium sensorining equipment atributidan). Yangi jihoz qoʻshish uchun boʻsh qoldiring."
+        },
+        "name": {
+          "name": "Nomi",
+          "description": "Yangi jihoz uchun majburiy."
+        },
+        "kind": {
+          "name": "Turi",
+          "description": "Bu nima (belgisini belgilaydi)."
+        },
+        "model": {
+          "name": "Model",
+          "description": "Ishlab chiqaruvchi va model."
+        },
+        "installed": {
+          "name": "Oʻrnatilgan sana",
+          "description": "Qachon oʻrnatilgan."
+        },
+        "entity": {
+          "name": "Bogʻlangan obyekt",
+          "description": "Uning Home Assistantdagi kaliti yoki sensori: panel uning joriy holatini koʻrsatadi."
+        },
+        "every_days": {
+          "name": "Xizmat har",
+          "description": "Xizmatlar orasidagi kunlar (masalan, filtrni tozalash); vaqti kelganda har kuni ertalab eslatma keladi. 0 = eslatmasiz."
+        }
+      }
+    },
+    "remove_equipment": {
+      "name": "Jihozni oʻchirish",
+      "description": "Jihozni akvarium roʻyxatidan oʻchiradi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Oʻchiriladigan jihoz."
+        }
+      }
+    },
+    "equipment_serviced": {
+      "name": "Jihozga xizmat koʻrsatildi",
+      "description": "Eslatma uchun xizmatni (masalan, filtr tozalandi) qayd etadi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Xizmat koʻrsatilgan jihoz."
+        },
+        "date": {
+          "name": "Sana",
+          "description": "Xizmat kuni. Bugun uchun boʻsh qoldiring."
+        }
+      }
     }
   },
   "exceptions": {
@@ -591,6 +718,18 @@
     },
     "unknown_water_change": {
       "message": "{date} kuni suv almashtirish qayd etilmagan."
+    },
+    "unknown_equipment": {
+      "message": "{id} ID li jihoz yoʻq."
+    },
+    "equipment_name_required": {
+      "message": "Jihozga nom bering."
+    },
+    "equipment_full": {
+      "message": "Roʻyxatda allaqachon {max} ta jihoz bor."
+    },
+    "service_date": {
+      "message": "{date} uchun xizmatni qayd etib boʻlmaydi: bugun yoki oldingi sanani tanlang."
     }
   },
   "selector": {
@@ -668,6 +807,18 @@
         "form": "Qiymatlarni shu yerda tahrirlash",
         "load": "Qurilma sahifasida jonli sozlash uchun uni chiroqqa yuklash",
         "save_light": "Chiroq hozir koʻrsatayotganini unga saqlash"
+      }
+    },
+    "equipment_kind": {
+      "options": {
+        "filter": "Filtr",
+        "heater": "Isitgich",
+        "co2": "CO₂ tizimi",
+        "light": "Chiroq",
+        "pump": "Nasos",
+        "air": "Kompressor",
+        "sensor": "Sensor",
+        "other": "Boshqa"
       }
     }
   }
