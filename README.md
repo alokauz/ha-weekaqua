@@ -37,13 +37,12 @@ Other Week Aqua lights use different protocols (model codes 5745 and 5747–5752
 <!-- ha-marketplace:exclude-start -->
 ### Marketplace (Home Assistant 2026.11 and newer)
 
-Click the button above (**Open this repository in the Marketplace**) and choose **Download**. Or, in Home Assistant: **Settings → Marketplace**, open the menu (⋮) → **Custom repositories**, add `https://github.com/alokauz/ha-weekaqua` with type **Integration**, then open **Week Aqua** and **Download**. The setup opens by itself; no restart needed.
+Click the button above (**Open this repository in the Marketplace**) and choose **Download**. Or, in Home Assistant: **Settings → Marketplace**, search for **Week Aqua**, open it and choose **Download**. The setup opens by itself; no restart needed.
 
 ### HACS (Home Assistant 2026.10 and older)
 
-1. In HACS, open the menu (⋮) → **Custom repositories**.
-2. Add `https://github.com/alokauz/ha-weekaqua` with type **Integration**.
-3. Search for **Week Aqua**, download it, and restart Home Assistant.
+1. In HACS, search for **Week Aqua** (it's in the HACS default list; no custom repository needed).
+2. Open it, choose **Download**, and restart Home Assistant.
 
 When you update Home Assistant to 2026.11 or newer, the integration moves to the Marketplace by itself.
 
