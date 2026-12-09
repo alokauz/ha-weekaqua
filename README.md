@@ -34,6 +34,8 @@ Other Week Aqua lights use different protocols (model codes 5745 and 5747–5752
 
 ## Installation
 
+Needs Home Assistant 2026.2 or newer.
+
 <!-- ha-marketplace:exclude-start -->
 ### Marketplace (Home Assistant 2026.11 and newer)
 

@@ -2,6 +2,29 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.13.0
+
+Everything since 0.12.0 (betas 0.12.1b1 and 0.13.0b1–b9). Week Aqua is now in the HACS default list: search for it, no custom repository needed.
+
+**Safety**
+- Maintenance and photo modes survive restarts and reloads, including the filter and CO₂ they switched off (you're reminded after a restart, and **Back to schedule** still switches them back on).
+- A light that isn't seen over Bluetooth turns **Connection** off within minutes; after 10 minutes a notice appears under Settings → Repairs. Both clear by themselves.
+- **Water temperature safety** (Configure → Tank care): above 29 °C the light is held at 50 % until the water is below 28 °C again (adjustable). New **Water too hot** sensor.
+- **Alerts to your phone** (Configure → Alerts): the light can't be reached, filter or CO₂ still off after maintenance mode (repeated every 30 minutes by default), CO₂ switched off outside its hours, a plug didn't respond, water too hot, water change or equipment service due.
+
+**New features**
+- **Feeding mode**: a **Feeding** switch and a **Feed** tile on the panel switch the filter off for 5 minutes and back on by itself (light, duration, ramp and what it switches off under Configure).
+- **Edit the schedule on the panel** (fixed-time steps: add, change, remove), with actions `weekaqua.set_schedule_step` / `weekaqua.remove_schedule_step`.
+- **Water changes**: reminders after 7 days (adjustable), and a history with the amount changed (%, and litres with the tank's volume), average interval and last 30 days. **Record water change** on the panel takes any earlier date too. Actions `weekaqua.record_water_change` / `weekaqua.remove_water_change`.
+- **Tank & equipment** on the panel: the tank's volume, size, setup date, substrate and notes; equipment with model, install date, CO₂ canister size and diffuser type, live status of linked entities, and service intervals with reminders; livestock with count and date added. New **Tank** sensor and actions `weekaqua.set_tank_info`, `weekaqua.set_equipment`, `weekaqua.remove_equipment`, `weekaqua.equipment_serviced`, `weekaqua.set_livestock`, `weekaqua.remove_livestock`.
+- **German and Uzbek** (Latin script), besides English and Russian.
+
+**Other changes**
+- Saving the schedule, fades, power limit, modes or acclimation under Configure takes effect without reloading the integration, so a running sunrise or sunset carries on.
+- **Reconfigure** moves the integration to a replaced light or board at a new Bluetooth address; entity IDs, settings and automations stay.
+- Entity icons from `icons.json`.
+- **Needs Home Assistant 2026.2 or newer** (the oldest version it's tested with); HACS now says so instead of installing it on older versions, where it would fail.
+
 ## 0.13.0b9
 
 - **Livestock** in Tank & equipment: fish, shrimp, snails and others with count, date added and notes (**Add livestock**, Edit, Remove). New actions **`weekaqua.set_livestock`** and **`weekaqua.remove_livestock`**; the Tank sensor has a `livestock` attribute.
