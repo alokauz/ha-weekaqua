@@ -754,6 +754,46 @@
           "description": "Oʻchiriladigan yozuv."
         }
       }
+    },
+    "snooze_reminder": {
+      "name": "Eslatmani keyinga qoldirish",
+      "description": "Suv almashtirish yoki jihozga xizmat koʻrsatish eslatmasini keyinga qoldiradi: bir necha soatga yoki ertangi ertalabki eslatmagacha.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "reminder": {
+          "name": "Eslatma",
+          "description": "water yoki jihoz ID si (Akvarium sensorining equipment atributidan)."
+        },
+        "hours": {
+          "name": "Soat",
+          "description": "Qancha vaqtga. Ertangi ertalabgacha boʻlsa, boʻsh qoldiring."
+        }
+      }
+    },
+    "acclimation_answer": {
+      "name": "Suvoʻtlar savoliga javob berish",
+      "description": "Week Aqua panelidagi moslashtirishning suvoʻtlar haqidagi savoliga javob beradi: yorugʻlik oshirilgandan beri yangi suvoʻtlar paydo boʻldimi? Keyin: bir pogʻona orqaga qaytilsinmi?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chiroq",
+          "description": "Week Aqua chirogʻi (konfiguratsiya yozuvi). Faqat bitta boʻlsa, boʻsh qoldiring."
+        },
+        "device_id": {
+          "name": "Qurilma",
+          "description": "Konfiguratsiya yozuvi oʻrniga qurilma sifatidagi Week Aqua chirogʻi."
+        },
+        "answer": {
+          "name": "Javob",
+          "description": "Ha yoki yoʻq."
+        }
+      }
     }
   },
   "exceptions": {
@@ -804,6 +844,9 @@
     },
     "livestock_name_required": {
       "message": "Akvarium aholisiga nom bering."
+    },
+    "no_question": {
+      "message": "Javob kutayotgan suvoʻtlar savoli yoʻq."
     }
   },
   "selector": {
@@ -915,6 +958,12 @@
         "shrimp": "Krevetkalar",
         "snail": "Shilliqqurtlar",
         "other": "Boshqa"
+      }
+    },
+    "answer": {
+      "options": {
+        "yes": "Ha",
+        "no": "Yoʻq"
       }
     }
   }

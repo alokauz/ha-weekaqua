@@ -2883,6 +2883,159 @@ async def test_livestock_and_co2_details(hass, client):
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_reminder_snooze(hass, client, freezer):
+    from datetime import datetime
+    from homeassistant.exceptions import ServiceValidationError
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    freezer.move_to(datetime(2026, 12, 1, 18, 0, 0, tzinfo=tz))
+    entry = _tank_entry(hass, alerts={"notify": "notify.mobile_app_test_phone"})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    tank = entry.runtime_data.tank
+    await hass.services.async_call(DOMAIN, "record_water_change", {"date": "2026-11-20"}, blocking=True)
+    last = "sensor.b3_0_l600pro_71_last_water_change"
+    water = lambda: [c for c in phone if c.data["data"]["tag"] == f"weekaqua_water_{ADDR}"]
+
+    async def at(day, hour, minute=0):
+        freezer.move_to(datetime(2026, 12, day, hour, minute, 0, tzinfo=tz)); async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    await at(2, 10)                                                     # due: reminder with buttons
+    assert len(water()) == 1
+    buttons = water()[0].data["data"]["actions"]
+    assert [b["title"] for b in buttons] == ["In 3 hours", "Tomorrow", "Done"]
+    assert buttons[0]["action"] == f"WEEKAQUA|{ADDR}|water|later"
+
+    # "In 3 hours" on the phone
+    hass.bus.async_fire("mobile_app_notification_action", {"action": buttons[0]["action"]})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    until = hass.states.get(last).attributes["snoozed_until"]
+    assert until.startswith("2026-12-02T13:00")
+    await at(2, 12, 59)
+    assert len(water()) == 1
+    await at(2, 13, 0)                                                  # snooze over: reminded again
+    assert len(water()) == 2 and hass.states.get(last).attributes["snoozed_until"] is None
+
+    # Tomorrow (the action): the next morning's reminder comes once, not twice
+    await hass.services.async_call(DOMAIN, "snooze_reminder", {"reminder": "water"}, blocking=True)
+    assert hass.states.get(last).attributes["snoozed_until"].startswith("2026-12-03T10:00")
+    await at(2, 18)
+    assert len(water()) == 2
+    await at(3, 10)
+    assert len(water()) == 3
+
+    # A snooze is kept across a reload
+    await hass.services.async_call(DOMAIN, "snooze_reminder", {"reminder": "water", "hours": 2}, blocking=True)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(last).attributes["snoozed_until"].startswith("2026-12-03T12:00")
+    await at(3, 12, 0)
+    assert len(water()) == 4
+
+    # "Done" on the phone records today's water change and ends the reminders
+    hass.bus.async_fire("mobile_app_notification_action", {"action": f"WEEKAQUA|{ADDR}|water|done"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(last).state == "2026-12-03" and hass.states.get(last).attributes["due"] is False
+    # Another light's button is ignored
+    hass.bus.async_fire("mobile_app_notification_action", {"action": "WEEKAQUA|AA:BB|water|later"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(last).attributes["snoozed_until"] is None
+
+    # Equipment service reminders snooze the same way
+    tank = entry.runtime_data.tank
+    await hass.services.async_call(DOMAIN, "set_equipment", {"name": "Fluval", "kind": "filter", "installed": "2026-10-01", "every_days": 30}, blocking=True)
+    fluval = tank.equipment[0]["id"]
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "snooze_reminder", {"reminder": "nope"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "snooze_reminder", {"reminder": fluval, "hours": 1}, blocking=True)
+    await hass.async_block_till_done()
+    eq = hass.states.get("sensor.b3_0_l600pro_71_tank").attributes["equipment"][0]
+    assert eq["service_due"] is True and eq["snoozed_until"].startswith("2026-12-03T13:00")
+    service = lambda: [c for c in phone if c.data["data"]["tag"] == f"weekaqua_service_{fluval}_{ADDR}"]
+    await at(3, 13, 0)
+    assert len(service()) == 1
+    # Serviced ends it
+    await hass.services.async_call(DOMAIN, "snooze_reminder", {"reminder": fluval}, blocking=True)
+    await hass.services.async_call(DOMAIN, "equipment_serviced", {"id": fluval}, blocking=True)
+    assert fluval not in str(tank.snoozed)
+    await at(4, 10)
+    assert len(service()) == 1
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_acclimation_algae_check(hass, client, freezer):
+    from datetime import datetime
+    from homeassistant.exceptions import ServiceValidationError
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+
+    tz = dt_util.get_default_time_zone()
+    phone = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    every = [0, 1, 2, 3, 4, 5, 6]
+    steps = [{"time": "09:00", "target": "Nature", "brightness": 100, "fade": 0, "days": every},
+             {"time": "21:00", "target": "__off__", "brightness": 100, "fade": 0, "days": every}]
+    freezer.move_to(datetime(2026, 10, 1, 9, 30, 0, tzinfo=tz))
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=ADDR, title="B3.0-L600pro-71",
+        data={CONF_ADDRESS: ADDR, CONF_NAME: "B3.0-L600pro-71"},
+        options={"schedule": steps, "alerts": {"notify": "notify.mobile_app_test_phone"},
+                 "acclimation": {"start_brightness": 60, "brightness_step": 10, "interval_days": 7, "shorten": 0, "shorten_step": 30}})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    acc = entry.runtime_data.acclimation
+    await acc.async_start()
+    sensor = "sensor.b3_0_l600pro_71_acclimation"
+    algae = lambda: [c for c in phone if c.data["data"]["tag"] == f"weekaqua_algae_{ADDR}"]
+
+    async def morning(month, day):
+        freezer.move_to(datetime(2026, month, day, 10, 0, 0, tzinfo=tz)); async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    await morning(10, 4)                                                # stage 0: never asked
+    assert algae() == []
+    await morning(10, 9)                                                # stage 1 (70 %) since 8 Oct: day 1
+    await acc.async_check()
+    assert algae() == []
+    await morning(10, 11)                                               # 3 days into the stage: asked
+    assert len(algae()) == 1 and "70 %" in algae()[0].data["message"]
+    assert [b["title"] for b in algae()[0].data["data"]["actions"]] == ["Yes", "No"]
+    assert hass.states.get(sensor).attributes["question"] == "algae"
+    await morning(10, 12)                                               # asked once
+    assert len(algae()) == 1
+    await hass.services.async_call(DOMAIN, "acclimation_answer", {"answer": "no"}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(sensor).attributes["question"] is None
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "acclimation_answer", {"answer": "no"}, blocking=True)
+    await morning(10, 13)
+    assert len(algae()) == 1                                            # "no" for this stage: not asked again
+
+    await morning(10, 18)                                               # stage 2 (80 %) since 15 Oct, 3 days in
+    assert len(algae()) == 2 and "80 %" in algae()[1].data["message"]
+    # Yes on the phone: asks whether to go back one stage
+    hass.bus.async_fire("mobile_app_notification_action", {"action": f"WEEKAQUA|{ADDR}|acclimation|yes"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(sensor).attributes["question"] == "step_back"
+    assert hass.states.get(sensor).attributes["previous_brightness"] == 70
+    assert len(algae()) == 3 and "70 %" in algae()[2].data["message"] and "7" in algae()[2].data["message"]
+    before = len(sent(client))
+    hass.bus.async_fire("mobile_app_notification_action", {"action": f"WEEKAQUA|{ADDR}|acclimation|yes"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert acc.brightness() == 70 and acc.next_change().isoformat() == "2026-10-25"
+    assert hass.states.get(sensor).attributes["question"] is None
+    assert len(sent(client)) > before                                   # the light follows
+    # Back at 70 % for a week; 80 % again from 25 Oct, and asked about again 3 days later
+    await morning(10, 27)
+    assert acc.brightness() == 80 and len(algae()) == 3
+    await morning(10, 28)
+    assert len(algae()) == 4
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_tank_form(hass, client):
     entry = await setup(hass)
     flow = await hass.config_entries.options.async_init(entry.entry_id)

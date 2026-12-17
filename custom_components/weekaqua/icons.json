@@ -157,6 +157,12 @@
     },
     "remove_livestock": {
       "service": "mdi:fish-off"
+    },
+    "snooze_reminder": {
+      "service": "mdi:alarm-snooze"
+    },
+    "acclimation_answer": {
+      "service": "mdi:comment-question-outline"
     }
   }
 }

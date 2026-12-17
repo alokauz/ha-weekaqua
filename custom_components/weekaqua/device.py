@@ -147,10 +147,12 @@ class WeekAquaDevice:
         return lambda: self._listeners.remove(listener)
 
     @callback
-    def alert(self, tag: str, title: str, message: str) -> None:
+    def alert(self, tag: str, title: str, message: str, actions: list[dict[str, str]] | None = None) -> None:
         """Also send an important warning to the phone (Configure → Alerts), if set.
 
-        The tag lets the phone replace an older alert of the same kind.
+        The tag lets the phone replace an older alert of the same kind. `actions` are buttons
+        for the Home Assistant app ({"action": id, "title": text}); pressing one fires a
+        `mobile_app_notification_action` event.
         """
         target = self.alerts.get("notify")
         if not target:
@@ -160,6 +162,8 @@ class WeekAquaDevice:
             _LOGGER.warning("Alert target %s doesn't exist (anymore); check Configure → Alerts", target)
             return
         data = {"title": title, "message": message, "data": {"tag": f"weekaqua_{tag}_{self.unique_base}"}}
+        if actions:
+            data["data"]["actions"] = actions
         self.hass.async_create_task(self._send_alert(domain, service, data))
 
     async def _send_alert(self, domain: str, service: str, data: dict) -> None:

@@ -100,6 +100,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WeekAquaConfigEntry) -> 
     device.acclimation = Acclimation(hass, entry.entry_id, entry.options.get(CONF_ACCLIMATION))
     await device.acclimation.async_load()
     device.scheduler.acclimation = device.acclimation
+    device.acclimation.device = device
     # Remember whether HA is starting up before entities restore their state.
     starting = hass.state is not CoreState.running
     # CO₂ interlock: holds On steps at a fallback brightness until CO₂ is ready

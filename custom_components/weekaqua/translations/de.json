@@ -754,6 +754,46 @@
           "description": "Der zu entfernende Eintrag."
         }
       }
+    },
+    "snooze_reminder": {
+      "name": "Erinnerung verschieben",
+      "description": "Verschiebt eine fällige Erinnerung an den Wasserwechsel oder eine Wartung: um einige Stunden oder bis zur Erinnerung am nächsten Morgen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "reminder": {
+          "name": "Erinnerung",
+          "description": "water oder die ID eines Geräts (aus dem Attribut equipment des Sensors Aquarium)."
+        },
+        "hours": {
+          "name": "Stunden",
+          "description": "Wie lange. Leer lassen für den nächsten Morgen."
+        }
+      }
+    },
+    "acclimation_answer": {
+      "name": "Algen-Check beantworten",
+      "description": "Beantwortet die Algen-Frage der Eingewöhnung aus dem Week Aqua Panel: neue Algen, seit das Licht erhöht wurde? Danach: eine Stufe zurück?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lampe",
+          "description": "Die Week Aqua Lampe (Konfigurationseintrag). Leer lassen, wenn du nur eine hast."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Week Aqua Lampe als Gerät statt als Konfigurationseintrag."
+        },
+        "answer": {
+          "name": "Antwort",
+          "description": "Ja oder nein."
+        }
+      }
     }
   },
   "exceptions": {
@@ -804,6 +844,9 @@
     },
     "livestock_name_required": {
       "message": "Gib dem Besatz einen Namen."
+    },
+    "no_question": {
+      "message": "Es wartet keine Algen-Frage auf eine Antwort."
     }
   },
   "selector": {
@@ -915,6 +958,12 @@
         "shrimp": "Garnelen",
         "snail": "Schnecken",
         "other": "Sonstiges"
+      }
+    },
+    "answer": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nein"
       }
     }
   }

@@ -2,6 +2,11 @@
 
 Key changes in each version. Betas (e.g. 0.9.1b1) are pre-releases for testing.
 
+## 0.14.0b1
+
+- **Snooze reminders**: a due water change or equipment service reminder can wait **3 hours** or until **tomorrow** morning: buttons on the Week Aqua panel, and on the phone alert (with **Done** too, which records the water change or service). When the snooze ends, the reminder comes again if it's still due. New action **`weekaqua.snooze_reminder`**; **Last water change** and the Tank sensor's equipment show `snoozed_until`. Home Assistant's own notification can't have buttons: it now points to the panel.
+- **Algae check during acclimation**: 3 days after the light goes up a stage, you're asked whether new algae appeared (notification, phone alert with Yes/No, the panel). Yes asks whether to go back one stage; Yes again goes back and stays there a full interval. New action **`weekaqua.acclimation_answer`**; the Acclimation sensor shows the pending `question`.
+
 ## 0.13.0
 
 Everything since 0.12.0 (betas 0.12.1b1 and 0.13.0b1–b9). Week Aqua is now in the HACS default list: search for it, no custom repository needed.

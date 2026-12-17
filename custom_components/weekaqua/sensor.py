@@ -290,6 +290,10 @@ class WeekAquaAcclimationSensor(WeekAquaEntity, SensorEntity):
             "back_to_normal": ends.isoformat() if ends else None,
             "started": acc.state["started"],
             "paused": acc.paused,
+            # Pending algae check-in ("algae" / "step_back"), with the brightness of the stage before
+            "question": acc.state.get("question"),
+            "previous_brightness": acc.values(acc.stage() - 1)[0] if acc.stage() > 0 else None,
+            "interval_days": int(acc.settings["interval_days"]),
             # For cards: every stage with the date it starts (moves with pauses), the last one = normal
             "stage_index": acc.stage(),
             "stages": [
@@ -673,6 +677,7 @@ class WeekAquaLastWaterChange(WeekAquaEntity, SensorEntity):
             "every_days": tank.water_change_days or None,
             "next_due": nxt.isoformat() if nxt else None,
             "due": tank.water_change_due(),
+            "snoozed_until": tank.snoozed["water"].isoformat() if "water" in tank.snoozed else None,
             **tank.water_change_stats(),
         }
 

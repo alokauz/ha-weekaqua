@@ -45,6 +45,8 @@ SERVICE_REMOVE_EQUIPMENT = "remove_equipment"
 SERVICE_EQUIPMENT_SERVICED = "equipment_serviced"
 SERVICE_SET_LIVESTOCK = "set_livestock"
 SERVICE_REMOVE_LIVESTOCK = "remove_livestock"
+SERVICE_SNOOZE = "snooze_reminder"
+SERVICE_ACCLIMATION_ANSWER = "acclimation_answer"
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_DEVICE_ID = "device_id"
@@ -112,6 +114,12 @@ SET_LIVESTOCK_SCHEMA = vol.Schema({
     vol.Optional("notes"): vol.All(cv.string, vol.Length(max=500)),
 })
 EQUIPMENT_ID_SCHEMA = vol.Schema({**TARGET, vol.Required("id"): cv.string})
+ANSWER_SCHEMA = vol.Schema({**TARGET, vol.Required("answer"): vol.In(["yes", "no"])})
+SNOOZE_SCHEMA = vol.Schema({
+    **TARGET,
+    vol.Required("reminder"): cv.string,  # "water", or an equipment id
+    vol.Optional("hours"): vol.All(vol.Coerce(float), vol.Range(min=0.25, max=168)),  # none = next morning
+})
 SERVICED_SCHEMA = vol.Schema({**TARGET, vol.Required("id"): cv.string, vol.Optional("date"): cv.date})
 
 
@@ -272,6 +280,23 @@ def async_setup_services(hass: HomeAssistant) -> None:
         if not await _device(hass, call).tank.async_remove_livestock(call.data["id"]):
             raise _error("unknown_livestock", id=call.data["id"])
 
+    async def snooze(call: ServiceCall) -> None:
+        tank = _device(hass, call).tank
+        reminder = call.data["reminder"].strip()
+        if reminder != "water":
+            item_id = reminder.removeprefix("service_")
+            if tank.find_equipment(item_id) is None:
+                raise _error("unknown_equipment", id=item_id)
+            reminder = f"service_{item_id}"
+        await tank.async_snooze(reminder, call.data.get("hours"))
+
+    hass.services.async_register(DOMAIN, SERVICE_SNOOZE, snooze, schema=SNOOZE_SCHEMA)
+
+    async def answer(call: ServiceCall) -> None:
+        if not await _device(hass, call).acclimation.async_answer(call.data["answer"] == "yes"):
+            raise _error("no_question")
+
+    hass.services.async_register(DOMAIN, SERVICE_ACCLIMATION_ANSWER, answer, schema=ANSWER_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_SET_LIVESTOCK, set_livestock, schema=SET_LIVESTOCK_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_REMOVE_LIVESTOCK, remove_livestock, schema=EQUIPMENT_ID_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_SET_TANK_INFO, set_tank_info, schema=TANK_INFO_SCHEMA)

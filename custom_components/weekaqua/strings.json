@@ -754,6 +754,46 @@
           "description": "The entry to remove."
         }
       }
+    },
+    "snooze_reminder": {
+      "name": "Snooze reminder",
+      "description": "Puts off a due water change or equipment service reminder: for some hours, or until the next morning's reminder.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "reminder": {
+          "name": "Reminder",
+          "description": "water, or an equipment ID (from the Tank sensor's equipment attribute)."
+        },
+        "hours": {
+          "name": "Hours",
+          "description": "How long. Leave empty for the next morning."
+        }
+      }
+    },
+    "acclimation_answer": {
+      "name": "Answer the algae check",
+      "description": "Answers the acclimation's algae check-in on the Week Aqua panel: new algae since the light went up? Then: go back one stage?",
+      "fields": {
+        "config_entry_id": {
+          "name": "Light",
+          "description": "The Week Aqua light (config entry). Leave empty if you have only one."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The Week Aqua light as a device, instead of the config entry."
+        },
+        "answer": {
+          "name": "Answer",
+          "description": "Yes or no."
+        }
+      }
     }
   },
   "exceptions": {
@@ -804,6 +844,9 @@
     },
     "livestock_name_required": {
       "message": "Give the livestock a name."
+    },
+    "no_question": {
+      "message": "There's no algae check-in question waiting for an answer."
     }
   },
   "selector": {
@@ -915,6 +958,12 @@
         "shrimp": "Shrimp",
         "snail": "Snails",
         "other": "Other"
+      }
+    },
+    "answer": {
+      "options": {
+        "yes": "Yes",
+        "no": "No"
       }
     }
   }

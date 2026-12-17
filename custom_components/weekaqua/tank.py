@@ -23,12 +23,18 @@ a reminder comes every morning until it's marked serviced. CO₂ systems may hav
 a canister size (`canister_size` + `canister_unit` kg/l) and a diffuser type.
 Livestock (fish, shrimp, snails…) is a list too: name, kind, count, date added,
 notes (`set_livestock` / `remove_livestock`).
+
+Snooze: a due reminder ("water", or "service_<equipment id>") can be put off for some
+hours or until the next morning (`async_snooze`, the `snooze_reminder` action, the
+panel, or the buttons on the phone alert). While snoozed, the morning reminder skips
+it; when the snooze ends, the reminder comes again if it's still due. Recording the
+water change / service ends the snooze. Snoozes are kept in the Store.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime, timedelta
 import logging
 import uuid
 from typing import Any
@@ -36,7 +42,11 @@ from typing import Any
 from homeassistant.components import persistent_notification
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
+from homeassistant.helpers.event import (
+    async_track_point_in_time,
+    async_track_state_change_event,
+    async_track_time_change,
+)
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -52,6 +62,8 @@ DEFAULTS: dict[str, Any] = {
     "water_change_days": 7,
 }
 REMINDER_HOUR = 10
+ACTION_PREFIX = "WEEKAQUA"  # phone alert buttons: WEEKAQUA|<unique_base>|<reminder>|<what>
+SNOOZE_LATER_HOURS = 3  # "Later" on the phone and the panel
 HISTORY_KEEP = 500  # water changes kept (years of weekly changes)
 HISTORY_SHOWN = 10  # in the sensor's history attribute
 AVERAGE_OVER = 10  # average interval over the last this many changes
@@ -82,6 +94,9 @@ class Tank:
         self.info: dict[str, Any] = {}  # INFO_FIELDS; dates as ISO strings, only the ones that are set
         self.equipment: list[dict[str, Any]] = []  # each: id + EQUIPMENT_FIELDS that are set
         self.livestock: list[dict[str, Any]] = []  # each: id + LIVESTOCK_FIELDS that are set
+        self.snoozed: dict[str, datetime] = {}  # reminder ("water", "service_<id>") -> until
+        self._snooze_timers: dict[str, Callable[[], None]] = {}
+        self._reminded: dict[str, datetime] = {}  # last reminder per key (a snooze ending at 10:00 meets the morning one)
         self._store: Store = Store(hass, 1, f"weekaqua.tank.{device.unique_base}")
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[Callable[[], None]] = []
@@ -103,6 +118,10 @@ class Tank:
         self.info = {k: v for k, v in (data.get("info") or {}).items() if k in INFO_FIELDS and v not in (None, "")}
         self.equipment = [item for item in data.get("equipment") or [] if item.get("id") and item.get("name")]
         self.livestock = [item for item in data.get("livestock") or [] if item.get("id") and item.get("name")]
+        self.snoozed = {}
+        for key, until in (data.get("snoozed") or {}).items():
+            if (when := dt_util.parse_datetime(until)) is not None:
+                self.snoozed[key] = when
 
     @callback
     def start(self) -> None:
@@ -114,11 +133,16 @@ class Tank:
         self._unsubs.append(
             async_track_time_change(self.hass, self._morning, hour=REMINDER_HOUR, minute=0, second=0)
         )
+        self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._phone_action))
+        for key in list(self.snoozed):
+            self._arm_snooze(key)
 
     @callback
     def stop(self) -> None:
         while self._unsubs:
             self._unsubs.pop()()
+        while self._snooze_timers:
+            self._snooze_timers.popitem()[1]()
 
     @callback
     def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -138,6 +162,7 @@ class Tank:
             "info": self.info,
             "equipment": self.equipment,
             "livestock": self.livestock,
+            "snoozed": {key: until.isoformat() for key, until in self.snoozed.items()},
         })
 
     # ---- temperature ----------------------------------------------------------
@@ -246,6 +271,8 @@ class Tank:
             percent = old.get(day)
         old[day] = percent
         self.water_changes = sorted(old.items())[-HISTORY_KEEP:]
+        if not self.water_change_due():
+            self._end_snooze("water")
         await self._save()
         if not self.water_change_due():
             persistent_notification.async_dismiss(self.hass, f"weekaqua_water_{self.device.unique_base}")
@@ -330,6 +357,7 @@ class Tank:
         if self.find_equipment(item_id) is None:
             return False
         self.equipment = [item for item in self.equipment if item["id"] != item_id]
+        self._end_snooze(f"service_{item_id}")
         await self._save()
         self._notify()
         return True
@@ -339,6 +367,8 @@ class Tank:
         if item is None:
             return False
         item["serviced"] = (day or dt_util.now().date()).isoformat()
+        if not self.equipment_state(item)["service_due"]:
+            self._end_snooze(f"service_{item_id}")
         await self._save()
         persistent_notification.async_dismiss(self.hass, f"weekaqua_service_{self.device.unique_base}_{item_id}")
         _LOGGER.info("%s serviced on %s", item["name"], item["serviced"])
@@ -352,8 +382,9 @@ class Tank:
         days = (today - date.fromisoformat(since)).days if since else None
         every = int(item.get("every_days") or 0)
         nxt = date.fromordinal(date.fromisoformat(since).toordinal() + every) if since and every else None
+        until = self.snoozed.get(f"service_{item['id']}")
         return {**item, "days_since_service": days, "next_service": nxt.isoformat() if nxt else None,
-                "service_due": bool(nxt and nxt <= today)}
+                "service_due": bool(nxt and nxt <= today), "snoozed_until": until.isoformat() if until else None}
 
     def tank_age_days(self) -> int | None:
         setup = self.info.get("setup_date")
@@ -363,19 +394,107 @@ class Tank:
     def _morning(self, _now) -> None:
         self._notify()  # days since the last change went up
         for item in self.equipment:
-            state = self.equipment_state(item)
-            if state["service_due"]:
-                message = t("service_due_msg", name=item["name"], days=state["days_since_service"],
-                            last=format_date(date.fromisoformat(item.get("serviced") or item["installed"])))
-                persistent_notification.async_create(
-                    self.hass, message, title=t("service_due_title"),
-                    notification_id=f"weekaqua_service_{self.device.unique_base}_{item['id']}",
-                )
-                self.device.alert(f"service_{item['id']}", t("service_due_title"), message)
-        if not self.water_change_due():
+            if f"service_{item['id']}" not in self.snoozed:  # a snooze reminds when it ends
+                self._remind(f"service_{item['id']}")
+        if "water" not in self.snoozed:
+            self._remind("water")
+
+    def _notification_id(self, key: str) -> str:
+        if key == "water":
+            return f"weekaqua_water_{self.device.unique_base}"
+        return f"weekaqua_service_{self.device.unique_base}_{key.removeprefix('service_')}"
+
+    def _due(self, key: str) -> bool:
+        if key == "water":
+            return self.water_change_due()
+        item = self.find_equipment(key.removeprefix("service_"))
+        return bool(item and self.equipment_state(item)["service_due"])
+
+    @callback
+    def _remind(self, key: str) -> None:
+        """Send the reminder for a water change or an equipment service, if it's due."""
+        if not self._due(key):
             return
-        message = t("water_due_msg", days=self.days_since_water_change(), last=format_date(self.last_water_change))
-        persistent_notification.async_create(
-            self.hass, message, title=t("water_due_title"), notification_id=f"weekaqua_water_{self.device.unique_base}"
-        )
-        self.device.alert("water", t("water_due_title"), message)
+        now = dt_util.utcnow()
+        if (last := self._reminded.get(key)) is not None and now - last < timedelta(minutes=1):
+            return
+        self._reminded[key] = now
+        if key == "water":
+            title = t("water_due_title")
+            message = t("water_due_msg", days=self.days_since_water_change(), last=format_date(self.last_water_change))
+        else:
+            item = self.find_equipment(key.removeprefix("service_"))
+            state = self.equipment_state(item)
+            title = t("service_due_title")
+            message = t("service_due_msg", name=item["name"], days=state["days_since_service"],
+                        last=format_date(date.fromisoformat(item.get("serviced") or item["installed"])))
+        persistent_notification.async_create(self.hass, message, title=title, notification_id=self._notification_id(key))
+        action = f"{ACTION_PREFIX}|{self.device.unique_base}|{key}|"
+        self.device.alert(key, title, message, actions=[
+            {"action": action + "later", "title": t("snooze_later")},
+            {"action": action + "tomorrow", "title": t("snooze_tomorrow")},
+            {"action": action + "done", "title": t("reminder_done")},
+        ])
+
+    # ---- snooze -------------------------------------------------------------------------
+
+    def snooze_until(self, hours: float | None) -> datetime:
+        """In `hours`, or (None) the next morning's reminder time."""
+        now = dt_util.now()
+        if hours:
+            return now + timedelta(hours=hours)
+        morning = now.replace(hour=REMINDER_HOUR, minute=0, second=0, microsecond=0)
+        return morning if morning > now else morning + timedelta(days=1)
+
+    async def async_snooze(self, key: str, hours: float | None = None) -> datetime:
+        """Put a reminder off (some hours, or until the next morning)."""
+        until = self.snooze_until(hours)
+        self.snoozed[key] = until
+        self._arm_snooze(key)
+        persistent_notification.async_dismiss(self.hass, self._notification_id(key))
+        await self._save()
+        _LOGGER.info("Reminder %s snoozed until %s", key, until)
+        self._notify()
+        return until
+
+    @callback
+    def _arm_snooze(self, key: str) -> None:
+        if (old := self._snooze_timers.pop(key, None)) is not None:
+            old()
+        # A snooze that ended while Home Assistant was off reminds a minute after the start
+        when = max(self.snoozed[key], dt_util.now() + timedelta(minutes=1))
+        self._snooze_timers[key] = async_track_point_in_time(self.hass, self._snooze_ended(key), when)
+
+    def _snooze_ended(self, key: str):
+        @callback
+        def ended(_now) -> None:
+            self._snooze_timers.pop(key, None)
+            self.snoozed.pop(key, None)
+            self.hass.async_create_task(self._save())
+            self._notify()
+            self._remind(key)
+        return ended
+
+    @callback
+    def _end_snooze(self, key: str) -> None:
+        if (old := self._snooze_timers.pop(key, None)) is not None:
+            old()
+        self.snoozed.pop(key, None)
+
+    async def _phone_action(self, event: Event) -> None:
+        """A button on a phone alert: later (3 hours), tomorrow, or done."""
+        parts = str(event.data.get("action") or "").split("|")
+        if len(parts) != 4 or parts[0] != ACTION_PREFIX or parts[1] != self.device.unique_base:
+            return
+        key, what = parts[2], parts[3]
+        if key != "water" and self.find_equipment(key.removeprefix("service_")) is None:
+            return
+        if what == "later":
+            await self.async_snooze(key, SNOOZE_LATER_HOURS)
+        elif what == "tomorrow":
+            await self.async_snooze(key)
+        elif what == "done":
+            if key == "water":
+                await self.async_water_changed()
+            else:
+                await self.async_equipment_serviced(key.removeprefix("service_"))

@@ -8,6 +8,14 @@ there the program finishes by itself, so forgetting about it is harmless.
 
 Settings live in the config entry options (Configure). Progress (start date,
 pauses) lives in a Store, so pausing doesn't reload the integration.
+
+Algae check-in: `ALGAE_CHECK_DAYS` days into each new stage (at the morning
+reminder time; on a stage's last day if stages are shorter) you're asked whether
+new algae appeared (notification, phone alert with Yes/No, the panel). Yes asks
+whether to go back one stage; Yes again steps back (`async_step_back`). The
+pending question is `state["question"]` ("algae" / "step_back"); answer it with
+`async_answer` (the `acclimation_answer` action, the panel, the phone buttons).
+Each climb to a stage is asked once (`state["algae_asked"]` = stage + its date).
 """
 
 from __future__ import annotations
@@ -19,7 +27,7 @@ import math
 from typing import Any
 
 from homeassistant.components import persistent_notification
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -39,6 +47,9 @@ DEFAULTS: dict[str, Any] = {
     "uv_holdback": False,
 }
 STORE_VERSION = 1
+ALGAE_CHECK_DAYS = 3  # days into a new stage
+ALGAE_CHECK_HOUR = 10  # same time as the tank's morning reminders
+ACTION_PREFIX = "WEEKAQUA"  # phone buttons: WEEKAQUA|<unique_base>|acclimation|yes|no
 
 
 def describe_minutes(minutes: float) -> str:
@@ -66,9 +77,13 @@ class Acclimation:
             "paused_days": 0,  # days spent paused before the current pause
             "finished": None,  # ISO date it finished
             "stage_notified": None,  # last stage a notification was sent for
+            "question": None,  # pending algae check-in question: "algae" or "step_back"
+            "algae_asked": None,  # "<stage>:<date the stage started>" last asked about
         }
         self._listeners: list[Callable[[], None]] = []
         self._unsub: Callable[[], None] | None = None
+        self._unsubs: list[Callable[[], None]] = []
+        self.device = None  # set at setup: alerts, light updates after stepping back
 
     # ---- persistence and listeners -----------------------------------
 
@@ -95,12 +110,18 @@ class Acclimation:
         self._unsub = async_track_time_change(
             self.hass, self._daily, hour=0, minute=0, second=10
         )
+        self._unsubs.append(async_track_time_change(
+            self.hass, self._algae_check, hour=ALGAE_CHECK_HOUR, minute=0, second=0
+        ))
+        self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._phone_action))
 
     @callback
     def stop_daily_check(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        while self._unsubs:
+            self._unsubs.pop()()
 
     @callback
     def _daily(self, _now) -> None:
@@ -207,7 +228,9 @@ class Acclimation:
             paused_days=0,
             finished=None,
             stage_notified=0,
+            algae_asked=None,
         )
+        self._drop_question()
         await self._save()
         brightness, shorter = self.values(0)
         self._message(
@@ -226,6 +249,7 @@ class Acclimation:
         """Stop and go back to the normal schedule."""
         was_running = self.running
         self.state.update(started=None, paused_since=None, paused_days=0, finished=None, stage_notified=None)
+        self._drop_question()
         await self._save()
         if was_running:
             self._message(t("acc_stopped_title"), t("acc_stopped"))
@@ -263,6 +287,7 @@ class Acclimation:
         # Count the extra time as paused: the previous stage now lasts a full interval from today
         self.state["paused_days"] += self.days() - target_days
         self.state["stage_notified"] = self.stage()
+        self._drop_question()
         await self._save()
         brightness, shorter = self.values(self.stage())
         self._message(
@@ -347,6 +372,7 @@ class Acclimation:
         stage = self.stage()
         if stage >= self.total_stages():
             self.state["finished"] = self._today().isoformat()
+            self._drop_question()
             await self._save()
             self._message(t("acc_finished_title"), t("acc_finished_msg"))
             _LOGGER.info("Acclimation finished")
@@ -354,6 +380,7 @@ class Acclimation:
             return
         if stage != self.state.get("stage_notified"):
             self.state["stage_notified"] = stage
+            self._drop_question()
             await self._save()
             brightness, shorter = self.values(stage)
             nxt = self.next_change()
@@ -369,6 +396,81 @@ class Acclimation:
             )
             _LOGGER.info("Acclimation stage %s: %s%%, %s min shorter", stage, brightness, shorter)
             self._notify()
+
+    # ---- algae check-in ---------------------------------------------------------------
+
+    def _ask_key(self) -> str:
+        return f"{self.stage()}:{self.date_of_stage(self.stage()).isoformat()}"
+
+    def algae_check_due(self) -> bool:
+        """Whether to ask about algae now: some days into a stage that raised the light, not asked yet."""
+        if not self.running or self.paused or self.stage() == 0 or self.state.get("question"):
+            return False
+        interval = max(1, int(self.settings["interval_days"]))
+        in_stage = self.days() - self.stage() * interval
+        return in_stage >= min(ALGAE_CHECK_DAYS, interval - 1) and self.state.get("algae_asked") != self._ask_key()
+
+    @callback
+    def _algae_check(self, _now) -> None:
+        if self.algae_check_due():
+            self.hass.async_create_task(self.async_ask_algae())
+
+    async def async_ask_algae(self) -> None:
+        stage = self.stage()
+        self.state["question"] = "algae"
+        self.state["algae_asked"] = self._ask_key()
+        await self._save()
+        days = (self._today() - self.date_of_stage(stage)).days
+        self._ask(t("algae_title"), t("algae_msg", brightness=f"{self.values(stage)[0]:g}", days=days))
+        _LOGGER.info("Acclimation stage %s: asking about algae", stage)
+        self._notify()
+
+    async def async_answer(self, yes: bool) -> bool:
+        """Answer the pending question. False if there is none."""
+        question = self.state.get("question")
+        if not question or not self.running:
+            return False
+        self._drop_question()
+        if question == "algae" and yes:
+            self.state["question"] = "step_back"
+            await self._save()
+            previous = self.stage() - 1
+            self._ask(t("algae_back_title"), t(
+                "algae_back_msg", brightness=f"{self.values(previous)[0]:g}", days=int(self.settings["interval_days"])))
+        elif question == "step_back" and yes:
+            await self._save()
+            await self.async_step_back()
+            if self.device is not None:
+                await self.device.scheduler.apply_current(min_transition=300, source=t("src_acclimation"))
+        else:
+            await self._save()
+            _LOGGER.info("Acclimation: no algae / staying at this stage")
+        self._notify()
+        return True
+
+    @callback
+    def _drop_question(self) -> None:
+        if self.state.get("question"):
+            self.state["question"] = None
+            persistent_notification.async_dismiss(self.hass, f"weekaqua_algae_{self.entry_id}")
+
+    def _ask(self, title: str, message: str) -> None:
+        persistent_notification.async_create(
+            self.hass, message, title=title, notification_id=f"weekaqua_algae_{self.entry_id}"
+        )
+        if self.device is not None:
+            action = f"{ACTION_PREFIX}|{self.device.unique_base}|acclimation|"
+            self.device.alert("algae", title, message, actions=[
+                {"action": action + "yes", "title": t("answer_yes")},
+                {"action": action + "no", "title": t("answer_no")},
+            ])
+
+    async def _phone_action(self, event: Event) -> None:
+        parts = str(event.data.get("action") or "").split("|")
+        if (self.device is None or len(parts) != 4 or parts[0] != ACTION_PREFIX
+                or parts[1] != self.device.unique_base or parts[2] != "acclimation"):
+            return
+        await self.async_answer(parts[3] == "yes")
 
     def _message(self, title: str, message: str) -> None:
         persistent_notification.async_create(

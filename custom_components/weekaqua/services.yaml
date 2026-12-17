@@ -352,3 +352,46 @@ remove_livestock:
       required: true
       selector:
         text:
+
+snooze_reminder:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    reminder:
+      required: true
+      example: water
+      selector:
+        text:
+    hours:
+      selector:
+        number:
+          min: 0.25
+          max: 168
+          step: 0.25
+          unit_of_measurement: h
+          mode: box
+
+acclimation_answer:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: weekaqua
+    device_id:
+      selector:
+        device:
+          integration: weekaqua
+    answer:
+      required: true
+      selector:
+        select:
+          translation_key: answer
+          options:
+            - "yes"
+            - "no"
